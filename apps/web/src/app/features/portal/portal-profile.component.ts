@@ -1,7 +1,15 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { form, FormField, required, submit } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
-import { ServiceMode, SocialLink, SocialPlatform, Testimonial } from '@profilease/types';
+import {
+  CUSTOM_DOMAIN_ADDON_YEARLY_USD,
+  ServiceMode,
+  SocialLink,
+  SocialPlatform,
+  Testimonial,
+  getPlanCapabilities,
+} from '@profilease/types';
 import { ClientAuthService } from '@service/client-auth.service';
 import { TenantContextService } from '@service/tenant-context.service';
 import { ToastService } from '@service/toast.service';
@@ -14,6 +22,7 @@ import { SharpSelectComponent, SharpSelectOption } from '@shared/components/shar
   selector: 'app-portal-profile',
   standalone: true,
   imports: [
+    RouterLink,
     FormField,
     SharpButtonComponent,
     SharpIconComponent,
@@ -29,6 +38,25 @@ export class PortalProfileComponent implements OnInit {
 
   readonly currentProfile = this.clientAuth.currentProfile;
   readonly saveSuccess = signal<boolean>(false);
+  readonly customDomainAddonPrice = CUSTOM_DOMAIN_ADDON_YEARLY_USD;
+
+  readonly canUseCustomDomain = computed<boolean>(() => {
+    const p = this.currentProfile();
+    const caps = getPlanCapabilities(p?.subscriptionPlan);
+    return caps.includesCustomDomain || Boolean(p?.customDomainAddon);
+  });
+
+  // Email change verification state
+  readonly emailEditOpen = signal<boolean>(false);
+  readonly newEmailInput = signal<string>('');
+  readonly emailOtpSent = signal<boolean>(false);
+  readonly emailOtpInput = signal<string>('');
+
+  // Phone change OTP verification state
+  readonly phoneEditOpen = signal<boolean>(false);
+  readonly newPhoneInput = signal<string>('');
+  readonly phoneOtpSent = signal<boolean>(false);
+  readonly phoneOtpInput = signal<string>('');
 
   // Universal Professions List
   readonly professionOptions: readonly SharpSelectOption[] = [
@@ -178,12 +206,11 @@ export class PortalProfileComponent implements OnInit {
             title: val.title,
             profession: this.selectedProfession(),
             avatarUrl: val.avatarUrl,
-            customDomain: val.customDomain.trim() || undefined,
+            customDomain: this.canUseCustomDomain() ? val.customDomain.trim() || undefined : undefined,
             clinicOrSchoolName: val.clinicOrSchoolName,
             city: val.city.trim(),
             location: val.location,
             serviceMode: this.selectedServiceMode() as ServiceMode,
-            phone: val.phone,
             credentials: val.credentialsRaw.split(',').map((c) => c.trim()).filter(Boolean),
             socialLinks: this.socialLinksList(),
             testimonials: this.testimonialsList(),
@@ -204,5 +231,88 @@ export class PortalProfileComponent implements OnInit {
         this.toast.stopLoading();
       }
     });
+  }
+
+  async requestEmailOtp(): Promise<void> {
+    const newEmail = this.newEmailInput().trim();
+    if (!newEmail) {
+      this.toast.showError('Enter your new email address.');
+      return;
+    }
+    this.toast.startLoading('Sending email verification code...');
+    try {
+      const res = await firstValueFrom(this.clientAuth.requestEmailChange(newEmail));
+      this.emailOtpSent.set(true);
+      this.toast.showSuccess(res.message);
+    } catch (err: unknown) {
+      const msg = (err as { error?: { error?: string } })?.error?.error || 'Failed to send verification code.';
+      this.toast.showError(msg);
+    } finally {
+      this.toast.stopLoading();
+    }
+  }
+
+  async verifyEmailOtp(): Promise<void> {
+    const otp = this.emailOtpInput().trim();
+    if (!otp) {
+      this.toast.showError('Enter the 6-digit verification code.');
+      return;
+    }
+    this.toast.startLoading('Verifying email...');
+    try {
+      await firstValueFrom(this.clientAuth.verifyEmailChange(otp));
+      this.emailEditOpen.set(false);
+      this.emailOtpSent.set(false);
+      this.newEmailInput.set('');
+      this.emailOtpInput.set('');
+      this.toast.showSuccess('Email address verified and updated!');
+    } catch (err: unknown) {
+      const msg = (err as { error?: { error?: string } })?.error?.error || 'Invalid verification code.';
+      this.toast.showError(msg);
+    } finally {
+      this.toast.stopLoading();
+    }
+  }
+
+  async requestPhoneOtp(): Promise<void> {
+    const newPhone = this.newPhoneInput().trim();
+    if (!newPhone) {
+      this.toast.showError('Enter your new mobile number.');
+      return;
+    }
+    this.toast.startLoading('Sending mobile OTP...');
+    try {
+      const res = await firstValueFrom(this.clientAuth.requestPhoneChange(newPhone));
+      this.phoneOtpSent.set(true);
+      this.toast.showSuccess(res.message);
+    } catch (err: unknown) {
+      const msg = (err as { error?: { error?: string } })?.error?.error || 'Failed to send mobile OTP.';
+      this.toast.showError(msg);
+    } finally {
+      this.toast.stopLoading();
+    }
+  }
+
+  async verifyPhoneOtp(): Promise<void> {
+    const otp = this.phoneOtpInput().trim();
+    if (!otp) {
+      this.toast.showError('Enter the 6-digit OTP.');
+      return;
+    }
+    this.toast.startLoading('Verifying mobile number...');
+    try {
+      const res = await firstValueFrom(this.clientAuth.verifyPhoneChange(otp));
+      this.profileState.update((s) => ({ ...s, phone: res.profile.phone }));
+      this.phoneEditOpen.set(false);
+      this.phoneOtpSent.set(false);
+      this.newPhoneInput.set('');
+      this.phoneOtpInput.set('');
+      this.toast.showSuccess('Mobile number verified and updated!');
+    } catch (err: unknown) {
+      const msg = (err as { error?: { error?: string } })?.error?.error || 'Invalid OTP.';
+      this.toast.showError(msg);
+    } finally {
+      this.toast.stopLoading();
+    }
   }
 }

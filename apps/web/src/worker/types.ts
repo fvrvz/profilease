@@ -9,6 +9,9 @@ export interface Env {
   PAYPAL_CLIENT_ID?: string;
   PAYPAL_CLIENT_SECRET?: string;
   PAYPAL_ENV?: string;
+  UPI_ID?: string;
+  UPI_NAME?: string;
+  USD_TO_INR_RATE?: string;
   NODE_ENV?: string;
   PLATFORM_HOSTS?: string;
   PLATFORM_URL?: string;

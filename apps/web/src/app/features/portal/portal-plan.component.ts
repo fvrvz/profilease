@@ -3,7 +3,12 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { PLAN_CAPABILITIES, SubscriptionPlan, getPlanCapabilities } from '@profilease/types';
+import {
+  CUSTOM_DOMAIN_ADDON_YEARLY_USD,
+  PLAN_CAPABILITIES,
+  SubscriptionPlan,
+  getPlanCapabilities,
+} from '@profilease/types';
 import { ClientAuthService } from '@service/client-auth.service';
 import { ToastService } from '@service/toast.service';
 import { SharpButtonComponent } from '@shared/components/sharp-button.component';
@@ -13,6 +18,17 @@ interface PlanCard {
   readonly name: string;
   readonly tagline: string;
   readonly features: readonly string[];
+}
+
+interface UpiIntentState {
+  readonly referenceId: string;
+  readonly upiId: string;
+  readonly upiName: string;
+  readonly amountInr: number;
+  readonly amountUsd: number;
+  readonly upiUri: string;
+  readonly planId: SubscriptionPlan;
+  readonly addon?: 'custom_domain';
 }
 
 @Component({
@@ -32,25 +48,48 @@ interface PlanCard {
           </h1>
         </div>
 
-        <div class="flex items-center gap-2 font-mono text-xs border-2 border-neutral-900 bg-white p-1 self-start sm:self-auto">
-          <button
-            type="button"
-            (click)="billingCycle.set('yearly')"
-            class="px-3 py-1.5 font-bold uppercase cursor-pointer transition-colors"
-            [class.bg-neutral-900]="billingCycle() === 'yearly'"
-            [class.text-white]="billingCycle() === 'yearly'"
-          >
-            {{ 'portal.yearly' | transloco }}
-          </button>
-          <button
-            type="button"
-            (click)="billingCycle.set('half_yearly')"
-            class="px-3 py-1.5 font-bold uppercase cursor-pointer transition-colors"
-            [class.bg-neutral-900]="billingCycle() === 'half_yearly'"
-            [class.text-white]="billingCycle() === 'half_yearly'"
-          >
-            {{ 'portal.sixMonths' | transloco }}
-          </button>
+        <div class="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+          <div class="flex items-center gap-1 font-mono text-xs border-2 border-neutral-900 bg-white p-1">
+            <button
+              type="button"
+              (click)="paymentMethod.set('paypal'); upiIntent.set(null)"
+              class="px-2.5 py-1.5 font-bold uppercase cursor-pointer transition-colors"
+              [class.bg-neutral-900]="paymentMethod() === 'paypal'"
+              [class.text-white]="paymentMethod() === 'paypal'"
+            >
+              PayPal (USD)
+            </button>
+            <button
+              type="button"
+              (click)="paymentMethod.set('upi')"
+              class="px-2.5 py-1.5 font-bold uppercase cursor-pointer transition-colors"
+              [class.bg-emerald-700]="paymentMethod() === 'upi'"
+              [class.text-white]="paymentMethod() === 'upi'"
+            >
+              UPI &bull; 0% Fee
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 font-mono text-xs border-2 border-neutral-900 bg-white p-1">
+            <button
+              type="button"
+              (click)="billingCycle.set('yearly')"
+              class="px-3 py-1.5 font-bold uppercase cursor-pointer transition-colors"
+              [class.bg-neutral-900]="billingCycle() === 'yearly'"
+              [class.text-white]="billingCycle() === 'yearly'"
+            >
+              {{ 'portal.yearly' | transloco }}
+            </button>
+            <button
+              type="button"
+              (click)="billingCycle.set('half_yearly')"
+              class="px-3 py-1.5 font-bold uppercase cursor-pointer transition-colors"
+              [class.bg-neutral-900]="billingCycle() === 'half_yearly'"
+              [class.text-white]="billingCycle() === 'half_yearly'"
+            >
+              {{ 'portal.sixMonths' | transloco }}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -80,6 +119,93 @@ interface PlanCard {
           {{ 'portal.customizeAppearance' | transloco }} &rarr;
         </a>
       </div>
+
+      <!-- Basic Plan Custom Domain Add-on Card -->
+      @if (currentPlan() === 'basic' && !currentProfile()?.customDomainAddon) {
+        @let addonPrice = getPrice(customDomainAddonPrice);
+        <div class="bg-amber-50 border-2 border-neutral-900 p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="px-2 py-0.5 bg-neutral-900 text-white font-mono text-[10px] font-bold uppercase">
+              Basic Plan Add-on
+            </span>
+            <h2 class="text-lg font-black uppercase text-neutral-900 mt-2">
+              Unlock Custom Domain (\${{ addonPrice }} / {{ billingCycle() === 'yearly' ? 'year' : '6 mos' }})
+            </h2>
+            <p class="text-xs font-mono text-neutral-700 mt-1">
+              Keep your Basic plan and connect your own domain (e.g. yourclinic.com) anytime — no need to upgrade to Mid or Pro.
+            </p>
+          </div>
+          <app-sharp-button
+            type="button"
+            variant="primary"
+            (btnClick)="startCheckout('basic', addonPrice, 'custom_domain')"
+          >
+            {{ paymentMethod() === 'upi' ? 'Pay via UPI (0% Fee)' : 'Add Custom Domain ($' + addonPrice + ')' }} &rarr;
+          </app-sharp-button>
+        </div>
+      }
+
+      <!-- Active UPI Payment Box -->
+      @if (upiIntent(); as upi) {
+        <div class="bg-white border-2 border-emerald-700 p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] space-y-4">
+          <div class="flex items-start justify-between gap-4 border-b border-neutral-200 pb-3">
+            <div>
+              <span class="px-2 py-0.5 bg-emerald-100 border border-emerald-400 text-emerald-900 font-mono text-[10px] font-bold uppercase">
+                Zero-Fee Direct UPI
+              </span>
+              <h2 class="text-lg font-black uppercase text-neutral-900 mt-1">
+                Pay &#8377;{{ upi.amountInr }} via any UPI App
+              </h2>
+              <p class="text-xs font-mono text-neutral-600">
+                Reference: <strong>{{ upi.referenceId }}</strong> &bull; UPI ID: <strong>{{ upi.upiId }}</strong>
+              </p>
+            </div>
+            <button
+              type="button"
+              (click)="upiIntent.set(null)"
+              class="px-2.5 py-1 border border-neutral-900 text-xs font-mono font-bold uppercase cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+            <div class="sm:col-span-4 flex flex-col items-center p-4 bg-neutral-50 border border-neutral-300">
+              <img
+                [src]="getUpiQrUrl(upi.upiUri)"
+                alt="UPI Payment QR"
+                width="170"
+                height="170"
+                class="border border-neutral-900 bg-white p-1"
+              />
+              <a
+                [href]="upi.upiUri"
+                class="mt-3 w-full text-center px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-mono font-bold uppercase"
+              >
+                Open UPI App &rarr;
+              </a>
+            </div>
+
+            <div class="sm:col-span-8 space-y-3">
+              <p class="text-xs font-mono text-neutral-700">
+                Scan the QR code with GPay, PhonePe, Paytm, or BHIM (0% gateway fee). After paying, enter your 12-digit UPI Transaction ID / UTR below to activate:
+              </p>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  [value]="utrInput()"
+                  (input)="utrInput.set($any($event.target).value)"
+                  placeholder="Enter 12-digit UTR / Ref Number"
+                  class="flex-1 px-3 py-2 border-2 border-neutral-900 bg-white text-xs font-mono focus:outline-none"
+                />
+                <app-sharp-button type="button" variant="primary" (btnClick)="submitUpiUtr()">
+                  Submit UTR &rarr;
+                </app-sharp-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
 
       <!-- Plan Comparison Grid -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -162,7 +288,11 @@ export class PortalPlanComponent {
   readonly currentPlan = computed<SubscriptionPlan>(() => this.currentProfile()?.subscriptionPlan || 'basic');
   readonly currentCapabilities = computed(() => getPlanCapabilities(this.currentPlan()));
   readonly billingCycle = signal<'yearly' | 'half_yearly'>('yearly');
+  readonly paymentMethod = signal<'paypal' | 'upi'>('paypal');
+  readonly upiIntent = signal<UpiIntentState | null>(null);
+  readonly utrInput = signal<string>('');
   readonly planCapabilities = PLAN_CAPABILITIES;
+  readonly customDomainAddonPrice = CUSTOM_DOMAIN_ADDON_YEARLY_USD;
 
   readonly planCards: readonly PlanCard[] = [
     {
@@ -207,9 +337,23 @@ export class PortalPlanComponent {
     return this.billingCycle() === 'yearly' ? yearlyUsd : Math.round(yearlyUsd * 0.6);
   }
 
+  getUpiQrUrl(upiUri: string): string {
+    return `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUri)}`;
+  }
+
   selectPlan(planId: SubscriptionPlan, amountUsd: number): void {
+    this.startCheckout(planId, amountUsd);
+  }
+
+  startCheckout(planId: SubscriptionPlan, amountUsd: number, addon?: 'custom_domain'): void {
+    if (this.paymentMethod() === 'upi') {
+      this.startUpiCheckout(planId, amountUsd, addon);
+      return;
+    }
+
     const profile = this.currentProfile();
-    this.toast.startLoading(`Starting PayPal checkout for ${planId.toUpperCase()} plan...`);
+    const label = addon === 'custom_domain' ? 'Custom Domain Add-on' : `${planId.toUpperCase()} plan`;
+    this.toast.startLoading(`Starting PayPal checkout for ${label}...`);
 
     if (isPlatformBrowser(this.platformId) && profile) {
       sessionStorage.setItem('profilease_pending_plan', planId);
@@ -219,6 +363,7 @@ export class PortalPlanComponent {
     this.http
       .post<{ approveUrl?: string; error?: string }>('/api/billing/paypal/create-order', {
         planId,
+        addon,
         billingCycle: this.billingCycle(),
         amountUsd,
         cancelPath: '/portal/plan',
@@ -237,6 +382,87 @@ export class PortalPlanComponent {
           const msg =
             (err as { error?: { error?: string } })?.error?.error ||
             'Failed to initialize PayPal checkout.';
+          this.toast.showError(msg);
+        },
+      });
+  }
+
+  private startUpiCheckout(planId: SubscriptionPlan, amountUsd: number, addon?: 'custom_domain'): void {
+    this.toast.startLoading('Generating 0% fee UPI payment QR...');
+    this.http
+      .post<{
+        configured: boolean;
+        referenceId?: string;
+        upiId?: string;
+        upiName?: string;
+        amountInr?: number;
+        amountUsd?: number;
+        upiUri?: string;
+        error?: string;
+      }>('/api/billing/upi/create-intent', {
+        planId,
+        addon,
+        billingCycle: this.billingCycle(),
+        amountUsd,
+      })
+      .subscribe({
+        next: (res) => {
+          this.toast.stopLoading();
+          if (res.configured && res.upiUri && res.referenceId && res.upiId && res.amountInr) {
+            this.upiIntent.set({
+              referenceId: res.referenceId,
+              upiId: res.upiId,
+              upiName: res.upiName || 'Profilease',
+              amountInr: res.amountInr,
+              amountUsd: res.amountUsd || amountUsd,
+              upiUri: res.upiUri,
+              planId,
+              addon,
+            });
+            return;
+          }
+          this.toast.showError(res.error || 'UPI payment could not be initialized.');
+        },
+        error: (err: unknown) => {
+          this.toast.stopLoading();
+          const msg =
+            (err as { error?: { error?: string } })?.error?.error ||
+            'Direct UPI is not configured on this server.';
+          this.toast.showError(msg);
+        },
+      });
+  }
+
+  submitUpiUtr(): void {
+    const upi = this.upiIntent();
+    const profile = this.currentProfile();
+    const utrNumber = this.utrInput().trim();
+    if (!upi || !profile || utrNumber.length < 8) {
+      this.toast.showError('Enter a valid UPI Transaction ID / UTR (min 8 characters).');
+      return;
+    }
+
+    this.toast.startLoading('Submitting UPI transaction reference...');
+    this.http
+      .post<{ success: boolean; message: string }>('/api/billing/upi/submit-utr', {
+        profileId: profile.id,
+        referenceId: upi.referenceId,
+        utrNumber,
+        planId: upi.planId,
+        addon: upi.addon,
+      })
+      .subscribe({
+        next: (res) => {
+          this.toast.stopLoading();
+          this.upiIntent.set(null);
+          this.utrInput.set('');
+          this.toast.showSuccess(res.message);
+        },
+        error: (err: unknown) => {
+          this.toast.stopLoading();
+          const msg =
+            (err as { error?: { error?: string } })?.error?.error ||
+            'Failed to submit UTR.';
           this.toast.showError(msg);
         },
       });

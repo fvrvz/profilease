@@ -97,6 +97,68 @@ export class ClientAuthService {
     });
   }
 
+  refreshProfile(): Observable<{ profile: UserProfile }> {
+    const profileId = this.currentProfile()?.id || '';
+    return this.http.get<{ profile: UserProfile }>(`/api/client/me?profileId=${encodeURIComponent(profileId)}`).pipe(
+      tap((res) => {
+        if (res.profile) {
+          this.setStoredProfile(res.profile);
+        }
+      })
+    );
+  }
+
+  requestEmailChange(newEmail: string): Observable<{ success: boolean; sent: boolean; message: string }> {
+    return this.http.post<{ success: boolean; sent: boolean; message: string }>('/api/client/request-email-change', {
+      profileId: this.currentProfile()?.id || '',
+      newEmail,
+    });
+  }
+
+  verifyEmailChange(otp: string): Observable<{ success: boolean; profile: UserProfile }> {
+    return this.http
+      .post<{ success: boolean; profile: UserProfile }>('/api/client/verify-email-change', {
+        profileId: this.currentProfile()?.id || '',
+        otp,
+      })
+      .pipe(
+        tap((res) => {
+          if (res.success && res.profile) {
+            this.setStoredProfile(res.profile);
+          }
+        })
+      );
+  }
+
+  requestPhoneChange(newPhone: string): Observable<{ success: boolean; channel: string; message: string }> {
+    return this.http.post<{ success: boolean; channel: string; message: string }>('/api/client/request-phone-change', {
+      profileId: this.currentProfile()?.id || '',
+      newPhone,
+    });
+  }
+
+  verifyPhoneChange(otp: string): Observable<{ success: boolean; profile: UserProfile }> {
+    return this.http
+      .post<{ success: boolean; profile: UserProfile }>('/api/client/verify-phone-change', {
+        profileId: this.currentProfile()?.id || '',
+        otp,
+      })
+      .pipe(
+        tap((res) => {
+          if (res.success && res.profile) {
+            this.setStoredProfile(res.profile);
+          }
+        })
+      );
+  }
+
+  private setStoredProfile(profile: UserProfile): void {
+    this.currentProfile.set(profile);
+    if (isPlatformBrowser(this.platformId)) {
+      sessionStorage.setItem(this.PROFILE_KEY, JSON.stringify(profile));
+    }
+  }
+
   logout(): void {
     this.isAuthenticated.set(false);
     this.currentProfile.set(null);

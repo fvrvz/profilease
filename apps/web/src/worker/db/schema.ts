@@ -41,6 +41,12 @@ export const profiles = sqliteTable('profiles', {
   extraServiceSlots: integer('extra_service_slots').notNull().default(0),
   passwordResetToken: text('password_reset_token'),
   passwordResetExpiresAt: text('password_reset_expires_at'),
+  pendingEmail: text('pending_email'),
+  emailOtpCode: text('email_otp_code'),
+  emailOtpExpiresAt: text('email_otp_expires_at'),
+  pendingPhone: text('pending_phone'),
+  phoneOtpCode: text('phone_otp_code'),
+  phoneOtpExpiresAt: text('phone_otp_expires_at'),
   createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 });
 

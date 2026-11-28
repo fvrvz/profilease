@@ -23,6 +23,7 @@ export async function createPayPalCheckoutOrder(params: {
   env: Env;
   origin: string;
   planId?: string;
+  addon?: 'custom_domain';
   billingCycle?: 'yearly' | 'half_yearly';
   amountUsd: number;
   /** Path to redirect to when user cancels PayPal checkout (e.g. '/portal/plan'). Defaults to '/#pricing'. */
@@ -30,7 +31,13 @@ export async function createPayPalCheckoutOrder(params: {
 }): Promise<{ orderId: string; approveUrl: string; fallback?: boolean }> {
   const amountUsd = Math.max(1, Number(params.amountUsd || 20));
   const normalizedPlan = params.planId === 'mid' || params.planId === 'pro' ? params.planId : 'basic';
-  const description = `Profilease ${normalizedPlan} (${params.billingCycle || 'yearly'})`;
+  const isAddon = params.addon === 'custom_domain';
+  const description = isAddon
+    ? `Profilease Custom Domain Add-on (${params.billingCycle || 'yearly'})`
+    : `Profilease ${normalizedPlan} (${params.billingCycle || 'yearly'})`;
+  const returnQuery = isAddon
+    ? `plan=${normalizedPlan}&addon=custom_domain`
+    : `plan=${normalizedPlan}`;
 
   const client = createPayPalClient(params.env);
   if (client) {
@@ -49,7 +56,7 @@ export async function createPayPalCheckoutOrder(params: {
             },
           ],
           applicationContext: {
-            returnUrl: `${params.origin}/billing/paypal/return?plan=${normalizedPlan}`,
+            returnUrl: `${params.origin}/billing/paypal/return?${returnQuery}`,
             cancelUrl: `${params.origin}${params.cancelPath || '/#pricing'}`,
           },
         },

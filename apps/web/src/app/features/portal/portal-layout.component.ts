@@ -1,22 +1,43 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, signal } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ClientAuthService } from '@service/client-auth.service';
 import { LangSwitcherComponent } from '@shared/components/lang-switcher.component';
+import { SharpIconComponent } from '@shared/components/sharp-icon.component';
 
 @Component({
   selector: 'app-portal-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, LangSwitcherComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, LangSwitcherComponent, SharpIconComponent],
   templateUrl: './portal-layout.component.html',
 })
 export class PortalLayoutComponent {
   readonly authService = inject(ClientAuthService);
+  private readonly hostRef = inject(ElementRef<HTMLElement>);
 
+  readonly menuOpen = signal<boolean>(false);
   readonly currentPassword = signal<string>('');
   readonly newPassword = signal<string>('');
   readonly confirmPassword = signal<string>('');
   readonly passwordError = signal<string | null>(null);
   readonly isUpdatingPassword = signal<boolean>(false);
+
+  toggleMenu(event: Event): void {
+    event.stopPropagation();
+    this.menuOpen.update((v) => !v);
+  }
+
+  closeMenu(): void {
+    this.menuOpen.set(false);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    if (!this.menuOpen()) return;
+    const target = event.target as HTMLElement | null;
+    if (target && !target.closest('[data-portal-account-menu]')) {
+      this.menuOpen.set(false);
+    }
+  }
 
   onFieldInput(field: 'curr' | 'new' | 'conf', event: Event): void {
     const val = (event.target as HTMLInputElement).value;

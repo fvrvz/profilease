@@ -4,6 +4,7 @@ import { drizzle } from 'drizzle-orm/d1';
 import * as schema from '../db/schema';
 import { profiles } from '../db/schema';
 import { capturePayPalOrder, createPayPalCheckoutOrder } from '../services/paypal.service';
+import { dispatchUpiSubmissionEmail } from '../services/email.service';
 import { parseJson, type AppContext } from '../types';
 
 export const billingRoutes = new Hono<AppContext>();
@@ -11,6 +12,7 @@ export const billingRoutes = new Hono<AppContext>();
 billingRoutes.post('/paypal/create-order', async (c) => {
   const body = await parseJson<{
     planId?: string;
+    addon?: 'custom_domain';
     billingCycle?: 'yearly' | 'half_yearly';
     amountUsd?: number;
     cancelPath?: string;
@@ -20,6 +22,7 @@ billingRoutes.post('/paypal/create-order', async (c) => {
     env: c.env,
     origin: new URL(c.req.url).origin,
     planId: body.planId,
+    addon: body.addon,
     billingCycle: body.billingCycle,
     amountUsd: Number(body.amountUsd || 20),
     cancelPath: body.cancelPath,
@@ -32,6 +35,7 @@ billingRoutes.post('/paypal/capture-order', async (c) => {
   const body = await parseJson<{
     orderId?: string;
     planId?: string;
+    addon?: string;
     profileId?: string;
     email?: string;
   }>(c.req.raw);
@@ -53,19 +57,23 @@ billingRoutes.post('/paypal/capture-order', async (c) => {
       );
     }
 
+    const isAddon = body.addon === 'custom_domain';
     const plan = body.planId === 'mid' || body.planId === 'pro' ? body.planId : 'basic';
     const db = drizzle(c.env.DB, { schema });
+    const updateValues = isAddon
+      ? { customDomainAddon: 1 }
+      : { subscriptionPlan: plan, subscriptionStatus: 'active' };
 
     if (body.profileId) {
       await db
         .update(profiles)
-        .set({ subscriptionPlan: plan, subscriptionStatus: 'active' })
+        .set(updateValues)
         .where(eq(profiles.id, body.profileId.trim()));
     } else if (body.email) {
       const cleanEmail = body.email.trim().toLowerCase();
       await db
         .update(profiles)
-        .set({ subscriptionPlan: plan, subscriptionStatus: 'active' })
+        .set(updateValues)
         .where(sql`LOWER(${profiles.email}) = ${cleanEmail}`);
     }
 
@@ -74,9 +82,87 @@ billingRoutes.post('/paypal/capture-order', async (c) => {
       orderId: capture.orderId,
       status: capture.status,
       plan,
+      addon: isAddon ? 'custom_domain' : undefined,
     });
   } catch (err) {
     console.error('PayPal capture-order error:', err);
     return c.json({ error: 'Failed to capture PayPal order.' }, 502);
   }
+});
+
+billingRoutes.post('/upi/create-intent', async (c) => {
+  const body = await parseJson<{
+    planId?: string;
+    addon?: 'custom_domain';
+    billingCycle?: 'yearly' | 'half_yearly';
+    amountUsd?: number;
+  }>(c.req.raw);
+
+  const upiId = c.env.UPI_ID?.trim();
+  if (!upiId) {
+    return c.json(
+      { configured: false, error: 'Direct UPI is not configured on this server yet. Please use PayPal or contact support.' },
+      503
+    );
+  }
+
+  const upiName = c.env.UPI_NAME?.trim() || 'Profilease';
+  const rate = Math.max(1, Number(c.env.USD_TO_INR_RATE || 85));
+  const amountUsd = Math.max(1, Number(body.amountUsd || 10));
+  const amountInr = Math.round(amountUsd * rate);
+  const referenceId = `PRF${Date.now().toString(36).toUpperCase()}`;
+  const label =
+    body.addon === 'custom_domain'
+      ? 'Custom Domain Add-on'
+      : `${(body.planId || 'basic').toUpperCase()} Plan (${body.billingCycle || 'yearly'})`;
+  const note = `${label} [${referenceId}]`;
+
+  const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName)}&am=${amountInr.toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}&tr=${encodeURIComponent(referenceId)}`;
+
+  return c.json({
+    configured: true,
+    referenceId,
+    upiId,
+    upiName,
+    amountInr,
+    amountUsd,
+    upiUri,
+  });
+});
+
+billingRoutes.post('/upi/submit-utr', async (c) => {
+  const body = await parseJson<{
+    profileId?: string;
+    referenceId?: string;
+    utrNumber?: string;
+    planId?: string;
+    addon?: string;
+  }>(c.req.raw);
+
+  const utr = body.utrNumber?.trim() || '';
+  if (!body.profileId || !body.referenceId || utr.length < 8) {
+    return c.json({ error: 'Please enter a valid UPI Transaction ID / UTR (min 8 characters).' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const profile = await db.select().from(profiles).where(eq(profiles.id, body.profileId.trim())).get();
+  if (!profile) {
+    return c.json({ error: 'Profile not found.' }, 404);
+  }
+
+  await dispatchUpiSubmissionEmail({
+    env: c.env,
+    profileId: profile.id,
+    profileName: profile.name,
+    profileEmail: profile.email,
+    referenceId: body.referenceId.trim(),
+    utrNumber: utr,
+    planId: body.planId || 'basic',
+    addon: body.addon,
+  });
+
+  return c.json({
+    success: true,
+    message: `UTR ${utr} submitted! Your payment is queued for instant verification with 0% gateway fee.`,
+  });
 });

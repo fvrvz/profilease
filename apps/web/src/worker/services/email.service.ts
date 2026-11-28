@@ -153,3 +153,123 @@ export async function dispatchPasswordResetEmail(params: {
     console.error('Resend password reset email error:', err);
   }
 }
+
+export async function dispatchContactOtpEmail(params: {
+  env: Env;
+  toEmail: string;
+  name: string;
+  otp: string;
+  purpose: 'email_change' | 'phone_change_fallback';
+  targetValue: string;
+}): Promise<boolean> {
+  if (!params.env.RESEND_API_KEY) {
+    console.log(`[CONTACT OTP] To: ${params.toEmail} | Purpose: ${params.purpose} | Target: ${params.targetValue} | Code: ${params.otp}`);
+    return false;
+  }
+  const resend = new Resend(params.env.RESEND_API_KEY);
+  const fromEmail = params.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
+  const subject =
+    params.purpose === 'email_change'
+      ? `Verify your new Profilease email: ${params.otp}`
+      : `Your Profilease mobile verification OTP: ${params.otp}`;
+  const heading =
+    params.purpose === 'email_change' ? 'Verify New Email Address' : 'Verify New Mobile Number';
+
+  try {
+    await resend.emails.send({
+      from: `Profilease Security <${fromEmail}>`,
+      to: [params.toEmail],
+      subject,
+      html: `
+        <div style="font-family: monospace; padding: 24px; border: 2px solid #0a0a0a; max-width: 520px; background: #fff;">
+          <h2 style="text-transform: uppercase; margin-top: 0;">${heading}</h2>
+          <p>Hello ${params.name},</p>
+          <p>Use the 6-digit verification code below to confirm <strong>${params.targetValue}</strong>. This code expires in 15 minutes.</p>
+          <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px; padding: 14px 18px; background: #f4f4f5; border: 2px solid #0a0a0a; display: inline-block; margin: 16px 0;">
+            ${params.otp}
+          </div>
+          <p style="font-size: 11px; color: #737373;">If you did not request this change, ignore this message.</p>
+        </div>
+      `,
+    });
+    return true;
+  } catch (err) {
+    console.error('Resend contact OTP email error:', err);
+    return false;
+  }
+}
+
+export async function dispatchPhoneOtpNotification(params: {
+  env: Env;
+  phone: string;
+  fallbackEmail: string;
+  name: string;
+  otp: string;
+}): Promise<{ channel: 'whatsapp' | 'email' | 'log' }> {
+  if (params.env.WHATSAPP_WEBHOOK_URL) {
+    try {
+      const res = await fetch(params.env.WHATSAPP_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: params.phone,
+          message: `Profilease verification OTP for ${params.phone}: ${params.otp} (valid 15 mins).`,
+        }),
+      });
+      if (res.ok) return { channel: 'whatsapp' };
+    } catch (err) {
+      console.error('WhatsApp OTP webhook error:', err);
+    }
+  }
+
+  const emailed = await dispatchContactOtpEmail({
+    env: params.env,
+    toEmail: params.fallbackEmail,
+    name: params.name,
+    otp: params.otp,
+    purpose: 'phone_change_fallback',
+    targetValue: params.phone,
+  });
+
+  return { channel: emailed ? 'email' : 'log' };
+}
+
+export async function dispatchUpiSubmissionEmail(params: {
+  env: Env;
+  profileId: string;
+  profileName: string;
+  profileEmail: string;
+  referenceId: string;
+  utrNumber: string;
+  planId: string;
+  addon?: string;
+}): Promise<void> {
+  const adminEmail = params.env.ADMIN_EMAIL;
+  if (!params.env.RESEND_API_KEY || !adminEmail) {
+    console.log('[UPI SUBMISSION]', JSON.stringify(params));
+    return;
+  }
+  const resend = new Resend(params.env.RESEND_API_KEY);
+  const fromEmail = params.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
+
+  try {
+    await resend.emails.send({
+      from: `Profilease Billing <${fromEmail}>`,
+      to: [adminEmail],
+      subject: `UPI Payment Submitted: ${params.profileName} (UTR ${params.utrNumber})`,
+      html: `
+        <div style="font-family: monospace; padding: 24px; border: 2px solid #0a0a0a; max-width: 540px; background: #fff;">
+          <h2 style="text-transform: uppercase; margin-top: 0;">UPI Payment Verification Needed</h2>
+          <p><strong>Practitioner:</strong> ${params.profileName} (${params.profileEmail})</p>
+          <p><strong>Profile ID:</strong> ${params.profileId}</p>
+          <p><strong>Requested:</strong> ${params.addon === 'custom_domain' ? 'Custom Domain Add-on' : `${params.planId.toUpperCase()} Plan`}</p>
+          <p><strong>Reference ID:</strong> ${params.referenceId}</p>
+          <p><strong>UTR / Txn Ref:</strong> ${params.utrNumber}</p>
+          <p style="font-size: 12px; color: #52525b;">Verify this UTR in your UPI app/bank statement and activate the plan or add-on in /admin.</p>
+        </div>
+      `,
+    });
+  } catch (err) {
+    console.error('Resend UPI submission email error:', err);
+  }
+}
