@@ -119,6 +119,8 @@ export const PLAN_CAPABILITIES: Record<SubscriptionPlan, PlanCapabilities> = {
   },
 };
 
+export const CUSTOM_DOMAIN_ADDON_YEARLY_USD = 10;
+
 export function normalizePlan(plan?: string | null): SubscriptionPlan {
   if (plan === 'mid' || plan === 'pro' || plan === 'basic') {
     return plan;
@@ -215,6 +217,10 @@ export interface UserProfile {
   readonly hidePlatformBranding?: boolean;
   readonly customDomainAddon?: boolean;
   readonly extraServiceSlots?: number;
+  readonly whatsappConfigured?: boolean;
+  readonly whatsappPhoneNumberId?: string;
+  readonly whatsappTemplateName?: string;
+  readonly whatsappManagedBilling?: boolean;
   readonly services: readonly ServiceItem[];
   readonly availability: readonly DayAvailability[];
   readonly testimonials: readonly Testimonial[];
@@ -276,6 +282,10 @@ export interface CreateProfileDto {
   readonly hidePlatformBranding?: boolean;
   readonly customDomainAddon?: boolean;
   readonly extraServiceSlots?: number;
+  readonly whatsappConfigured?: boolean;
+  readonly whatsappPhoneNumberId?: string;
+  readonly whatsappTemplateName?: string;
+  readonly whatsappManagedBilling?: boolean;
   readonly services: readonly ServiceItem[];
   readonly availability: readonly DayAvailability[];
   readonly testimonials: readonly Testimonial[];

@@ -28,7 +28,7 @@
             </div>
           </div>
 
-          <!-- Main Nav Links -->
+          <!-- Main Nav Links (Primary Daily Workflow) -->
           <nav class="hidden md:flex items-center gap-1 font-mono text-xs uppercase font-bold">
             <a
               routerLink="/portal"
@@ -52,50 +52,123 @@
             >
               {{ 'nav.timings' | transloco }}
             </a>
-            <a
-              routerLink="/portal/profile"
-              routerLinkActive="bg-white text-neutral-900"
-              class="px-3.5 py-2 hover:bg-neutral-800 text-neutral-300 transition-colors"
-            >
-              {{ 'nav.profile' | transloco }}
-            </a>
-            <a
-              routerLink="/portal/appearance"
-              routerLinkActive="bg-white text-neutral-900"
-              class="px-3.5 py-2 hover:bg-neutral-800 text-neutral-300 transition-colors"
-            >
-              {{ 'nav.appearance' | transloco }}
-            </a>
-            <a
-              routerLink="/portal/plan"
-              routerLinkActive="bg-white text-neutral-900"
-              class="px-3.5 py-2 hover:bg-neutral-800 text-neutral-300 transition-colors"
-            >
-              {{ 'nav.plan' | transloco }}
-            </a>
           </nav>
 
-          <!-- Right Actions & Logout -->
-          <div class="flex items-center gap-3">
+          <!-- Right Actions & Account/Settings Popover -->
+          <div class="flex items-center gap-2 sm:gap-3 shrink-0">
             @if (authService.currentProfile()?.slug; as slug) {
               <a
                 [routerLink]="['/@' + slug]"
                 target="_blank"
-                class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 bg-neutral-800 hover:bg-white hover:text-neutral-900 text-neutral-200 text-xs font-mono font-bold uppercase transition-colors border border-neutral-700"
+                class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-neutral-800 hover:bg-white hover:text-neutral-900 text-neutral-200 text-xs font-mono font-bold uppercase transition-colors border border-neutral-700"
               >
-                <span>{{ 'nav.livePortfolio' | transloco }} &rarr;</span>
+                <span>{{ 'nav.livePortfolio' | transloco }}</span>
+                <app-sharp-icon name="external-link" customClass="w-3.5 h-3.5" />
               </a>
             }
 
-            <app-lang-switcher />
+            <div class="relative" data-portal-account-menu>
+              <button
+                type="button"
+                (click)="toggleMenu($event)"
+                [attr.aria-expanded]="menuOpen()"
+                aria-haspopup="menu"
+                class="flex items-center gap-2 px-2.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-600 text-xs font-mono font-bold uppercase cursor-pointer transition-colors"
+              >
+                @if (authService.currentProfile()?.avatarUrl) {
+                  <img
+                    [src]="authService.currentProfile()?.avatarUrl"
+                    alt=""
+                    class="w-5 h-5 object-cover border border-neutral-400 shrink-0"
+                  />
+                } @else {
+                  <app-sharp-icon name="user" customClass="w-4 h-4 text-neutral-300" />
+                }
+                <span class="hidden sm:inline">Settings</span>
+                <app-sharp-icon [name]="menuOpen() ? 'chevron-up' : 'chevron-down'" customClass="w-3.5 h-3.5 text-neutral-400" />
+              </button>
 
-            <button
-              type="button"
-              (click)="logout()"
-              class="px-3 py-1.5 bg-neutral-800 hover:bg-red-600 hover:text-white text-neutral-300 text-xs font-mono font-bold uppercase transition-colors cursor-pointer border border-neutral-700 shrink-0"
-            >
-              {{ 'nav.logout' | transloco }}
-            </button>
+              @if (menuOpen()) {
+                <div
+                  role="menu"
+                  class="absolute right-0 mt-2 w-64 bg-white text-neutral-900 border-2 border-neutral-900 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] z-50 font-mono text-xs"
+                >
+                  <!-- Account Header -->
+                  <div class="px-4 py-3 bg-neutral-50 border-b-2 border-neutral-900">
+                    <div class="font-black uppercase text-neutral-900 truncate">
+                      {{ authService.currentProfile()?.name || 'Practitioner' }}
+                    </div>
+                    <div class="text-[11px] text-neutral-500 truncate mt-0.5">
+                      {{ authService.currentProfile()?.email }}
+                    </div>
+                    <div class="mt-1.5 inline-block px-1.5 py-0.5 bg-neutral-900 text-white text-[9px] font-bold uppercase tracking-wider">
+                      {{ (authService.currentProfile()?.subscriptionPlan || 'basic').toUpperCase() }} PLAN
+                    </div>
+                  </div>
+
+                  <!-- Settings Links -->
+                  <div class="py-1">
+                    <a
+                      routerLink="/portal/profile"
+                      routerLinkActive="bg-neutral-100 font-black"
+                      (click)="closeMenu()"
+                      class="flex items-center justify-between px-4 py-2.5 hover:bg-neutral-100 text-neutral-800 font-bold uppercase transition-colors"
+                    >
+                      <span>{{ 'nav.profile' | transloco }}</span>
+                      <app-sharp-icon name="user" customClass="w-3.5 h-3.5 text-neutral-500" />
+                    </a>
+                    <a
+                      routerLink="/portal/appearance"
+                      routerLinkActive="bg-neutral-100 font-black"
+                      (click)="closeMenu()"
+                      class="flex items-center justify-between px-4 py-2.5 hover:bg-neutral-100 text-neutral-800 font-bold uppercase transition-colors"
+                    >
+                      <span>{{ 'nav.appearance' | transloco }}</span>
+                      <app-sharp-icon name="star" customClass="w-3.5 h-3.5 text-neutral-500" />
+                    </a>
+                    <a
+                      routerLink="/portal/plan"
+                      routerLinkActive="bg-neutral-100 font-black"
+                      (click)="closeMenu()"
+                      class="flex items-center justify-between px-4 py-2.5 hover:bg-neutral-100 text-neutral-800 font-bold uppercase transition-colors"
+                    >
+                      <span>{{ 'nav.plan' | transloco }} &amp; Billing</span>
+                      <app-sharp-icon name="shield" customClass="w-3.5 h-3.5 text-neutral-500" />
+                    </a>
+                    @if (authService.currentProfile()?.slug; as slug) {
+                      <a
+                        [routerLink]="['/@' + slug]"
+                        target="_blank"
+                        (click)="closeMenu()"
+                        class="sm:hidden flex items-center justify-between px-4 py-2.5 hover:bg-neutral-100 text-emerald-700 font-bold uppercase transition-colors"
+                      >
+                        <span>{{ 'nav.livePortfolio' | transloco }}</span>
+                        <app-sharp-icon name="external-link" customClass="w-3.5 h-3.5" />
+                      </a>
+                    }
+                  </div>
+
+                  <!-- Language Row -->
+                  <div class="px-4 py-2.5 border-t border-neutral-200 flex items-center justify-between bg-neutral-50">
+                    <span class="text-[11px] font-bold uppercase text-neutral-600">{{ 'common.language' | transloco }}</span>
+                    <div class="bg-neutral-900">
+                      <app-lang-switcher />
+                    </div>
+                  </div>
+
+                  <!-- Logout -->
+                  <div class="p-2 border-t-2 border-neutral-900 bg-white">
+                    <button
+                      type="button"
+                      (click)="closeMenu(); logout()"
+                      class="w-full py-2 bg-neutral-900 hover:bg-red-600 text-white font-bold uppercase transition-colors cursor-pointer"
+                    >
+                      {{ 'nav.logout' | transloco }}
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
           </div>
         </div>
 
@@ -122,27 +195,6 @@
             class="px-3 py-1.5 text-neutral-300 hover:bg-neutral-800 shrink-0"
           >
             {{ 'nav.timings' | transloco }}
-          </a>
-          <a
-            routerLink="/portal/profile"
-            routerLinkActive="bg-white text-neutral-900"
-            class="px-3 py-1.5 text-neutral-300 hover:bg-neutral-800 shrink-0"
-          >
-            {{ 'nav.profile' | transloco }}
-          </a>
-          <a
-            routerLink="/portal/appearance"
-            routerLinkActive="bg-white text-neutral-900"
-            class="px-3 py-1.5 text-neutral-300 hover:bg-neutral-800 shrink-0"
-          >
-            {{ 'nav.appearance' | transloco }}
-          </a>
-          <a
-            routerLink="/portal/plan"
-            routerLinkActive="bg-white text-neutral-900"
-            class="px-3 py-1.5 text-neutral-300 hover:bg-neutral-800 shrink-0"
-          >
-            {{ 'nav.plan' | transloco }}
           </a>
           @if (authService.currentProfile()?.slug; as slug) {
             <a

@@ -80,6 +80,14 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'settings',
+        title: 'Admin Settings — Profilease Admin',
+        loadComponent: () =>
+          import('@features/admin/settings/admin-settings.component').then(
+            (m) => m.AdminSettingsComponent
+          ),
+      },
+      {
         path: 'appointments',
         redirectTo: '',
       },

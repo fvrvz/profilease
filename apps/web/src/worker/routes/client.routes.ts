@@ -5,7 +5,15 @@ import * as schema from '../db/schema';
 import { appointments, availabilities, profiles, services } from '../db/schema';
 import { formatProfileWithRelations } from '../db/profile.mapper';
 import { validatePlanUpdate } from '../lib/plan-gating';
+import { dispatchContactOtpEmail } from '../services/email.service';
+import { resolveWhatsAppTarget, sendWhatsAppNotification } from '../services/whatsapp.service';
 import { parseJson, type AppContext, type SocialLinkItem, type TestimonialItem } from '../types';
+
+function generateSixDigitOtp(): string {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return String(100000 + (arr[0] % 900000));
+}
 
 export const clientRoutes = new Hono<AppContext>();
 
@@ -274,4 +282,257 @@ clientRoutes.put('/profile', async (c) => {
   }
 
   return c.json(await formatProfileWithRelations(updatedRow, db));
+});
+
+clientRoutes.post('/request-email-change', async (c) => {
+  const body = await parseJson<{ profileId?: string; newEmail?: string }>(c.req.raw);
+  const profileId = body.profileId?.trim();
+  const newEmail = body.newEmail?.trim().toLowerCase();
+
+  if (!profileId || !newEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+    return c.json({ error: 'Please enter a valid email address.' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const current = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  if (!current) {
+    return c.json({ error: 'Profile not found.' }, 404);
+  }
+  if (current.email.trim().toLowerCase() === newEmail) {
+    return c.json({ error: 'New email matches your current registered email.' }, 400);
+  }
+
+  const existing = await db.select({ id: profiles.id }).from(profiles).where(eq(profiles.email, newEmail)).get();
+  if (existing && existing.id !== profileId) {
+    return c.json({ error: 'This email is already registered to another profile.' }, 409);
+  }
+
+  const otp = generateSixDigitOtp();
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+
+  await db
+    .update(profiles)
+    .set({ pendingEmail: newEmail, emailOtpCode: otp, emailOtpExpiresAt: expiresAt })
+    .where(eq(profiles.id, profileId));
+
+  const sent = await dispatchContactOtpEmail({
+    env: c.env,
+    toEmail: newEmail,
+    name: current.name,
+    otp,
+    purpose: 'email_change',
+    targetValue: newEmail,
+  });
+
+  return c.json({
+    success: true,
+    sent,
+    message: sent
+      ? `Verification code sent to ${newEmail}.`
+      : 'Verification code generated (check server logs in dev mode).',
+  });
+});
+
+clientRoutes.post('/verify-email-change', async (c) => {
+  const body = await parseJson<{ profileId?: string; otp?: string }>(c.req.raw);
+  const profileId = body.profileId?.trim();
+  const otp = body.otp?.trim();
+
+  if (!profileId || !otp) {
+    return c.json({ error: 'Profile ID and verification code are required.' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const current = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  if (!current || !current.pendingEmail || !current.emailOtpCode) {
+    return c.json({ error: 'No pending email change request found.' }, 400);
+  }
+
+  if (!current.emailOtpExpiresAt || new Date(current.emailOtpExpiresAt).getTime() < Date.now()) {
+    return c.json({ error: 'Verification code has expired. Please request a new one.' }, 400);
+  }
+
+  if (current.emailOtpCode !== otp) {
+    return c.json({ error: 'Invalid verification code.' }, 400);
+  }
+
+  await db
+    .update(profiles)
+    .set({
+      email: current.pendingEmail,
+      pendingEmail: null,
+      emailOtpCode: null,
+      emailOtpExpiresAt: null,
+    })
+    .where(eq(profiles.id, profileId));
+
+  const updated = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  return c.json({ success: true, profile: await formatProfileWithRelations(updated!, db) });
+});
+
+clientRoutes.post('/request-phone-change', async (c) => {
+  const body = await parseJson<{ profileId?: string; newPhone?: string }>(c.req.raw);
+  const profileId = body.profileId?.trim();
+  const newPhone = body.newPhone?.trim();
+
+  if (!profileId || !newPhone || newPhone.replace(/\D/g, '').length < 7) {
+    return c.json({ error: 'Please enter a valid mobile number (at least 7 digits).' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const current = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  if (!current) {
+    return c.json({ error: 'Profile not found.' }, 404);
+  }
+
+  const waTarget = resolveWhatsAppTarget(current, c.env);
+  if (!waTarget) {
+    return c.json(
+      {
+        configured: false,
+        error: 'WhatsApp is not configured. Use Email Verification or configure Meta WhatsApp Cloud API below.',
+      },
+      400
+    );
+  }
+
+  const otp = generateSixDigitOtp();
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+
+  await db
+    .update(profiles)
+    .set({ pendingPhone: newPhone, phoneOtpCode: otp, phoneOtpExpiresAt: expiresAt })
+    .where(eq(profiles.id, profileId));
+
+  const waRes = await sendWhatsAppNotification({
+    target: waTarget,
+    toPhone: newPhone,
+    textBody: `Profilease verification OTP: ${otp} (valid for 15 minutes).`,
+    templateParams: [otp],
+  });
+
+  if (!waRes.ok) {
+    return c.json(
+      { error: waRes.error || 'Failed to send WhatsApp OTP. Check your Meta WhatsApp credentials.' },
+      502
+    );
+  }
+
+  return c.json({
+    success: true,
+    channel: 'whatsapp',
+    message: `OTP sent via WhatsApp to ${newPhone}.`,
+  });
+});
+
+clientRoutes.post('/whatsapp-settings', async (c) => {
+  const body = await parseJson<{
+    profileId?: string;
+    whatsappPhoneNumberId?: string;
+    whatsappAccessToken?: string;
+    whatsappTemplateName?: string;
+    whatsappManagedBilling?: boolean;
+    clearToken?: boolean;
+  }>(c.req.raw);
+
+  const profileId = body.profileId?.trim();
+  if (!profileId) {
+    return c.json({ error: 'Missing profileId.' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const current = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  if (!current) {
+    return c.json({ error: 'Profile not found.' }, 404);
+  }
+
+  const nextToken = body.clearToken
+    ? null
+    : body.whatsappAccessToken?.trim()
+      ? body.whatsappAccessToken.trim()
+      : current.whatsappAccessToken;
+
+  await db
+    .update(profiles)
+    .set({
+      whatsappPhoneNumberId: body.whatsappPhoneNumberId?.trim() || null,
+      whatsappAccessToken: nextToken,
+      whatsappTemplateName: body.whatsappTemplateName?.trim() || null,
+      whatsappManagedBilling: body.whatsappManagedBilling ? 1 : 0,
+    })
+    .where(eq(profiles.id, profileId));
+
+  const updated = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  return c.json({ success: true, profile: await formatProfileWithRelations(updated!, db) });
+});
+
+clientRoutes.post('/whatsapp-test', async (c) => {
+  const body = await parseJson<{ profileId?: string; toPhone?: string }>(c.req.raw);
+  const profileId = body.profileId?.trim();
+  if (!profileId) {
+    return c.json({ error: 'Missing profileId.' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const current = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  if (!current) {
+    return c.json({ error: 'Profile not found.' }, 404);
+  }
+
+  const waTarget = resolveWhatsAppTarget(current, c.env);
+  if (!waTarget) {
+    return c.json(
+      { error: 'WhatsApp is not configured. Save your Meta Phone Number ID & Access Token first.' },
+      400
+    );
+  }
+
+  const targetPhone = body.toPhone?.trim() || current.phone;
+  const res = await sendWhatsAppNotification({
+    target: waTarget,
+    toPhone: targetPhone,
+    textBody: `Profilease test: Meta WhatsApp Cloud API is connected for ${current.name}.`,
+  });
+
+  if (!res.ok) {
+    return c.json({ success: false, error: res.error || 'Meta WhatsApp test failed.' }, 502);
+  }
+  return c.json({ success: true, message: `Test WhatsApp message sent to ${targetPhone}.` });
+});
+
+clientRoutes.post('/verify-phone-change', async (c) => {
+  const body = await parseJson<{ profileId?: string; otp?: string }>(c.req.raw);
+  const profileId = body.profileId?.trim();
+  const otp = body.otp?.trim();
+
+  if (!profileId || !otp) {
+    return c.json({ error: 'Profile ID and OTP are required.' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const current = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  if (!current || !current.pendingPhone || !current.phoneOtpCode) {
+    return c.json({ error: 'No pending mobile verification found.' }, 400);
+  }
+
+  if (!current.phoneOtpExpiresAt || new Date(current.phoneOtpExpiresAt).getTime() < Date.now()) {
+    return c.json({ error: 'OTP has expired. Please request a new one.' }, 400);
+  }
+
+  if (current.phoneOtpCode !== otp) {
+    return c.json({ error: 'Invalid OTP code.' }, 400);
+  }
+
+  await db
+    .update(profiles)
+    .set({
+      phone: current.pendingPhone,
+      pendingPhone: null,
+      phoneOtpCode: null,
+      phoneOtpExpiresAt: null,
+    })
+    .where(eq(profiles.id, profileId));
+
+  const updated = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  return c.json({ success: true, profile: await formatProfileWithRelations(updated!, db) });
 });

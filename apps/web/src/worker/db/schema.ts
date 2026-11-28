@@ -41,6 +41,16 @@ export const profiles = sqliteTable('profiles', {
   extraServiceSlots: integer('extra_service_slots').notNull().default(0),
   passwordResetToken: text('password_reset_token'),
   passwordResetExpiresAt: text('password_reset_expires_at'),
+  pendingEmail: text('pending_email'),
+  emailOtpCode: text('email_otp_code'),
+  emailOtpExpiresAt: text('email_otp_expires_at'),
+  pendingPhone: text('pending_phone'),
+  phoneOtpCode: text('phone_otp_code'),
+  phoneOtpExpiresAt: text('phone_otp_expires_at'),
+  whatsappPhoneNumberId: text('whatsapp_phone_number_id'),
+  whatsappAccessToken: text('whatsapp_access_token'),
+  whatsappTemplateName: text('whatsapp_template_name'),
+  whatsappManagedBilling: integer('whatsapp_managed_billing').notNull().default(0),
   createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 });
 
@@ -88,7 +98,14 @@ export const appointments = sqliteTable('appointments', {
   createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 });
 
+export const platformSettings = sqliteTable('platform_settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: text('updated_at').default(sql`CURRENT_TIMESTAMP`),
+});
+
 export type ProfileRecord = typeof profiles.$inferSelect;
 export type ServiceRecord = typeof services.$inferSelect;
 export type AvailabilityRecord = typeof availabilities.$inferSelect;
 export type AppointmentRecord = typeof appointments.$inferSelect;
+export type PlatformSettingRecord = typeof platformSettings.$inferSelect;

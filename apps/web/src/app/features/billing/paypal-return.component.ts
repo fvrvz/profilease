@@ -43,13 +43,17 @@ import { SharpIconComponent } from '@shared/components/sharp-icon.component';
             Payment Confirmed
           </h1>
           <p class="text-xs font-mono text-neutral-600 mb-6">
-            Order <strong>{{ orderId() }}</strong> captured for the <strong>{{ planId().toUpperCase() }}</strong> plan.
+            @if (addonId() === 'custom_domain') {
+              Order <strong>{{ orderId() }}</strong> captured for the <strong>Custom Domain Add-on</strong>.
+            } @else {
+              Order <strong>{{ orderId() }}</strong> captured for the <strong>{{ planId().toUpperCase() }}</strong> plan.
+            }
           </p>
           <a
-            [routerLink]="clientAuth.isAuthenticated() ? '/portal/appearance' : '/portal/login'"
+            [routerLink]="clientAuth.isAuthenticated() ? (addonId() === 'custom_domain' ? '/portal/profile' : '/portal/appearance') : '/portal/login'"
             class="inline-block w-full py-3 bg-neutral-900 text-white text-xs font-mono font-bold uppercase tracking-wider"
           >
-            {{ clientAuth.isAuthenticated() ? 'Open Appearance Studio →' : 'Sign In to Practitioner Portal →' }}
+            {{ clientAuth.isAuthenticated() ? (addonId() === 'custom_domain' ? 'Configure Custom Domain →' : 'Open Appearance Studio →') : 'Sign In to Practitioner Portal →' }}
           </a>
         }
       </div>
@@ -65,12 +69,15 @@ export class PayPalReturnComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly orderId = signal<string>('');
   readonly planId = signal<string>('basic');
+  readonly addonId = signal<string>('');
 
   ngOnInit(): void {
     const token = this.route.snapshot.queryParamMap.get('token') || '';
     const plan = this.route.snapshot.queryParamMap.get('plan') || 'basic';
+    const addon = this.route.snapshot.queryParamMap.get('addon') || '';
     this.orderId.set(token);
     this.planId.set(plan);
+    this.addonId.set(addon);
 
     if (!token) {
       this.isCapturing.set(false);
@@ -83,6 +90,7 @@ export class PayPalReturnComponent implements OnInit {
       .post<{ success: boolean; orderId: string; plan: string }>('/api/billing/paypal/capture-order', {
         orderId: token,
         planId: plan,
+        addon: addon || undefined,
         profileId,
       })
       .subscribe({
@@ -90,6 +98,10 @@ export class PayPalReturnComponent implements OnInit {
           this.isCapturing.set(false);
           if (!res.success) {
             this.errorMessage.set('PayPal payment could not be completed.');
+            return;
+          }
+          if (profileId) {
+            this.clientAuth.refreshProfile().subscribe();
           }
         },
         error: (err: unknown) => {

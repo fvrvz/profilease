@@ -42,6 +42,16 @@ const baseProfile: ProfileRecord = {
   extraServiceSlots: 0,
   passwordResetToken: null,
   passwordResetExpiresAt: null,
+  pendingEmail: null,
+  emailOtpCode: null,
+  emailOtpExpiresAt: null,
+  pendingPhone: null,
+  phoneOtpCode: null,
+  phoneOtpExpiresAt: null,
+  whatsappPhoneNumberId: null,
+  whatsappAccessToken: null,
+  whatsappTemplateName: null,
+  whatsappManagedBilling: 0,
   createdAt: '2026-01-01',
 };
 

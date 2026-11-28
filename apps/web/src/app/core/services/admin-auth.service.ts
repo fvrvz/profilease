@@ -46,6 +46,13 @@ export class AdminAuthService {
     );
   }
 
+  getToken(): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      return sessionStorage.getItem(this.TOKEN_KEY);
+    }
+    return null;
+  }
+
   logout(): void {
     this.isAuthenticated.set(false);
     this.adminUser.set(null);

@@ -6,9 +6,15 @@ export interface Env {
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;
   WHATSAPP_WEBHOOK_URL?: string;
+  META_WA_PHONE_NUMBER_ID?: string;
+  META_WA_ACCESS_TOKEN?: string;
+  META_WA_API_VERSION?: string;
   PAYPAL_CLIENT_ID?: string;
   PAYPAL_CLIENT_SECRET?: string;
   PAYPAL_ENV?: string;
+  UPI_ID?: string;
+  UPI_NAME?: string;
+  USD_TO_INR_RATE?: string;
   NODE_ENV?: string;
   PLATFORM_HOSTS?: string;
   PLATFORM_URL?: string;
