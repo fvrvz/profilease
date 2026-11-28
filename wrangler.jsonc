@@ -25,7 +25,8 @@
     "NODE_ENV": "production",
     "PLATFORM_HOSTS": "profilease.byfaraaz.com,www.profilease.byfaraaz.com,profilease.io,www.profilease.io",
     "PLATFORM_URL": "https://profilease.byfaraaz.com",
-    "RESEND_FROM_EMAIL": "onboarding@resend.dev",
+    "RESEND_FROM_EMAIL": "noreply@profilease.byfaraaz.com",
+    "RESEND_SUPPORT_EMAIL": "contact@profilease.byfaraaz.com",
     "TIGRIS_ENDPOINT": "https://t3.storage.dev",
     "TIGRIS_BUCKET": "profilease-media",
     "TIGRIS_REGION": "auto"
