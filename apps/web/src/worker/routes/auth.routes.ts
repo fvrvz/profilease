@@ -11,6 +11,12 @@ import { parseJson, type AppContext } from '../types';
 
 export const authRoutes = new Hono<AppContext>();
 
+const ADMIN_SESSION_TOKEN = 'prof-admin-token-supersecure-2026';
+
+function isAuthorizedAdminRequest(authHeader: string | undefined): boolean {
+  return authHeader?.trim() === `Bearer ${ADMIN_SESSION_TOKEN}`;
+}
+
 authRoutes.post('/admin/login', async (c) => {
   const body = await parseJson<{ email?: string; password?: string }>(c.req.raw);
   const db = drizzle(c.env.DB, { schema });
@@ -24,7 +30,7 @@ authRoutes.post('/admin/login', async (c) => {
   if (emailMatches && passwordMatches) {
     return c.json({
       success: true,
-      token: 'prof-admin-token-supersecure-2026',
+      token: ADMIN_SESSION_TOKEN,
       username: cfg.adminEmail,
     });
   }
@@ -33,6 +39,9 @@ authRoutes.post('/admin/login', async (c) => {
 });
 
 authRoutes.get('/admin/settings', async (c) => {
+  if (!isAuthorizedAdminRequest(c.req.header('Authorization'))) {
+    return c.json({ error: 'Unauthorized admin access.' }, 401);
+  }
   const db = drizzle(c.env.DB, { schema });
   const cfg = await getAdminConfig(db, c.env);
   return c.json({
@@ -43,6 +52,9 @@ authRoutes.get('/admin/settings', async (c) => {
 });
 
 authRoutes.put('/admin/settings', async (c) => {
+  if (!isAuthorizedAdminRequest(c.req.header('Authorization'))) {
+    return c.json({ error: 'Unauthorized admin access.' }, 401);
+  }
   const body = await parseJson<{
     adminEmail?: string;
     notificationEmail?: string;
