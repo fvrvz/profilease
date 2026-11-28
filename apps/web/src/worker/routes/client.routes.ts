@@ -2,10 +2,10 @@ import { Hono } from 'hono';
 import { desc, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import * as schema from '../db/schema';
-import { appointments, availabilities, profiles, services } from '../db/schema';
+import { appointments, availabilities, profiles, services, supportRequests } from '../db/schema';
 import { formatProfileWithRelations } from '../db/profile.mapper';
 import { validatePlanUpdate } from '../lib/plan-gating';
-import { dispatchContactOtpEmail } from '../services/email.service';
+import { dispatchContactAdminEmail, dispatchContactOtpEmail } from '../services/email.service';
 import { resolveWhatsAppTarget, sendWhatsAppNotification } from '../services/whatsapp.service';
 import { parseJson, type AppContext, type SocialLinkItem, type TestimonialItem } from '../types';
 
@@ -498,6 +498,68 @@ clientRoutes.post('/whatsapp-test', async (c) => {
     return c.json({ success: false, error: res.error || 'Meta WhatsApp test failed.' }, 502);
   }
   return c.json({ success: true, message: `Test WhatsApp message sent to ${targetPhone}.` });
+});
+
+clientRoutes.post('/contact-admin', async (c) => {
+  const body = await parseJson<{
+    profileId?: string;
+    topic?: string;
+    preferredContact?: 'email' | 'phone' | 'both';
+    domainIdeas?: string;
+    message?: string;
+  }>(c.req.raw);
+
+  const profileId = body.profileId?.trim();
+  const topic = body.topic?.trim() || 'Domain Options & Pricing';
+  const preferredContact = body.preferredContact || 'email';
+  const domainIdeas = body.domainIdeas?.trim() || '';
+  const message = body.message?.trim() || '';
+
+  if (!profileId) {
+    return c.json({ error: 'Missing profileId.' }, 400);
+  }
+  if (!domainIdeas && !message) {
+    return c.json({ error: 'Please enter preferred domain ideas or a message for the admin.' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const current = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  if (!current) {
+    return c.json({ error: 'Profile not found.' }, 404);
+  }
+
+  const requestId = `sup-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  await db.insert(supportRequests).values({
+    id: requestId,
+    profileId: current.id,
+    profileName: current.name,
+    profileEmail: current.email,
+    profilePhone: current.phone || '',
+    topic,
+    preferredContact,
+    domainIdeas,
+    message,
+    status: 'open',
+  });
+
+  c.executionCtx.waitUntil(
+    dispatchContactAdminEmail({
+      env: c.env,
+      profileName: current.name,
+      profileEmail: current.email,
+      profilePhone: current.phone || '',
+      topic,
+      preferredContact,
+      domainIdeas,
+      message,
+    })
+  );
+
+  return c.json({
+    success: true,
+    id: requestId,
+    message: 'Request sent! Our admin will reply on your email or call you shortly.',
+  });
 });
 
 clientRoutes.post('/verify-phone-change', async (c) => {

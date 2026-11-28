@@ -135,6 +135,14 @@
                       <span>{{ 'nav.plan' | transloco }} &amp; Billing</span>
                       <app-sharp-icon name="shield" customClass="w-3.5 h-3.5 text-neutral-500" />
                     </a>
+                    <button
+                      type="button"
+                      (click)="closeMenu(); supportModal.open('Domain Options & Pricing')"
+                      class="w-full flex items-center justify-between px-4 py-2.5 hover:bg-neutral-100 text-neutral-800 font-bold uppercase transition-colors cursor-pointer text-left"
+                    >
+                      <span>Contact Admin / Support</span>
+                      <app-sharp-icon name="mail" customClass="w-3.5 h-3.5 text-neutral-500" />
+                    </button>
                     @if (authService.currentProfile()?.slug; as slug) {
                       <a
                         [routerLink]="['/@' + slug]"
@@ -280,10 +288,14 @@
       <footer class="border-t border-neutral-300 bg-white py-4 font-mono text-[11px] text-neutral-500">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>Client Self-Service Dashboard &bull; Profilease Platform</span>
-          <span class="flex items-center gap-2">
-            <span class="w-2 h-2 bg-emerald-500 inline-block"></span>
-            <span>Real-time Email & WhatsApp Notification Engine Active</span>
-          </span>
-        </div>
-      </footer>
-    </div>
+        <span class="flex items-center gap-2">
+          <span class="w-2 h-2 bg-emerald-500 inline-block"></span>
+          <span>Real-time Email & WhatsApp Notification Engine Active</span>
+        </span>
+      </div>
+    </footer>
+
+    @defer (when supportModal.isOpen()) {
+      <app-contact-admin-modal />
+    }
+  </div>

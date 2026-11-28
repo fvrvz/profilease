@@ -104,8 +104,23 @@ export const platformSettings = sqliteTable('platform_settings', {
   updatedAt: text('updated_at').default(sql`CURRENT_TIMESTAMP`),
 });
 
+export const supportRequests = sqliteTable('support_requests', {
+  id: text('id').primaryKey(),
+  profileId: text('profile_id').notNull(),
+  profileName: text('profile_name').notNull(),
+  profileEmail: text('profile_email').notNull(),
+  profilePhone: text('profile_phone'),
+  topic: text('topic').notNull(),
+  preferredContact: text('preferred_contact').notNull().default('email'),
+  domainIdeas: text('domain_ideas'),
+  message: text('message'),
+  status: text('status').notNull().default('open'),
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+});
+
 export type ProfileRecord = typeof profiles.$inferSelect;
 export type ServiceRecord = typeof services.$inferSelect;
 export type AvailabilityRecord = typeof availabilities.$inferSelect;
 export type AppointmentRecord = typeof appointments.$inferSelect;
 export type PlatformSettingRecord = typeof platformSettings.$inferSelect;
+export type SupportRequestRecord = typeof supportRequests.$inferSelect;
