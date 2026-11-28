@@ -11,6 +11,19 @@ interface AdminSettingsResponse {
   hasCustomPassword: boolean;
 }
 
+interface SupportRequestItem {
+  id: string;
+  profileName: string;
+  profileEmail: string;
+  profilePhone: string | null;
+  topic: string;
+  preferredContact: string;
+  domainIdeas: string | null;
+  message: string | null;
+  status: string;
+  createdAt: string | null;
+}
+
 @Component({
   selector: 'app-admin-settings',
   standalone: true,
@@ -114,6 +127,58 @@ interface AdminSettingsResponse {
           </app-sharp-button>
         </div>
       </div>
+
+      <!-- Practitioner Domain & Support Inquiries -->
+      <div class="bg-white border-2 border-neutral-900 p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] space-y-4">
+        <div class="border-b border-neutral-200 pb-3 flex items-center justify-between">
+          <h2 class="text-base font-black uppercase text-neutral-900">
+            Domain &amp; Support Requests ({{ supportRequests().length }})
+          </h2>
+        </div>
+
+        @if (supportRequests().length === 0) {
+          <p class="text-xs font-mono text-neutral-500">No practitioner inquiries yet.</p>
+        } @else {
+          <div class="space-y-3">
+            @for (req of supportRequests(); track req.id) {
+              <div class="p-4 border border-neutral-300 bg-neutral-50 space-y-2 text-xs font-mono">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <strong class="text-neutral-900 uppercase">{{ req.profileName }}</strong>
+                    <span class="text-neutral-500 ml-2">{{ req.profileEmail }}</span>
+                    @if (req.profilePhone) {
+                      <span class="text-neutral-500 ml-2">&bull; {{ req.profilePhone }}</span>
+                    }
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 bg-neutral-900 text-white text-[10px] font-bold uppercase">
+                      {{ req.preferredContact }}
+                    </span>
+                    <select
+                      [value]="req.status"
+                      (change)="updateSupportStatus(req.id, $any($event.target).value)"
+                      class="px-2 py-1 border border-neutral-900 bg-white text-[11px] font-bold uppercase"
+                    >
+                      <option value="open">Open</option>
+                      <option value="contacted">Contacted</option>
+                      <option value="resolved">Resolved</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="text-neutral-800">
+                  <strong>{{ req.topic }}</strong>
+                  @if (req.domainIdeas) {
+                    <span class="ml-2 text-emerald-800">&bull; Domains: {{ req.domainIdeas }}</span>
+                  }
+                </div>
+                @if (req.message) {
+                  <p class="text-neutral-600">{{ req.message }}</p>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
     </div>
   `,
 })
@@ -127,6 +192,7 @@ export class AdminSettingsComponent implements OnInit {
   readonly hasCustomPassword = signal<boolean>(false);
   readonly currentPassword = signal<string>('');
   readonly newPassword = signal<string>('');
+  readonly supportRequests = signal<SupportRequestItem[]>([]);
 
   private authHeaders(): Record<string, string> {
     const token = this.adminAuth.getToken();
@@ -135,14 +201,38 @@ export class AdminSettingsComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     try {
-      const res = await firstValueFrom(
-        this.http.get<AdminSettingsResponse>('/api/admin/settings', { headers: this.authHeaders() })
-      );
-      this.adminEmail.set(res.adminEmail);
-      this.notificationEmail.set(res.notificationEmail);
-      this.hasCustomPassword.set(res.hasCustomPassword);
+      const [settingsRes, reqRes] = await Promise.all([
+        firstValueFrom(this.http.get<AdminSettingsResponse>('/api/admin/settings', { headers: this.authHeaders() })),
+        firstValueFrom(
+          this.http.get<{ requests: SupportRequestItem[] }>('/api/admin/support-requests', {
+            headers: this.authHeaders(),
+          })
+        ),
+      ]);
+      this.adminEmail.set(settingsRes.adminEmail);
+      this.notificationEmail.set(settingsRes.notificationEmail);
+      this.hasCustomPassword.set(settingsRes.hasCustomPassword);
+      this.supportRequests.set(reqRes.requests || []);
     } catch {
       this.toast.showError('Failed to load admin settings.');
+    }
+  }
+
+  async updateSupportStatus(id: string, status: string): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.http.patch(
+          `/api/admin/support-requests/${id}`,
+          { status },
+          { headers: this.authHeaders() }
+        )
+      );
+      this.supportRequests.update((list) =>
+        list.map((item) => (item.id === id ? { ...item, status } : item))
+      );
+      this.toast.showSuccess('Inquiry status updated.');
+    } catch {
+      this.toast.showError('Failed to update status.');
     }
   }
 

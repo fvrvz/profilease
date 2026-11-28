@@ -2,16 +2,27 @@ import { Component, ElementRef, HostListener, inject, signal } from '@angular/co
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ClientAuthService } from '@service/client-auth.service';
+import { SupportModalService } from '@service/support-modal.service';
+import { ContactAdminModalComponent } from '@shared/components/contact-admin-modal.component';
 import { LangSwitcherComponent } from '@shared/components/lang-switcher.component';
 import { SharpIconComponent } from '@shared/components/sharp-icon.component';
 
 @Component({
   selector: 'app-portal-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, LangSwitcherComponent, SharpIconComponent],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    TranslocoPipe,
+    LangSwitcherComponent,
+    SharpIconComponent,
+    ContactAdminModalComponent,
+  ],
   templateUrl: './portal-layout.component.html',
 })
 export class PortalLayoutComponent {
   readonly authService = inject(ClientAuthService);
+  readonly supportModal = inject(SupportModalService);
   private readonly hostRef = inject(ElementRef<HTMLElement>);
 
   readonly menuOpen = signal<boolean>(false);

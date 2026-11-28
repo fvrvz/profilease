@@ -11,6 +11,8 @@ import {
   getPlanCapabilities,
 } from '@profilease/types';
 import { ClientAuthService } from '@service/client-auth.service';
+import { CurrencyService } from '@service/currency.service';
+import { SupportModalService } from '@service/support-modal.service';
 import { TenantContextService } from '@service/tenant-context.service';
 import { ToastService } from '@service/toast.service';
 import { SharpButtonComponent } from '@shared/components/sharp-button.component';
@@ -33,6 +35,8 @@ import { SharpSelectComponent, SharpSelectOption } from '@shared/components/shar
 })
 export class PortalProfileComponent implements OnInit {
   private readonly clientAuth = inject(ClientAuthService);
+  protected readonly currencyService = inject(CurrencyService);
+  protected readonly supportModal = inject(SupportModalService);
   private readonly toast = inject(ToastService);
   protected readonly tenantContext = inject(TenantContextService);
 

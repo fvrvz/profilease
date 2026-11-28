@@ -119,7 +119,7 @@ export const PLAN_CAPABILITIES: Record<SubscriptionPlan, PlanCapabilities> = {
   },
 };
 
-export const CUSTOM_DOMAIN_ADDON_YEARLY_USD = 10;
+export const CUSTOM_DOMAIN_ADDON_YEARLY_USD = 5;
 
 export function normalizePlan(plan?: string | null): SubscriptionPlan {
   if (plan === 'mid' || plan === 'pro' || plan === 'basic') {

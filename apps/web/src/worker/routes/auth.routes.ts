@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
-import { eq, sql } from 'drizzle-orm';
+import { desc, eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import * as schema from '../db/schema';
-import { profiles } from '../db/schema';
+import { profiles, supportRequests } from '../db/schema';
 import { formatProfileWithRelations } from '../db/profile.mapper';
 import { getAdminConfig, upsertPlatformSetting } from '../lib/admin-settings';
 import { hashPassword, verifyPassword } from '../lib/crypto';
@@ -103,6 +103,30 @@ authRoutes.put('/admin/settings', async (c) => {
     notificationEmail: updated.notificationEmail,
     hasCustomPassword: Boolean(updated.passwordHash),
   });
+});
+
+authRoutes.get('/admin/support-requests', async (c) => {
+  if (!isAuthorizedAdminRequest(c.req.header('Authorization'))) {
+    return c.json({ error: 'Unauthorized admin access.' }, 401);
+  }
+  const db = drizzle(c.env.DB, { schema });
+  const rows = await db.select().from(supportRequests).orderBy(desc(supportRequests.createdAt)).all();
+  return c.json({ requests: rows });
+});
+
+authRoutes.patch('/admin/support-requests/:id', async (c) => {
+  if (!isAuthorizedAdminRequest(c.req.header('Authorization'))) {
+    return c.json({ error: 'Unauthorized admin access.' }, 401);
+  }
+  const id = c.req.param('id').trim();
+  const body = await parseJson<{ status?: string }>(c.req.raw);
+  const valid = ['open', 'contacted', 'resolved'];
+  if (!body.status || !valid.includes(body.status)) {
+    return c.json({ error: 'Invalid status.' }, 400);
+  }
+  const db = drizzle(c.env.DB, { schema });
+  await db.update(supportRequests).set({ status: body.status }).where(eq(supportRequests.id, id));
+  return c.json({ success: true });
 });
 
 authRoutes.post('/client/login', async (c) => {

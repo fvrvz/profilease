@@ -172,16 +172,25 @@
                 placeholder="Locked — purchase Custom Domain Add-on to enable"
                 class="w-full px-3 py-2 border-2 border-neutral-300 bg-neutral-100 text-neutral-500 text-sm font-mono focus:outline-none cursor-not-allowed"
               />
-              <div class="mt-2 p-3 bg-amber-50 border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="mt-2 p-3 bg-amber-50 border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <span class="text-[11px] font-mono text-amber-900">
-                  Unlock custom domains on Basic for just <strong>\${{ customDomainAddonPrice }}/yr</strong>, or upgrade to Mid/Pro.
+                  Already own a domain? Unlock routing on Basic for <strong>{{ currencyService.formatPrice(customDomainAddonPrice, 'USD') }}/yr</strong>, or request domain options from Admin.
                 </span>
-                <a
-                  routerLink="/portal/plan"
-                  class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white text-[11px] font-mono font-bold uppercase whitespace-nowrap self-start sm:self-auto"
-                >
-                  Unlock Custom Domain &rarr;
-                </a>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    (click)="supportModal.open('Domain Options & Pricing')"
+                    class="px-3 py-1.5 bg-white hover:bg-neutral-100 text-neutral-900 border border-neutral-900 text-[11px] font-mono font-bold uppercase whitespace-nowrap cursor-pointer"
+                  >
+                    Request Domain
+                  </button>
+                  <a
+                    routerLink="/portal/plan"
+                    class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white text-[11px] font-mono font-bold uppercase whitespace-nowrap"
+                  >
+                    Unlock ({{ currencyService.formatPrice(customDomainAddonPrice, 'USD') }}/yr) &rarr;
+                  </a>
+                </div>
               </div>
             }
           </div>
