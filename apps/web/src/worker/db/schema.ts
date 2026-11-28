@@ -98,7 +98,14 @@ export const appointments = sqliteTable('appointments', {
   createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 });
 
+export const platformSettings = sqliteTable('platform_settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: text('updated_at').default(sql`CURRENT_TIMESTAMP`),
+});
+
 export type ProfileRecord = typeof profiles.$inferSelect;
 export type ServiceRecord = typeof services.$inferSelect;
 export type AvailabilityRecord = typeof availabilities.$inferSelect;
 export type AppointmentRecord = typeof appointments.$inferSelect;
+export type PlatformSettingRecord = typeof platformSettings.$inferSelect;

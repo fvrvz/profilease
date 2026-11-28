@@ -4,6 +4,7 @@ import { drizzle } from 'drizzle-orm/d1';
 import * as schema from '../db/schema';
 import { profiles } from '../db/schema';
 import { formatProfileWithRelations } from '../db/profile.mapper';
+import { getAdminConfig, upsertPlatformSetting } from '../lib/admin-settings';
 import { hashPassword, verifyPassword } from '../lib/crypto';
 import { dispatchPasswordResetEmail } from '../services/email.service';
 import { parseJson, type AppContext } from '../types';
@@ -12,21 +13,84 @@ export const authRoutes = new Hono<AppContext>();
 
 authRoutes.post('/admin/login', async (c) => {
   const body = await parseJson<{ email?: string; password?: string }>(c.req.raw);
-  const validEmail = c.env.ADMIN_EMAIL || 'admin@profilease.io';
-  const validPass = c.env.ADMIN_PASSWORD || 'admin123';
+  const db = drizzle(c.env.DB, { schema });
+  const cfg = await getAdminConfig(db, c.env);
 
-  if (
-    body.email?.toLowerCase().trim() === validEmail.toLowerCase() &&
-    body.password === validPass
-  ) {
+  const emailMatches = body.email?.toLowerCase().trim() === cfg.adminEmail.toLowerCase();
+  const passwordMatches = cfg.passwordHash
+    ? await verifyPassword(body.password || '', cfg.passwordHash)
+    : body.password === cfg.fallbackPassword;
+
+  if (emailMatches && passwordMatches) {
     return c.json({
       success: true,
       token: 'prof-admin-token-supersecure-2026',
-      username: 'System Administrator',
+      username: cfg.adminEmail,
     });
   }
 
   return c.json({ error: 'Invalid admin credentials' }, 401);
+});
+
+authRoutes.get('/admin/settings', async (c) => {
+  const db = drizzle(c.env.DB, { schema });
+  const cfg = await getAdminConfig(db, c.env);
+  return c.json({
+    adminEmail: cfg.adminEmail,
+    notificationEmail: cfg.notificationEmail,
+    hasCustomPassword: Boolean(cfg.passwordHash),
+  });
+});
+
+authRoutes.put('/admin/settings', async (c) => {
+  const body = await parseJson<{
+    adminEmail?: string;
+    notificationEmail?: string;
+    currentPassword?: string;
+    newPassword?: string;
+  }>(c.req.raw);
+
+  const db = drizzle(c.env.DB, { schema });
+  const cfg = await getAdminConfig(db, c.env);
+
+  const nextAdminEmail = body.adminEmail?.trim().toLowerCase();
+  const nextNotificationEmail = body.notificationEmail?.trim().toLowerCase();
+
+  if (nextAdminEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextAdminEmail)) {
+    return c.json({ error: 'Invalid admin email address.' }, 400);
+  }
+  if (nextNotificationEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextNotificationEmail)) {
+    return c.json({ error: 'Invalid notification email address.' }, 400);
+  }
+
+  if (body.newPassword) {
+    if (body.newPassword.trim().length < 8) {
+      return c.json({ error: 'New admin password must be at least 8 characters.' }, 400);
+    }
+    const currMatches = cfg.passwordHash
+      ? await verifyPassword(body.currentPassword || '', cfg.passwordHash)
+      : body.currentPassword === cfg.fallbackPassword;
+    if (!currMatches) {
+      return c.json({ error: 'Current password is incorrect.' }, 401);
+    }
+    const newHash = await hashPassword(body.newPassword.trim());
+    await upsertPlatformSetting(db, 'admin_password_hash', newHash);
+  }
+
+  if (nextAdminEmail) {
+    await upsertPlatformSetting(db, 'admin_email', nextAdminEmail);
+  }
+  if (nextNotificationEmail !== undefined) {
+    await upsertPlatformSetting(db, 'admin_notification_email', nextNotificationEmail || nextAdminEmail || cfg.adminEmail);
+  }
+
+  const updated = await getAdminConfig(db, c.env);
+  return c.json({
+    success: true,
+    adminEmail: updated.adminEmail,
+    notificationEmail: updated.notificationEmail,
+    hasCustomPassword: Boolean(updated.passwordHash),
+  });
 });
 
 authRoutes.post('/client/login', async (c) => {
