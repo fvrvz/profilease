@@ -315,7 +315,7 @@ clientRoutes.post('/request-email-change', async (c) => {
     .set({ pendingEmail: newEmail, emailOtpCode: otp, emailOtpExpiresAt: expiresAt })
     .where(eq(profiles.id, profileId));
 
-  const sent = await dispatchContactOtpEmail({
+  const emailRes = await dispatchContactOtpEmail({
     env: c.env,
     toEmail: newEmail,
     name: current.name,
@@ -324,12 +324,20 @@ clientRoutes.post('/request-email-change', async (c) => {
     targetValue: newEmail,
   });
 
+  if (!emailRes.sent) {
+    return c.json(
+      {
+        sent: false,
+        error: emailRes.error || 'Failed to send verification email.',
+      },
+      502
+    );
+  }
+
   return c.json({
     success: true,
-    sent,
-    message: sent
-      ? `Verification code sent to ${newEmail}.`
-      : 'Verification code generated (check server logs in dev mode).',
+    sent: true,
+    message: `Verification code sent to ${newEmail}.`,
   });
 });
 
