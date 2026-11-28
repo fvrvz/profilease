@@ -84,6 +84,12 @@ export async function formatProfileWithRelations(
     hidePlatformBranding: Boolean(row.hidePlatformBranding),
     customDomainAddon: Boolean(row.customDomainAddon),
     extraServiceSlots: row.extraServiceSlots || 0,
+    whatsappConfigured: Boolean(
+      (row.whatsappPhoneNumberId && row.whatsappAccessToken) || row.whatsappManagedBilling
+    ),
+    whatsappPhoneNumberId: row.whatsappPhoneNumberId || undefined,
+    whatsappTemplateName: row.whatsappTemplateName || undefined,
+    whatsappManagedBilling: Boolean(row.whatsappManagedBilling),
     customDomain: row.customDomain,
     mustChangePassword: Boolean(row.mustChangePassword),
     email: row.email,

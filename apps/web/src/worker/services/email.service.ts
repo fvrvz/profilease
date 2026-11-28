@@ -1,5 +1,6 @@
 import { Resend } from 'resend';
 import type { Env } from '../types';
+import { resolveWhatsAppTarget, sendWhatsAppNotification } from './whatsapp.service';
 
 export async function dispatchOnboardingNotifications(params: {
   env: Env;
@@ -18,16 +19,13 @@ export async function dispatchOnboardingNotifications(params: {
 
   const whatsappText = `Onboarding done! Welcome to Profilease, ${params.name}. Live preview: ${previewUrl}. Check your registered email (${params.email}) for your Practitioner Portal credentials.`;
   if (params.phone) {
-    if (params.env.WHATSAPP_WEBHOOK_URL) {
-      try {
-        await fetch(params.env.WHATSAPP_WEBHOOK_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ to: params.phone, message: whatsappText }),
-        });
-      } catch (err) {
-        console.error('WhatsApp onboarding webhook error:', err);
-      }
+    const waTarget = resolveWhatsAppTarget(null, params.env);
+    if (waTarget) {
+      await sendWhatsAppNotification({
+        target: waTarget,
+        toPhone: params.phone,
+        textBody: whatsappText,
+      });
     } else {
       console.log(`[WHATSAPP ONBOARDING] To: ${params.phone} | ${whatsappText}`);
     }

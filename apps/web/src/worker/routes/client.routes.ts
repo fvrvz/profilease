@@ -5,7 +5,8 @@ import * as schema from '../db/schema';
 import { appointments, availabilities, profiles, services } from '../db/schema';
 import { formatProfileWithRelations } from '../db/profile.mapper';
 import { validatePlanUpdate } from '../lib/plan-gating';
-import { dispatchContactOtpEmail, dispatchPhoneOtpNotification } from '../services/email.service';
+import { dispatchContactOtpEmail } from '../services/email.service';
+import { resolveWhatsAppTarget, sendWhatsAppNotification } from '../services/whatsapp.service';
 import { parseJson, type AppContext, type SocialLinkItem, type TestimonialItem } from '../types';
 
 function generateSixDigitOtp(): string {
@@ -384,6 +385,17 @@ clientRoutes.post('/request-phone-change', async (c) => {
     return c.json({ error: 'Profile not found.' }, 404);
   }
 
+  const waTarget = resolveWhatsAppTarget(current, c.env);
+  if (!waTarget) {
+    return c.json(
+      {
+        configured: false,
+        error: 'WhatsApp is not configured. Use Email Verification or configure Meta WhatsApp Cloud API below.',
+      },
+      400
+    );
+  }
+
   const otp = generateSixDigitOtp();
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
@@ -392,22 +404,100 @@ clientRoutes.post('/request-phone-change', async (c) => {
     .set({ pendingPhone: newPhone, phoneOtpCode: otp, phoneOtpExpiresAt: expiresAt })
     .where(eq(profiles.id, profileId));
 
-  const dispatch = await dispatchPhoneOtpNotification({
-    env: c.env,
-    phone: newPhone,
-    fallbackEmail: current.email,
-    name: current.name,
-    otp,
+  const waRes = await sendWhatsAppNotification({
+    target: waTarget,
+    toPhone: newPhone,
+    textBody: `Profilease verification OTP: ${otp} (valid for 15 minutes).`,
+    templateParams: [otp],
   });
 
-  const message =
-    dispatch.channel === 'whatsapp'
-      ? `OTP sent via WhatsApp to ${newPhone}.`
-      : dispatch.channel === 'email'
-        ? `OTP sent to your registered email (${current.email}) to verify ${newPhone}.`
-        : 'OTP generated (check server logs in dev mode).';
+  if (!waRes.ok) {
+    return c.json(
+      { error: waRes.error || 'Failed to send WhatsApp OTP. Check your Meta WhatsApp credentials.' },
+      502
+    );
+  }
 
-  return c.json({ success: true, channel: dispatch.channel, message });
+  return c.json({
+    success: true,
+    channel: 'whatsapp',
+    message: `OTP sent via WhatsApp to ${newPhone}.`,
+  });
+});
+
+clientRoutes.post('/whatsapp-settings', async (c) => {
+  const body = await parseJson<{
+    profileId?: string;
+    whatsappPhoneNumberId?: string;
+    whatsappAccessToken?: string;
+    whatsappTemplateName?: string;
+    whatsappManagedBilling?: boolean;
+    clearToken?: boolean;
+  }>(c.req.raw);
+
+  const profileId = body.profileId?.trim();
+  if (!profileId) {
+    return c.json({ error: 'Missing profileId.' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const current = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  if (!current) {
+    return c.json({ error: 'Profile not found.' }, 404);
+  }
+
+  const nextToken = body.clearToken
+    ? null
+    : body.whatsappAccessToken?.trim()
+      ? body.whatsappAccessToken.trim()
+      : current.whatsappAccessToken;
+
+  await db
+    .update(profiles)
+    .set({
+      whatsappPhoneNumberId: body.whatsappPhoneNumberId?.trim() || null,
+      whatsappAccessToken: nextToken,
+      whatsappTemplateName: body.whatsappTemplateName?.trim() || null,
+      whatsappManagedBilling: body.whatsappManagedBilling ? 1 : 0,
+    })
+    .where(eq(profiles.id, profileId));
+
+  const updated = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  return c.json({ success: true, profile: await formatProfileWithRelations(updated!, db) });
+});
+
+clientRoutes.post('/whatsapp-test', async (c) => {
+  const body = await parseJson<{ profileId?: string; toPhone?: string }>(c.req.raw);
+  const profileId = body.profileId?.trim();
+  if (!profileId) {
+    return c.json({ error: 'Missing profileId.' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const current = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  if (!current) {
+    return c.json({ error: 'Profile not found.' }, 404);
+  }
+
+  const waTarget = resolveWhatsAppTarget(current, c.env);
+  if (!waTarget) {
+    return c.json(
+      { error: 'WhatsApp is not configured. Save your Meta Phone Number ID & Access Token first.' },
+      400
+    );
+  }
+
+  const targetPhone = body.toPhone?.trim() || current.phone;
+  const res = await sendWhatsAppNotification({
+    target: waTarget,
+    toPhone: targetPhone,
+    textBody: `Profilease test: Meta WhatsApp Cloud API is connected for ${current.name}.`,
+  });
+
+  if (!res.ok) {
+    return c.json({ success: false, error: res.error || 'Meta WhatsApp test failed.' }, 502);
+  }
+  return c.json({ success: true, message: `Test WhatsApp message sent to ${targetPhone}.` });
 });
 
 clientRoutes.post('/verify-phone-change', async (c) => {

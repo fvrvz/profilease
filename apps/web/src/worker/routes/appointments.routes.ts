@@ -4,6 +4,7 @@ import { drizzle } from 'drizzle-orm/d1';
 import * as schema from '../db/schema';
 import { appointments, profiles, services } from '../db/schema';
 import { dispatchBookingEmails } from '../services/email.service';
+import { resolveWhatsAppTarget, sendWhatsAppNotification } from '../services/whatsapp.service';
 import { parseJson, type AppContext } from '../types';
 
 export const appointmentsRoutes = new Hono<AppContext>();
@@ -59,19 +60,34 @@ appointmentsRoutes.post('/', async (c) => {
   });
 
   const origin = new URL(c.req.url).origin;
+  const waTarget = resolveWhatsAppTarget(profile, c.env);
   c.executionCtx.waitUntil(
-    dispatchBookingEmails({
-      env: c.env,
-      professionalEmail: profile.email,
-      professionalName: profile.name,
-      clientEmail: body.clientEmail,
-      clientName: body.clientName,
-      serviceTitle,
-      appointmentDate: body.appointmentDate,
-      appointmentTime: body.appointmentTime,
-      acceptUrl: `${origin}/api/appointments/action?token=${actionToken}&action=confirm`,
-      declineUrl: `${origin}/api/appointments/action?token=${actionToken}&action=decline`,
-    })
+    Promise.all([
+      dispatchBookingEmails({
+        env: c.env,
+        professionalEmail: profile.email,
+        professionalName: profile.name,
+        clientEmail: body.clientEmail,
+        clientName: body.clientName,
+        serviceTitle,
+        appointmentDate: body.appointmentDate,
+        appointmentTime: body.appointmentTime,
+        acceptUrl: `${origin}/api/appointments/action?token=${actionToken}&action=confirm`,
+        declineUrl: `${origin}/api/appointments/action?token=${actionToken}&action=decline`,
+      }),
+      waTarget && profile.phone
+        ? sendWhatsAppNotification({
+            target: waTarget,
+            toPhone: profile.phone,
+            textBody: `New Booking: ${body.clientName} booked ${serviceTitle} on ${body.appointmentDate} at ${body.appointmentTime}. Accept: ${origin}/api/appointments/action?token=${actionToken}&action=confirm`,
+            templateParams: [
+              body.clientName,
+              serviceTitle,
+              `${body.appointmentDate} ${body.appointmentTime}`,
+            ],
+          })
+        : Promise.resolve({ ok: true }),
+    ])
   );
 
   return c.json(
