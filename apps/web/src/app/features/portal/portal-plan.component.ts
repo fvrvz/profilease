@@ -10,6 +10,8 @@ import {
   getPlanCapabilities,
 } from '@profilease/types';
 import { ClientAuthService } from '@service/client-auth.service';
+import { CurrencyService } from '@service/currency.service';
+import { SupportModalService } from '@service/support-modal.service';
 import { ToastService } from '@service/toast.service';
 import { SharpButtonComponent } from '@shared/components/sharp-button.component';
 
@@ -126,22 +128,31 @@ interface UpiIntentState {
         <div class="bg-amber-50 border-2 border-neutral-900 p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <span class="px-2 py-0.5 bg-neutral-900 text-white font-mono text-[10px] font-bold uppercase">
-              Basic Plan Add-on
+              Basic Plan Add-on &bull; Already Own a Domain
             </span>
             <h2 class="text-lg font-black uppercase text-neutral-900 mt-2">
-              Unlock Custom Domain (\${{ addonPrice }} / {{ billingCycle() === 'yearly' ? 'year' : '6 mos' }})
+              Unlock Custom Domain ({{ currencyService.formatPrice(addonPrice, 'USD') }} / {{ billingCycle() === 'yearly' ? 'year' : '6 mos' }})
             </h2>
             <p class="text-xs font-mono text-neutral-700 mt-1">
-              Keep your Basic plan and connect your own domain (e.g. yourclinic.com) anytime — no need to upgrade to Mid or Pro.
+              Already own a domain? Connect it to your Basic plan for a minimal fee — or contact Admin if you need us to source &amp; configure one.
             </p>
           </div>
-          <app-sharp-button
-            type="button"
-            variant="primary"
-            (btnClick)="startCheckout('basic', addonPrice, 'custom_domain')"
-          >
-            {{ paymentMethod() === 'upi' ? 'Pay via UPI (0% Fee)' : 'Add Custom Domain ($' + addonPrice + ')' }} &rarr;
-          </app-sharp-button>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              (click)="supportModal.open('Domain Options & Pricing')"
+              class="px-4 py-2.5 bg-white hover:bg-neutral-100 text-neutral-900 border-2 border-neutral-900 text-xs font-mono font-bold uppercase cursor-pointer"
+            >
+              Need a Domain? Contact Admin
+            </button>
+            <app-sharp-button
+              type="button"
+              variant="primary"
+              (btnClick)="startCheckout('basic', addonPrice, 'custom_domain')"
+            >
+              {{ paymentMethod() === 'upi' ? 'Pay via UPI (0% Fee)' : 'Add Domain (' + currencyService.formatPrice(addonPrice, 'USD') + ')' }} &rarr;
+            </app-sharp-button>
+          </div>
         </div>
       }
 
@@ -237,7 +248,7 @@ interface UpiIntentState {
               </div>
 
               <div class="flex items-baseline gap-1 mb-2">
-                <span class="text-3xl font-black font-mono text-neutral-900">\${{ price }}</span>
+                <span class="text-3xl font-black font-mono text-neutral-900">{{ currencyService.formatPrice(price, 'USD') }}</span>
                 <span class="text-xs font-mono text-neutral-500">
                   / {{ billingCycle() === 'yearly' ? 'year' : '6 mos' }}
                 </span>
@@ -269,7 +280,7 @@ interface UpiIntentState {
                 variant="primary"
                 (btnClick)="selectPlan(card.id, price)"
               >
-                Switch to {{ card.name }} (\${{ price }}) &rarr;
+                Switch to {{ card.name }} ({{ currencyService.formatPrice(price, 'USD') }}) &rarr;
               </app-sharp-button>
             }
           </div>
@@ -281,6 +292,8 @@ interface UpiIntentState {
 export class PortalPlanComponent {
   private readonly http = inject(HttpClient);
   private readonly clientAuth = inject(ClientAuthService);
+  protected readonly currencyService = inject(CurrencyService);
+  protected readonly supportModal = inject(SupportModalService);
   private readonly toast = inject(ToastService);
   private readonly platformId = inject(PLATFORM_ID);
 

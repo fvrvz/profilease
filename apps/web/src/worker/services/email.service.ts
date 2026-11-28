@@ -7,6 +7,7 @@ import { resolveWhatsAppTarget, sendWhatsAppNotification } from './whatsapp.serv
 import {
   renderBookingReceivedClientEmail,
   renderBookingRequestProfessionalEmail,
+  renderContactAdminEmail,
   renderContactOtpEmail,
   renderOnboardingEmail,
   renderPasswordResetEmail,
@@ -198,5 +199,41 @@ export async function dispatchUpiSubmissionEmail(params: {
     });
   } catch (err) {
     console.error('Resend UPI submission email error:', err);
+  }
+}
+
+export async function dispatchContactAdminEmail(params: {
+  env: Env;
+  profileName: string;
+  profileEmail: string;
+  profilePhone: string;
+  topic: string;
+  preferredContact: string;
+  domainIdeas?: string;
+  message?: string;
+}): Promise<void> {
+  const db = drizzle(params.env.DB, { schema });
+  const adminCfg = await getAdminConfig(db, params.env);
+  const adminEmail = adminCfg.notificationEmail || params.env.ADMIN_EMAIL;
+
+  if (!params.env.RESEND_API_KEY || !adminEmail) {
+    console.log('[CONTACT ADMIN]', JSON.stringify(params));
+    return;
+  }
+
+  const resend = new Resend(params.env.RESEND_API_KEY);
+  const fromEmail = params.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
+  const rendered = renderContactAdminEmail(params);
+
+  try {
+    await resend.emails.send({
+      from: `Profilease Support <${fromEmail}>`,
+      to: [adminEmail],
+      replyTo: params.profileEmail,
+      subject: rendered.subject,
+      html: rendered.html,
+    });
+  } catch (err) {
+    console.error('Resend contact admin email error:', err);
   }
 }
