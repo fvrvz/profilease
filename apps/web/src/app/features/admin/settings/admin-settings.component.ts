@@ -128,9 +128,16 @@ export class AdminSettingsComponent implements OnInit {
   readonly currentPassword = signal<string>('');
   readonly newPassword = signal<string>('');
 
+  private authHeaders(): Record<string, string> {
+    const token = this.adminAuth.getToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
+
   async ngOnInit(): Promise<void> {
     try {
-      const res = await firstValueFrom(this.http.get<AdminSettingsResponse>('/api/admin/settings'));
+      const res = await firstValueFrom(
+        this.http.get<AdminSettingsResponse>('/api/admin/settings', { headers: this.authHeaders() })
+      );
       this.adminEmail.set(res.adminEmail);
       this.notificationEmail.set(res.notificationEmail);
       this.hasCustomPassword.set(res.hasCustomPassword);
@@ -143,10 +150,14 @@ export class AdminSettingsComponent implements OnInit {
     this.toast.startLoading('Saving admin emails...');
     try {
       const res = await firstValueFrom(
-        this.http.put<AdminSettingsResponse & { success: boolean }>('/api/admin/settings', {
-          adminEmail: this.adminEmail().trim(),
-          notificationEmail: this.notificationEmail().trim(),
-        })
+        this.http.put<AdminSettingsResponse & { success: boolean }>(
+          '/api/admin/settings',
+          {
+            adminEmail: this.adminEmail().trim(),
+            notificationEmail: this.notificationEmail().trim(),
+          },
+          { headers: this.authHeaders() }
+        )
       );
       this.adminEmail.set(res.adminEmail);
       this.notificationEmail.set(res.notificationEmail);
@@ -168,10 +179,14 @@ export class AdminSettingsComponent implements OnInit {
     this.toast.startLoading('Updating admin password...');
     try {
       const res = await firstValueFrom(
-        this.http.put<AdminSettingsResponse & { success: boolean }>('/api/admin/settings', {
-          currentPassword: this.currentPassword(),
-          newPassword: this.newPassword().trim(),
-        })
+        this.http.put<AdminSettingsResponse & { success: boolean }>(
+          '/api/admin/settings',
+          {
+            currentPassword: this.currentPassword(),
+            newPassword: this.newPassword().trim(),
+          },
+          { headers: this.authHeaders() }
+        )
       );
       this.hasCustomPassword.set(res.hasCustomPassword);
       this.currentPassword.set('');
