@@ -14,6 +14,11 @@ import {
   renderUpiSubmissionAdminEmail,
 } from '../templates/email';
 
+function getFromAddress(env: Env, label: string): string {
+  const fromEmail = env.RESEND_FROM_EMAIL?.trim() || 'onboarding@resend.dev';
+  return `${label} <${fromEmail}>`;
+}
+
 export async function dispatchOnboardingNotifications(params: {
   env: Env;
   origin: string;
@@ -47,7 +52,6 @@ export async function dispatchOnboardingNotifications(params: {
   if (!apiKey || !params.email) return;
 
   const resend = new Resend(apiKey);
-  const fromEmail = params.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
   const rendered = renderOnboardingEmail({
     name: params.name,
     email: params.email,
@@ -56,15 +60,20 @@ export async function dispatchOnboardingNotifications(params: {
     tempPassword: params.tempPassword,
   });
 
-  try {
-    await resend.emails.send({
-      from: `Profilease <${fromEmail}>`,
+  const { data, error } = await resend.emails.send(
+    {
+      from: getFromAddress(params.env, 'Profilease'),
       to: [params.email],
       subject: rendered.subject,
       html: rendered.html,
-    });
-  } catch (err) {
-    console.error('Resend onboarding email error:', err);
+    },
+    { idempotencyKey: `onboarding/${params.slug}-${Date.now()}` }
+  );
+
+  if (error) {
+    console.error('Resend onboarding email error:', error);
+  } else {
+    console.log('Resend onboarding email sent:', data?.id);
   }
 }
 
@@ -84,30 +93,27 @@ export async function dispatchBookingEmails(params: {
   if (!apiKey) return;
 
   const resend = new Resend(apiKey);
-  const fromEmail = params.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
   const proEmail = renderBookingRequestProfessionalEmail(params);
   const clientEmail = renderBookingReceivedClientEmail(params);
 
-  try {
-    await resend.emails.send({
-      from: `Profilease <${fromEmail}>`,
-      to: [params.professionalEmail],
-      subject: proEmail.subject,
-      html: proEmail.html,
-    });
-  } catch (err) {
-    console.error('Resend dispatch error (professional):', err);
+  const proRes = await resend.emails.send({
+    from: getFromAddress(params.env, 'Profilease'),
+    to: [params.professionalEmail],
+    subject: proEmail.subject,
+    html: proEmail.html,
+  });
+  if (proRes.error) {
+    console.error('Resend dispatch error (professional):', proRes.error);
   }
 
-  try {
-    await resend.emails.send({
-      from: `Profilease <${fromEmail}>`,
-      to: [params.clientEmail],
-      subject: clientEmail.subject,
-      html: clientEmail.html,
-    });
-  } catch (err) {
-    console.error('Resend dispatch error (client):', err);
+  const clientRes = await resend.emails.send({
+    from: getFromAddress(params.env, 'Profilease'),
+    to: [params.clientEmail],
+    subject: clientEmail.subject,
+    html: clientEmail.html,
+  });
+  if (clientRes.error) {
+    console.error('Resend dispatch error (client):', clientRes.error);
   }
 }
 
@@ -119,18 +125,16 @@ export async function dispatchPasswordResetEmail(params: {
 }): Promise<void> {
   if (!params.env.RESEND_API_KEY) return;
   const resend = new Resend(params.env.RESEND_API_KEY);
-  const fromEmail = params.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
   const rendered = renderPasswordResetEmail({ name: params.name, resetUrl: params.resetUrl });
 
-  try {
-    await resend.emails.send({
-      from: `Profilease Security <${fromEmail}>`,
-      to: [params.email],
-      subject: rendered.subject,
-      html: rendered.html,
-    });
-  } catch (err) {
-    console.error('Resend password reset email error:', err);
+  const { error } = await resend.emails.send({
+    from: getFromAddress(params.env, 'Profilease Security'),
+    to: [params.email],
+    subject: rendered.subject,
+    html: rendered.html,
+  });
+  if (error) {
+    console.error('Resend password reset email error:', error);
   }
 }
 
@@ -141,31 +145,32 @@ export async function dispatchContactOtpEmail(params: {
   otp: string;
   purpose: 'email_change' | 'phone_change_fallback';
   targetValue: string;
-}): Promise<boolean> {
+}): Promise<{ sent: boolean; error?: string }> {
   if (!params.env.RESEND_API_KEY) {
     console.log(`[CONTACT OTP] To: ${params.toEmail} | Target: ${params.targetValue} | Code: ${params.otp}`);
-    return false;
+    return { sent: false, error: 'RESEND_API_KEY is not configured on the server.' };
   }
+
   const resend = new Resend(params.env.RESEND_API_KEY);
-  const fromEmail = params.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
   const rendered = renderContactOtpEmail({
     name: params.name,
     otp: params.otp,
     targetValue: params.targetValue,
   });
 
-  try {
-    await resend.emails.send({
-      from: `Profilease Security <${fromEmail}>`,
-      to: [params.toEmail],
-      subject: rendered.subject,
-      html: rendered.html,
-    });
-    return true;
-  } catch (err) {
-    console.error('Resend contact OTP email error:', err);
-    return false;
+  const { data, error } = await resend.emails.send({
+    from: getFromAddress(params.env, 'Profilease Security'),
+    to: [params.toEmail],
+    subject: rendered.subject,
+    html: rendered.html,
+  });
+
+  if (error) {
+    console.error('Resend contact OTP email error:', error);
+    return { sent: false, error: error.message };
   }
+  console.log('Resend contact OTP email sent:', data?.id);
+  return { sent: true };
 }
 
 export async function dispatchUpiSubmissionEmail(params: {
@@ -186,19 +191,21 @@ export async function dispatchUpiSubmissionEmail(params: {
     console.log('[UPI SUBMISSION]', JSON.stringify(params));
     return;
   }
+
   const resend = new Resend(params.env.RESEND_API_KEY);
-  const fromEmail = params.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
   const rendered = renderUpiSubmissionAdminEmail(params);
 
-  try {
-    await resend.emails.send({
-      from: `Profilease Billing <${fromEmail}>`,
+  const { error } = await resend.emails.send(
+    {
+      from: getFromAddress(params.env, 'Profilease Billing'),
       to: [adminEmail],
       subject: rendered.subject,
       html: rendered.html,
-    });
-  } catch (err) {
-    console.error('Resend UPI submission email error:', err);
+    },
+    { idempotencyKey: `upi-utr/${params.referenceId}` }
+  );
+  if (error) {
+    console.error('Resend UPI submission email error:', error);
   }
 }
 
@@ -222,18 +229,16 @@ export async function dispatchContactAdminEmail(params: {
   }
 
   const resend = new Resend(params.env.RESEND_API_KEY);
-  const fromEmail = params.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev';
   const rendered = renderContactAdminEmail(params);
 
-  try {
-    await resend.emails.send({
-      from: `Profilease Support <${fromEmail}>`,
-      to: [adminEmail],
-      replyTo: params.profileEmail,
-      subject: rendered.subject,
-      html: rendered.html,
-    });
-  } catch (err) {
-    console.error('Resend contact admin email error:', err);
+  const { error } = await resend.emails.send({
+    from: getFromAddress(params.env, 'Profilease Support'),
+    to: [adminEmail],
+    replyTo: params.profileEmail,
+    subject: rendered.subject,
+    html: rendered.html,
+  });
+  if (error) {
+    console.error('Resend contact admin email error:', error);
   }
 }
