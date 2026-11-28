@@ -47,6 +47,10 @@ export const profiles = sqliteTable('profiles', {
   pendingPhone: text('pending_phone'),
   phoneOtpCode: text('phone_otp_code'),
   phoneOtpExpiresAt: text('phone_otp_expires_at'),
+  whatsappPhoneNumberId: text('whatsapp_phone_number_id'),
+  whatsappAccessToken: text('whatsapp_access_token'),
+  whatsappTemplateName: text('whatsapp_template_name'),
+  whatsappManagedBilling: integer('whatsapp_managed_billing').notNull().default(0),
   createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 });
 

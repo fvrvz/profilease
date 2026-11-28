@@ -48,6 +48,10 @@ const baseProfile: ProfileRecord = {
   pendingPhone: null,
   phoneOtpCode: null,
   phoneOtpExpiresAt: null,
+  whatsappPhoneNumberId: null,
+  whatsappAccessToken: null,
+  whatsappTemplateName: null,
+  whatsappManagedBilling: 0,
   createdAt: '2026-01-01',
 };
 

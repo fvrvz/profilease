@@ -45,6 +45,13 @@ export class PortalProfileComponent implements OnInit {
     const caps = getPlanCapabilities(p?.subscriptionPlan);
     return caps.includesCustomDomain || Boolean(p?.customDomainAddon);
   });
+  readonly whatsappConfigured = computed<boolean>(() => Boolean(this.currentProfile()?.whatsappConfigured));
+
+  // Meta WhatsApp Cloud API (BYO / Managed) state
+  readonly waPhoneNumberId = signal<string>('');
+  readonly waAccessToken = signal<string>('');
+  readonly waTemplateName = signal<string>('');
+  readonly waManagedBilling = signal<boolean>(false);
 
   // Email change verification state
   readonly emailEditOpen = signal<boolean>(false);
@@ -133,6 +140,9 @@ export class PortalProfileComponent implements OnInit {
       this.selectedServiceMode.set(p.serviceMode || 'clinic');
       this.socialLinksList.set(p.socialLinks ? [...p.socialLinks] : []);
       this.testimonialsList.set(p.testimonials ? [...p.testimonials] : []);
+      this.waPhoneNumberId.set(p.whatsappPhoneNumberId || '');
+      this.waTemplateName.set(p.whatsappTemplateName || '');
+      this.waManagedBilling.set(Boolean(p.whatsappManagedBilling));
 
       this.profileState.set({
         name: p.name,
@@ -211,6 +221,7 @@ export class PortalProfileComponent implements OnInit {
             city: val.city.trim(),
             location: val.location,
             serviceMode: this.selectedServiceMode() as ServiceMode,
+            phone: this.whatsappConfigured() ? undefined : val.phone,
             credentials: val.credentialsRaw.split(',').map((c) => c.trim()).filter(Boolean),
             socialLinks: this.socialLinksList(),
             testimonials: this.testimonialsList(),
@@ -310,6 +321,40 @@ export class PortalProfileComponent implements OnInit {
       this.toast.showSuccess('Mobile number verified and updated!');
     } catch (err: unknown) {
       const msg = (err as { error?: { error?: string } })?.error?.error || 'Invalid OTP.';
+      this.toast.showError(msg);
+    } finally {
+      this.toast.stopLoading();
+    }
+  }
+
+  async saveWhatsAppConfig(): Promise<void> {
+    this.toast.startLoading('Saving Meta WhatsApp settings...');
+    try {
+      await firstValueFrom(
+        this.clientAuth.saveWhatsAppSettings({
+          whatsappPhoneNumberId: this.waPhoneNumberId(),
+          whatsappAccessToken: this.waAccessToken(),
+          whatsappTemplateName: this.waTemplateName(),
+          whatsappManagedBilling: this.waManagedBilling(),
+        })
+      );
+      this.waAccessToken.set('');
+      this.toast.showSuccess('Meta WhatsApp settings saved!');
+    } catch (err: unknown) {
+      const msg = (err as { error?: { error?: string } })?.error?.error || 'Failed to save WhatsApp settings.';
+      this.toast.showError(msg);
+    } finally {
+      this.toast.stopLoading();
+    }
+  }
+
+  async sendWhatsAppTest(): Promise<void> {
+    this.toast.startLoading('Sending test WhatsApp message via Meta Cloud API...');
+    try {
+      const res = await firstValueFrom(this.clientAuth.testWhatsApp());
+      this.toast.showSuccess(res.message || 'Test WhatsApp message sent!');
+    } catch (err: unknown) {
+      const msg = (err as { error?: { error?: string } })?.error?.error || 'WhatsApp test failed.';
       this.toast.showError(msg);
     } finally {
       this.toast.stopLoading();

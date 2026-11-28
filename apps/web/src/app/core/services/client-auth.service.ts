@@ -152,6 +152,34 @@ export class ClientAuthService {
       );
   }
 
+  saveWhatsAppSettings(payload: {
+    whatsappPhoneNumberId?: string;
+    whatsappAccessToken?: string;
+    whatsappTemplateName?: string;
+    whatsappManagedBilling?: boolean;
+    clearToken?: boolean;
+  }): Observable<{ success: boolean; profile: UserProfile }> {
+    return this.http
+      .post<{ success: boolean; profile: UserProfile }>('/api/client/whatsapp-settings', {
+        profileId: this.currentProfile()?.id || '',
+        ...payload,
+      })
+      .pipe(
+        tap((res) => {
+          if (res.success && res.profile) {
+            this.setStoredProfile(res.profile);
+          }
+        })
+      );
+  }
+
+  testWhatsApp(toPhone?: string): Observable<{ success: boolean; message?: string; error?: string }> {
+    return this.http.post<{ success: boolean; message?: string; error?: string }>('/api/client/whatsapp-test', {
+      profileId: this.currentProfile()?.id || '',
+      toPhone,
+    });
+  }
+
   private setStoredProfile(profile: UserProfile): void {
     this.currentProfile.set(profile);
     if (isPlatformBrowser(this.platformId)) {

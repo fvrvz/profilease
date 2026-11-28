@@ -217,6 +217,10 @@ export interface UserProfile {
   readonly hidePlatformBranding?: boolean;
   readonly customDomainAddon?: boolean;
   readonly extraServiceSlots?: number;
+  readonly whatsappConfigured?: boolean;
+  readonly whatsappPhoneNumberId?: string;
+  readonly whatsappTemplateName?: string;
+  readonly whatsappManagedBilling?: boolean;
   readonly services: readonly ServiceItem[];
   readonly availability: readonly DayAvailability[];
   readonly testimonials: readonly Testimonial[];
@@ -278,6 +282,10 @@ export interface CreateProfileDto {
   readonly hidePlatformBranding?: boolean;
   readonly customDomainAddon?: boolean;
   readonly extraServiceSlots?: number;
+  readonly whatsappConfigured?: boolean;
+  readonly whatsappPhoneNumberId?: string;
+  readonly whatsappTemplateName?: string;
+  readonly whatsappManagedBilling?: boolean;
   readonly services: readonly ServiceItem[];
   readonly availability: readonly DayAvailability[];
   readonly testimonials: readonly Testimonial[];
