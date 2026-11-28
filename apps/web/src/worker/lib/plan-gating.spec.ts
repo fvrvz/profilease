@@ -42,6 +42,12 @@ const baseProfile: ProfileRecord = {
   extraServiceSlots: 0,
   passwordResetToken: null,
   passwordResetExpiresAt: null,
+  pendingEmail: null,
+  emailOtpCode: null,
+  emailOtpExpiresAt: null,
+  pendingPhone: null,
+  phoneOtpCode: null,
+  phoneOtpExpiresAt: null,
   createdAt: '2026-01-01',
 };
 

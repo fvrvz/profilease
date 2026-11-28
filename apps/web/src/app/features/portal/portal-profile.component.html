@@ -107,16 +107,17 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Phone -->
+            <!-- Phone (Read-only here; verified via OTP below) -->
             <div>
               <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
-                Direct Contact Phone *
+                Verified Contact Phone
               </label>
-              <input
-                type="tel"
-                [formField]="profileForm.phone"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
-              />
+              <div class="w-full px-3 py-2 border-2 border-neutral-300 bg-neutral-100 text-neutral-700 text-sm font-mono">
+                {{ currentProfile()?.phone || 'Not set' }}
+              </div>
+              <p class="text-[11px] font-mono text-neutral-500 mt-1">
+                To change your mobile number, use the OTP Verification section below.
+              </p>
             </div>
 
             <!-- Credentials -->
@@ -132,20 +133,48 @@
             </div>
           </div>
 
-          <!-- Custom Domain (Optional, can be set after onboarding) -->
+          <!-- Custom Domain (Disabled on Basic unless Custom Domain Add-on is active) -->
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
-              Custom Domain (Optional)
-            </label>
-            <input
-              type="text"
-              [formField]="profileForm.customDomain"
-              placeholder="e.g. drelenavance.com"
-              class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
-            />
-            <p class="text-[11px] font-mono text-neutral-500 mt-1">
-              Point a CNAME record to {{ tenantContext.platformHost() }} to serve your portfolio on your own domain.
-            </p>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800">
+                Custom Domain (Optional)
+              </label>
+              @if (!canUseCustomDomain()) {
+                <span class="px-2 py-0.5 bg-amber-100 border border-amber-400 text-amber-900 font-mono text-[10px] font-bold uppercase">
+                  Locked on Basic Plan
+                </span>
+              }
+            </div>
+            @if (canUseCustomDomain()) {
+              <input
+                type="text"
+                [formField]="profileForm.customDomain"
+                placeholder="e.g. drelenavance.com"
+                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+              />
+              <p class="text-[11px] font-mono text-neutral-500 mt-1">
+                Point a CNAME record to {{ tenantContext.platformHost() }} to serve your portfolio on your own domain.
+              </p>
+            } @else {
+              <input
+                type="text"
+                [value]="profileState().customDomain"
+                disabled
+                placeholder="Locked — purchase Custom Domain Add-on to enable"
+                class="w-full px-3 py-2 border-2 border-neutral-300 bg-neutral-100 text-neutral-500 text-sm font-mono focus:outline-none cursor-not-allowed"
+              />
+              <div class="mt-2 p-3 bg-amber-50 border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span class="text-[11px] font-mono text-amber-900">
+                  Unlock custom domains on Basic for just <strong>\${{ customDomainAddonPrice }}/yr</strong>, or upgrade to Mid/Pro.
+                </span>
+                <a
+                  routerLink="/portal/plan"
+                  class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white text-[11px] font-mono font-bold uppercase whitespace-nowrap self-start sm:self-auto"
+                >
+                  Unlock Custom Domain &rarr;
+                </a>
+              </div>
+            }
           </div>
 
           <!-- Social Media & External Profiles -->
@@ -324,5 +353,131 @@
             </app-sharp-button>
           </div>
         </form>
+      </div>
+
+      <!-- Account Email & Mobile OTP Verification -->
+      <div class="bg-white border-2 border-neutral-900 p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] space-y-6">
+        <div class="border-b border-neutral-200 pb-3">
+          <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-neutral-500 block">
+            Account Security &amp; Contact
+          </span>
+          <h2 class="text-lg font-black uppercase tracking-tight text-neutral-900">
+            Email &amp; Mobile Verification
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Email Change with Verification Code -->
+          <div class="border border-neutral-300 bg-neutral-50 p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-mono font-bold uppercase text-neutral-500 block">Registered Email</span>
+                <span class="text-sm font-mono font-bold text-neutral-900 break-all">{{ currentProfile()?.email }}</span>
+              </div>
+              <button
+                type="button"
+                (click)="emailEditOpen.set(!emailEditOpen()); emailOtpSent.set(false)"
+                class="px-2.5 py-1 bg-white border border-neutral-900 text-[11px] font-mono font-bold uppercase hover:bg-neutral-900 hover:text-white transition-colors cursor-pointer shrink-0"
+              >
+                {{ emailEditOpen() ? 'Cancel' : 'Change Email' }}
+              </button>
+            </div>
+
+            @if (emailEditOpen()) {
+              <div class="pt-3 border-t border-neutral-300 space-y-3">
+                <div>
+                  <label class="block text-[11px] font-mono font-bold uppercase text-neutral-700 mb-1">New Email Address</label>
+                  <div class="flex gap-2">
+                    <input
+                      type="email"
+                      [value]="newEmailInput()"
+                      (input)="newEmailInput.set($any($event.target).value)"
+                      placeholder="new@domain.com"
+                      class="flex-1 min-w-0 px-3 py-2 bg-white border-2 border-neutral-900 text-xs font-mono focus:outline-none"
+                    />
+                    <app-sharp-button type="button" variant="secondary" (btnClick)="requestEmailOtp()">
+                      Send Code
+                    </app-sharp-button>
+                  </div>
+                </div>
+
+                @if (emailOtpSent()) {
+                  <div>
+                    <label class="block text-[11px] font-mono font-bold uppercase text-neutral-700 mb-1">6-Digit Verification Code</label>
+                    <div class="flex gap-2">
+                      <input
+                        type="text"
+                        maxlength="6"
+                        [value]="emailOtpInput()"
+                        (input)="emailOtpInput.set($any($event.target).value)"
+                        placeholder="123456"
+                        class="flex-1 min-w-0 px-3 py-2 bg-white border-2 border-neutral-900 text-xs font-mono tracking-widest focus:outline-none"
+                      />
+                      <app-sharp-button type="button" variant="primary" (btnClick)="verifyEmailOtp()">
+                        Verify &amp; Save
+                      </app-sharp-button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Mobile Number Change with OTP Verification -->
+          <div class="border border-neutral-300 bg-neutral-50 p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-mono font-bold uppercase text-neutral-500 block">Verified Mobile / WhatsApp</span>
+                <span class="text-sm font-mono font-bold text-neutral-900">{{ currentProfile()?.phone || 'Not set' }}</span>
+              </div>
+              <button
+                type="button"
+                (click)="phoneEditOpen.set(!phoneEditOpen()); phoneOtpSent.set(false)"
+                class="px-2.5 py-1 bg-white border border-neutral-900 text-[11px] font-mono font-bold uppercase hover:bg-neutral-900 hover:text-white transition-colors cursor-pointer shrink-0"
+              >
+                {{ phoneEditOpen() ? 'Cancel' : 'Change Mobile' }}
+              </button>
+            </div>
+
+            @if (phoneEditOpen()) {
+              <div class="pt-3 border-t border-neutral-300 space-y-3">
+                <div>
+                  <label class="block text-[11px] font-mono font-bold uppercase text-neutral-700 mb-1">New Mobile Number (with Country Code)</label>
+                  <div class="flex gap-2">
+                    <input
+                      type="tel"
+                      [value]="newPhoneInput()"
+                      (input)="newPhoneInput.set($any($event.target).value)"
+                      placeholder="+91 98765 43210"
+                      class="flex-1 min-w-0 px-3 py-2 bg-white border-2 border-neutral-900 text-xs font-mono focus:outline-none"
+                    />
+                    <app-sharp-button type="button" variant="secondary" (btnClick)="requestPhoneOtp()">
+                      Send OTP
+                    </app-sharp-button>
+                  </div>
+                </div>
+
+                @if (phoneOtpSent()) {
+                  <div>
+                    <label class="block text-[11px] font-mono font-bold uppercase text-neutral-700 mb-1">6-Digit OTP</label>
+                    <div class="flex gap-2">
+                      <input
+                        type="text"
+                        maxlength="6"
+                        [value]="phoneOtpInput()"
+                        (input)="phoneOtpInput.set($any($event.target).value)"
+                        placeholder="123456"
+                        class="flex-1 min-w-0 px-3 py-2 bg-white border-2 border-neutral-900 text-xs font-mono tracking-widest focus:outline-none"
+                      />
+                      <app-sharp-button type="button" variant="primary" (btnClick)="verifyPhoneOtp()">
+                        Verify &amp; Save
+                      </app-sharp-button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
       </div>
     </div>

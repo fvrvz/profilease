@@ -5,7 +5,14 @@ import * as schema from '../db/schema';
 import { appointments, availabilities, profiles, services } from '../db/schema';
 import { formatProfileWithRelations } from '../db/profile.mapper';
 import { validatePlanUpdate } from '../lib/plan-gating';
+import { dispatchContactOtpEmail, dispatchPhoneOtpNotification } from '../services/email.service';
 import { parseJson, type AppContext, type SocialLinkItem, type TestimonialItem } from '../types';
+
+function generateSixDigitOtp(): string {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return String(100000 + (arr[0] % 900000));
+}
 
 export const clientRoutes = new Hono<AppContext>();
 
@@ -274,4 +281,168 @@ clientRoutes.put('/profile', async (c) => {
   }
 
   return c.json(await formatProfileWithRelations(updatedRow, db));
+});
+
+clientRoutes.post('/request-email-change', async (c) => {
+  const body = await parseJson<{ profileId?: string; newEmail?: string }>(c.req.raw);
+  const profileId = body.profileId?.trim();
+  const newEmail = body.newEmail?.trim().toLowerCase();
+
+  if (!profileId || !newEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+    return c.json({ error: 'Please enter a valid email address.' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const current = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  if (!current) {
+    return c.json({ error: 'Profile not found.' }, 404);
+  }
+  if (current.email.trim().toLowerCase() === newEmail) {
+    return c.json({ error: 'New email matches your current registered email.' }, 400);
+  }
+
+  const existing = await db.select({ id: profiles.id }).from(profiles).where(eq(profiles.email, newEmail)).get();
+  if (existing && existing.id !== profileId) {
+    return c.json({ error: 'This email is already registered to another profile.' }, 409);
+  }
+
+  const otp = generateSixDigitOtp();
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+
+  await db
+    .update(profiles)
+    .set({ pendingEmail: newEmail, emailOtpCode: otp, emailOtpExpiresAt: expiresAt })
+    .where(eq(profiles.id, profileId));
+
+  const sent = await dispatchContactOtpEmail({
+    env: c.env,
+    toEmail: newEmail,
+    name: current.name,
+    otp,
+    purpose: 'email_change',
+    targetValue: newEmail,
+  });
+
+  return c.json({
+    success: true,
+    sent,
+    message: sent
+      ? `Verification code sent to ${newEmail}.`
+      : 'Verification code generated (check server logs in dev mode).',
+  });
+});
+
+clientRoutes.post('/verify-email-change', async (c) => {
+  const body = await parseJson<{ profileId?: string; otp?: string }>(c.req.raw);
+  const profileId = body.profileId?.trim();
+  const otp = body.otp?.trim();
+
+  if (!profileId || !otp) {
+    return c.json({ error: 'Profile ID and verification code are required.' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const current = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  if (!current || !current.pendingEmail || !current.emailOtpCode) {
+    return c.json({ error: 'No pending email change request found.' }, 400);
+  }
+
+  if (!current.emailOtpExpiresAt || new Date(current.emailOtpExpiresAt).getTime() < Date.now()) {
+    return c.json({ error: 'Verification code has expired. Please request a new one.' }, 400);
+  }
+
+  if (current.emailOtpCode !== otp) {
+    return c.json({ error: 'Invalid verification code.' }, 400);
+  }
+
+  await db
+    .update(profiles)
+    .set({
+      email: current.pendingEmail,
+      pendingEmail: null,
+      emailOtpCode: null,
+      emailOtpExpiresAt: null,
+    })
+    .where(eq(profiles.id, profileId));
+
+  const updated = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  return c.json({ success: true, profile: await formatProfileWithRelations(updated!, db) });
+});
+
+clientRoutes.post('/request-phone-change', async (c) => {
+  const body = await parseJson<{ profileId?: string; newPhone?: string }>(c.req.raw);
+  const profileId = body.profileId?.trim();
+  const newPhone = body.newPhone?.trim();
+
+  if (!profileId || !newPhone || newPhone.replace(/\D/g, '').length < 7) {
+    return c.json({ error: 'Please enter a valid mobile number (at least 7 digits).' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const current = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  if (!current) {
+    return c.json({ error: 'Profile not found.' }, 404);
+  }
+
+  const otp = generateSixDigitOtp();
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+
+  await db
+    .update(profiles)
+    .set({ pendingPhone: newPhone, phoneOtpCode: otp, phoneOtpExpiresAt: expiresAt })
+    .where(eq(profiles.id, profileId));
+
+  const dispatch = await dispatchPhoneOtpNotification({
+    env: c.env,
+    phone: newPhone,
+    fallbackEmail: current.email,
+    name: current.name,
+    otp,
+  });
+
+  const message =
+    dispatch.channel === 'whatsapp'
+      ? `OTP sent via WhatsApp to ${newPhone}.`
+      : dispatch.channel === 'email'
+        ? `OTP sent to your registered email (${current.email}) to verify ${newPhone}.`
+        : 'OTP generated (check server logs in dev mode).';
+
+  return c.json({ success: true, channel: dispatch.channel, message });
+});
+
+clientRoutes.post('/verify-phone-change', async (c) => {
+  const body = await parseJson<{ profileId?: string; otp?: string }>(c.req.raw);
+  const profileId = body.profileId?.trim();
+  const otp = body.otp?.trim();
+
+  if (!profileId || !otp) {
+    return c.json({ error: 'Profile ID and OTP are required.' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const current = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  if (!current || !current.pendingPhone || !current.phoneOtpCode) {
+    return c.json({ error: 'No pending mobile verification found.' }, 400);
+  }
+
+  if (!current.phoneOtpExpiresAt || new Date(current.phoneOtpExpiresAt).getTime() < Date.now()) {
+    return c.json({ error: 'OTP has expired. Please request a new one.' }, 400);
+  }
+
+  if (current.phoneOtpCode !== otp) {
+    return c.json({ error: 'Invalid OTP code.' }, 400);
+  }
+
+  await db
+    .update(profiles)
+    .set({
+      phone: current.pendingPhone,
+      pendingPhone: null,
+      phoneOtpCode: null,
+      phoneOtpExpiresAt: null,
+    })
+    .where(eq(profiles.id, profileId));
+
+  const updated = await db.select().from(profiles).where(eq(profiles.id, profileId)).get();
+  return c.json({ success: true, profile: await formatProfileWithRelations(updated!, db) });
 });
