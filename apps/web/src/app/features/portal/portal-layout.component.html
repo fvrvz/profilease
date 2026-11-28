@@ -295,5 +295,7 @@
       </div>
     </footer>
 
-    <app-contact-admin-modal />
+    @defer (when supportModal.isOpen()) {
+      <app-contact-admin-modal />
+    }
   </div>
