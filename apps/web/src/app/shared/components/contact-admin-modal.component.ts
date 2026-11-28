@@ -138,18 +138,21 @@ const TOPICS: readonly SupportTopic[] = [
             </div>
           </div>
 
-          <div class="flex items-center justify-end gap-3 pt-2 border-t border-neutral-200">
-            <button
-              type="button"
-              (click)="supportModal.close()"
-              class="px-4 py-2 border-2 border-neutral-900 text-xs font-mono font-bold uppercase hover:bg-neutral-100 cursor-pointer"
-            >
-              Cancel
-            </button>
-            <app-sharp-button type="button" variant="primary" (btnClick)="submitRequest()">
-              Send Request &rarr;
-            </app-sharp-button>
-          </div>
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-neutral-200">
+              <span class="mr-auto text-[10px] font-mono text-neutral-500">
+                Or email <a href="mailto:contact@profilease.byfaraaz.com" class="underline text-neutral-800">contact&#64;profilease.byfaraaz.com</a>
+              </span>
+              <button
+                type="button"
+                (click)="supportModal.close()"
+                class="px-4 py-2 border-2 border-neutral-900 text-xs font-mono font-bold uppercase hover:bg-neutral-100 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <app-sharp-button type="button" variant="primary" (btnClick)="submitRequest()">
+                Send Request &rarr;
+              </app-sharp-button>
+            </div>
         </div>
       </div>
     }
