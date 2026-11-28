@@ -308,10 +308,18 @@
 
           <!-- INTERACTIVE APPOINTMENT SCHEDULER WIDGET -->
           @if (profile()) {
-            <app-booking-widget
-              [profile]="profile()!"
-              [preselectedServiceId]="selectedServiceId()"
-            />
+            <div id="booking">
+              @defer (on viewport) {
+                <app-booking-widget
+                  [profile]="profile()!"
+                  [preselectedServiceId]="selectedServiceId()"
+                />
+              } @placeholder {
+                <div class="border-2 border-neutral-900 bg-white p-8 font-mono text-xs uppercase text-neutral-500 text-center">
+                  Loading appointment scheduler...
+                </div>
+              }
+            </div>
           }
 
           <!-- TESTIMONIALS & GOOGLE REVIEWS -->
