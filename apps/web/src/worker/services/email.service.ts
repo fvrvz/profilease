@@ -14,8 +14,8 @@ import {
   renderUpiSubmissionAdminEmail,
 } from '../templates/email';
 
-function getFromAddress(env: Env, label: string): string {
-  const fromEmail = env.RESEND_FROM_EMAIL?.trim() || 'onboarding@resend.dev';
+function getFromAddress(env: Env, label: string, overrideEmail?: string): string {
+  const fromEmail = overrideEmail?.trim() || env.RESEND_FROM_EMAIL?.trim() || 'noreply@profilease.byfaraaz.com';
   return `${label} <${fromEmail}>`;
 }
 
@@ -232,7 +232,7 @@ export async function dispatchContactAdminEmail(params: {
   const rendered = renderContactAdminEmail(params);
 
   const { error } = await resend.emails.send({
-    from: getFromAddress(params.env, 'Profilease Support'),
+    from: getFromAddress(params.env, 'Profilease Support', params.env.RESEND_SUPPORT_EMAIL || 'contact@profilease.byfaraaz.com'),
     to: [adminEmail],
     replyTo: params.profileEmail,
     subject: rendered.subject,
