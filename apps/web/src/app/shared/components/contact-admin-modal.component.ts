@@ -20,11 +20,11 @@ const TOPICS: readonly SupportTopic[] = [
   template: `
     @if (supportModal.isOpen()) {
       <div
-        class="fixed inset-0 z-50 bg-neutral-950/60 flex items-center justify-center p-4 font-sans"
+        class="fixed inset-0 z-50 bg-neutral-950/60 flex items-center justify-center p-3 sm:p-4 font-sans"
         (click)="supportModal.close()"
       >
         <div
-          class="w-full max-w-lg bg-white border-2 border-neutral-900 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-6 space-y-5"
+          class="w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white border-2 border-neutral-900 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-4 sm:p-6 space-y-5"
           (click)="$event.stopPropagation()"
         >
           <div class="flex items-start justify-between gap-4 border-b-2 border-neutral-900 pb-3">
@@ -138,8 +138,8 @@ const TOPICS: readonly SupportTopic[] = [
             </div>
           </div>
 
-            <div class="flex items-center justify-end gap-3 pt-2 border-t border-neutral-200">
-              <span class="mr-auto text-[10px] font-mono text-neutral-500">
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-neutral-200">
+              <span class="mr-auto text-xs font-mono text-neutral-500 break-all">
                 Or email <a href="mailto:contact@profilease.byfaraaz.com" class="underline text-neutral-800">contact&#64;profilease.byfaraaz.com</a>
               </span>
               <button
