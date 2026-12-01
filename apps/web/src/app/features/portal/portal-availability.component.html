@@ -1,20 +1,20 @@
 <div class="space-y-8 font-sans">
       <!-- Title Header -->
-      <div class="border-b-2 border-neutral-900 pb-4">
-        <span class="text-xs font-mono uppercase tracking-widest text-neutral-500 block">Schedules & Geographics</span>
-        <h1 class="text-2xl font-black uppercase tracking-tight text-neutral-900">
+      <div class="border-b border-slate-200 pb-4">
+        <span class="text-xs font-medium text-slate-500 block">Schedules & Geographics</span>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
           Timings, Availability, Country & Currency
         </h1>
-        <p class="text-xs text-neutral-600 mt-1 font-mono">
+        <p class="text-xs text-slate-600 mt-1">
           Configure your operating timezone, client billing currency, and weekly appointment booking window.
         </p>
       </div>
 
       <!-- Regional & Currency Settings Form -->
-      <div class="bg-white border-2 border-neutral-900 p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-        <div class="flex items-center gap-2 mb-4 border-b border-neutral-200 pb-3">
-          <span class="w-2.5 h-2.5 bg-neutral-900"></span>
-          <h2 class="text-xs font-mono font-bold uppercase tracking-widest text-neutral-900">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs rounded-xl">
+        <div class="flex items-center gap-2 mb-4 border-b border-slate-200 pb-3">
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+          <h2 class="text-xs font-semibold text-slate-900">
             Regional Parameters & Currency
           </h2>
         </div>
@@ -23,13 +23,13 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <!-- Country -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 Country *
               </label>
               <input
                 type="text"
                 [formField]="regionalForm.country"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
                 placeholder="e.g. United States"
               />
             </div>
@@ -46,34 +46,30 @@
 
             <!-- Timezone -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
-                Operating Timezone *
-              </label>
-              <input
-                type="text"
-                [formField]="regionalForm.timezone"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
-                placeholder="e.g. America/New_York"
+              <app-ui-timezone-select
+                [value]="regionalState().timezone"
+                (selectionChange)="onTimezoneSelect($event)"
+                label="Operating Timezone *"
               />
             </div>
           </div>
 
           <!-- Timings Note -->
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+            <label class="block text-xs font-semibold text-slate-800 mb-1">
               General Timings / Operating Notice
             </label>
             <input
               type="text"
               [formField]="regionalForm.timingsNote"
-              class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
               placeholder="e.g. Mon-Fri: 09:00 - 17:00 EST. Emergency triage on call."
             />
           </div>
 
           <div class="flex items-center justify-between pt-2">
             @if (saveSuccess()) {
-              <span class="text-xs font-mono font-bold text-emerald-600">
+              <span class="text-xs font-semibold text-emerald-600">
                 ✓ Regional settings saved successfully!
               </span>
             } @else {
@@ -88,27 +84,27 @@
       </div>
 
       <!-- Weekly Schedule Configuration -->
-      <div class="bg-white border-2 border-neutral-900 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-        <div class="px-6 py-4 border-b-2 border-neutral-900 flex items-center justify-between bg-neutral-50">
+      <div class="bg-white border border-slate-200 shadow-xs rounded-xl">
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 bg-neutral-900"></span>
-            <h2 class="text-xs font-mono font-bold uppercase tracking-widest text-neutral-900">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            <h2 class="text-xs font-semibold text-slate-900">
               Weekly Consultation Hours & Slot Interval
             </h2>
           </div>
           <button
             type="button"
             (click)="saveAvailabilitySchedule()"
-            class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-mono font-bold uppercase tracking-wider border border-neutral-900 cursor-pointer"
+            class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-xs text-xs font-semibold border border-slate-200 cursor-pointer"
           >
             Save Weekly Schedule
           </button>
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs font-mono">
+          <table class="w-full text-left border-collapse text-xs">
             <thead>
-              <tr class="border-b border-neutral-200 bg-neutral-100/70 text-neutral-700 uppercase tracking-wider text-[11px]">
+              <tr class="border-b border-slate-200 bg-slate-50/70 text-slate-700 uppercase text-[11px]">
                 <th class="py-3 px-4">Day of Week</th>
                 <th class="py-3 px-4">Accept Bookings</th>
                 <th class="py-3 px-4">Start Time</th>
@@ -118,37 +114,29 @@
             </thead>
             <tbody class="divide-y divide-neutral-200">
               @for (day of weeklySchedule(); track day.day; let i = $index) {
-                <tr [class]="day.enabled ? 'hover:bg-neutral-50/80 transition-colors' : 'bg-neutral-50/50 text-neutral-400'">
-                  <td class="py-3 px-4 font-bold text-sm text-neutral-900">
+                <tr [class]="day.enabled ? 'hover:bg-slate-50/70/80 transition-colors' : 'bg-slate-50/70/50 text-neutral-400'">
+                  <td class="py-3 px-4 font-bold text-sm text-slate-900">
                     {{ day.day }}
                   </td>
                   <td class="py-3 px-4">
-                    <label class="inline-flex items-center gap-2 cursor-pointer font-bold">
-                      <input
-                        type="checkbox"
-                        [checked]="day.enabled"
-                        (change)="toggleDay(i)"
-                        class="w-4 h-4 border-2 border-neutral-900 cursor-pointer"
-                      />
-                      <span>{{ day.enabled ? 'Active' : 'Off' }}</span>
-                    </label>
-                  </td>
-                  <td class="py-3 px-4">
-                    <input
-                      type="time"
-                      [value]="day.startTime"
-                      [disabled]="!day.enabled"
-                      (change)="updateDayTime(i, 'startTime', $event)"
-                      class="px-2 py-1 border border-neutral-900 bg-white font-mono text-xs disabled:opacity-40"
+                    <app-ui-checkbox
+                      [checked]="day.enabled"
+                      (checkedChange)="toggleDay(i)"
+                      [label]="day.enabled ? 'Active' : 'Off'"
                     />
                   </td>
-                  <td class="py-3 px-4">
-                    <input
-                      type="time"
+                  <td class="py-3 px-4 min-w-[130px]">
+                    <app-ui-time-select
+                      [value]="day.startTime"
+                      [disabled]="!day.enabled"
+                      (selectionChange)="updateDayTimeValue(i, 'startTime', $event)"
+                    />
+                  </td>
+                  <td class="py-3 px-4 min-w-[130px]">
+                    <app-ui-time-select
                       [value]="day.endTime"
                       [disabled]="!day.enabled"
-                      (change)="updateDayTime(i, 'endTime', $event)"
-                      class="px-2 py-1 border border-neutral-900 bg-white font-mono text-xs disabled:opacity-40"
+                      (selectionChange)="updateDayTimeValue(i, 'endTime', $event)"
                     />
                   </td>
                   <td class="py-3 px-4 min-w-[120px]">
@@ -165,5 +153,51 @@
             </tbody>
           </table>
         </div>
+      </div>
+
+      <!-- Holidays & Blocked Dates -->
+      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold text-zinc-900">Holidays &amp; Blocked Dates</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">
+              Prevent customers from booking on specific days off, holidays, or travel dates.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <app-ui-date-picker
+              [value]="newBlockedDate()"
+              (dateChange)="newBlockedDate.set($event)"
+              placeholder="Pick date to block"
+            />
+            <button
+              type="button"
+              (click)="addBlockedDate(newBlockedDate())"
+              class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shrink-0 cursor-pointer"
+            >
+              Block Date
+            </button>
+          </div>
+        </div>
+
+        @if (blockedDates().length === 0) {
+          <p class="text-xs text-zinc-500">No blocked dates configured.</p>
+        } @else {
+          <div class="flex flex-wrap gap-2">
+            @for (d of blockedDates(); track d) {
+              <app-ui-badge variant="secondary" class="px-3 py-1.5 gap-2">
+                <span>{{ d }}</span>
+                <button
+                  type="button"
+                  (click)="removeBlockedDate(d)"
+                  class="text-zinc-500 hover:text-red-600 font-bold cursor-pointer"
+                  aria-label="Remove blocked date"
+                >
+                  &times;
+                </button>
+              </app-ui-badge>
+            }
+          </div>
+        }
       </div>
     </div>

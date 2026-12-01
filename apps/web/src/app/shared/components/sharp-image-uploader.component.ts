@@ -381,7 +381,7 @@ export class SharpImageUploaderComponent implements AfterViewInit, OnDestroy {
           },
           error: (err) => {
             this.isUploading.set(false);
-            const msg = err.error?.error || err.message || 'Upload to R2 storage failed';
+            const msg = err.error?.error || err.message || 'Photo upload failed';
             this.uploadError.set(msg);
           },
         });

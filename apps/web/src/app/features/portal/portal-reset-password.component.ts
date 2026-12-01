@@ -8,31 +8,31 @@ import { SharpIconComponent } from '@shared/components/sharp-icon.component';
   selector: 'app-portal-reset-password',
   imports: [RouterLink, SharpButtonComponent, SharpIconComponent],
   template: `
-    <div class="min-h-screen bg-neutral-100 flex flex-col justify-center items-center p-4 sm:p-6 font-sans">
-      <div class="w-full max-w-md bg-white border-2 border-neutral-900 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-6 sm:p-8">
-        <div class="border-b-2 border-neutral-900 pb-4 mb-6 text-center">
-          <div class="inline-flex items-center justify-center w-12 h-12 bg-neutral-900 text-white mb-3">
+    <div class="min-h-screen bg-slate-50 flex flex-col justify-center items-center p-4 sm:p-6 font-sans">
+      <div class="w-full max-w-md bg-white border border-slate-200 shadow-sm rounded-xl p-6 sm:p-8">
+        <div class="border-b border-slate-200 pb-4 mb-6 text-center">
+          <div class="inline-flex items-center justify-center w-12 h-12 bg-blue-600 text-white mb-3">
             <app-sharp-icon name="shield" customClass="w-6 h-6" />
           </div>
-          <h1 class="text-xl font-black uppercase tracking-tight text-neutral-900">
+          <h1 class="text-xl font-bold tracking-tight text-slate-900">
             Reset Practitioner Password
           </h1>
         </div>
 
         @if (successMessage()) {
-          <div class="p-4 bg-emerald-50 border-2 border-emerald-600 text-emerald-900 text-xs font-mono mb-4">
+          <div class="p-4 bg-emerald-50 border rounded-xl border-emerald-600 text-emerald-900 text-xs mb-4">
             {{ successMessage() }}
           </div>
           <a
             routerLink="/portal/login"
-            class="block text-center w-full py-3 bg-neutral-900 text-white text-xs font-mono font-bold uppercase tracking-wider"
+            class="block text-center w-full py-3 bg-blue-600 text-white text-xs font-semibold"
           >
             Go to Portal Login →
           </a>
         } @else {
           <form (submit)="onSubmit($event)" class="space-y-4">
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 New Password (min 8 chars) *
               </label>
               <input
@@ -41,12 +41,12 @@ import { SharpIconComponent } from '@shared/components/sharp-icon.component';
                 (input)="onInput(newPassword, $event)"
                 required
                 minlength="8"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
               />
             </div>
 
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 Confirm New Password *
               </label>
               <input
@@ -55,12 +55,12 @@ import { SharpIconComponent } from '@shared/components/sharp-icon.component';
                 (input)="onInput(confirmPassword, $event)"
                 required
                 minlength="8"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
               />
             </div>
 
             @if (errorMessage()) {
-              <div class="p-3 bg-red-100 border border-red-500 text-red-900 text-xs font-mono">
+              <div class="p-3 bg-red-100 border border-red-500 text-red-900 text-xs">
                 {{ errorMessage() }}
               </div>
             }

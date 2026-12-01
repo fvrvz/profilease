@@ -1,6 +1,6 @@
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import type { DrizzleD1Database } from 'drizzle-orm/d1';
-import { availabilities, services, type ProfileRecord } from './schema';
+import { availabilities, galleryItems, services, type ProfileRecord } from './schema';
 import type * as schema from './schema';
 import type { SocialLinkItem, TestimonialItem } from '../types';
 
@@ -27,17 +27,19 @@ export async function formatProfileWithRelations(
   row: ProfileRecord,
   db: DrizzleD1Database<typeof schema>
 ) {
-  const [servicesRes, availRes] = await Promise.all([
+  const [servicesRes, availRes, galleryRes] = await Promise.all([
     db
       .select()
       .from(services)
       .where(and(eq(services.profileId, row.id), eq(services.isActive, 1))),
     db.select().from(availabilities).where(eq(availabilities.profileId, row.id)),
+    db.select().from(galleryItems).where(eq(galleryItems.profileId, row.id)).orderBy(asc(galleryItems.sortOrder)),
   ]);
 
   const credentials = safeJsonParse<string[]>(row.credentials, []);
   const socialLinks = safeJsonParse<SocialLinkItem[]>(row.socialLinks, []);
   const testimonials = safeJsonParse<TestimonialItem[]>(row.testimonialsJson, []);
+  const blockedDates = safeJsonParse<string[]>(row.blockedDatesJson, []);
   const themeOverrides = safeJsonParse<Record<string, string> | undefined>(
     row.themeOverridesJson,
     undefined
@@ -121,6 +123,17 @@ export async function formatProfileWithRelations(
       isActive: s.isActive === 1,
     })),
     availability: formattedAvailability,
+    blockedDates,
+    profileViews: row.profileViews || 0,
+    gallery: galleryRes.map((g) => ({
+      id: g.id,
+      imageUrl: g.imageUrl,
+      storageKey: g.storageKey,
+      title: g.title,
+      caption: g.caption,
+      category: g.category || 'Showcase',
+      sortOrder: g.sortOrder || 0,
+    })),
     testimonials,
   };
 }

@@ -11,6 +11,7 @@ mediaRoutes.post('/upload', async (c) => {
     imageBase64?: string;
     filename?: string;
     mimeType?: string;
+    folder?: 'avatar' | 'gallery';
   }>(c.req.raw);
 
   if (!body.imageBase64) {
@@ -29,7 +30,8 @@ mediaRoutes.post('/upload', async (c) => {
   }
 
   const extension = mimeType.includes('png') ? 'png' : mimeType.includes('webp') ? 'webp' : 'jpg';
-  const fileKey = `avatar-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${extension}`;
+  const prefix = body.folder === 'gallery' ? 'gallery' : 'avatar';
+  const fileKey = `${prefix}-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${extension}`;
 
   if (c.env.TIGRIS_ACCESS_KEY_ID && c.env.TIGRIS_SECRET_ACCESS_KEY && c.env.TIGRIS_BUCKET) {
     const endpoint = c.env.TIGRIS_ENDPOINT || 'https://t3.storage.dev';

@@ -1,8 +1,9 @@
 import { Component, input, signal, inject, OnInit, OnDestroy, effect, computed, PLATFORM_ID } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { UpperCasePipe, isPlatformBrowser, DOCUMENT } from '@angular/common';
 import { Title } from '@angular/platform-browser';
-import { ColorPreference, ServiceItem } from '@profilease/types';
+import { ColorPreference, GalleryItem, ServiceItem } from '@profilease/types';
 import { ProfileService } from '@service/profile.service';
 import { CurrencyService } from '@service/currency.service';
 import { TenantContextService } from '@service/tenant-context.service';
@@ -32,11 +33,28 @@ export class PortfolioPageComponent implements OnInit, OnDestroy {
   private readonly titleService = inject(Title);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly document = inject(DOCUMENT);
+  private readonly http = inject(HttpClient);
 
   readonly selectedServiceId = signal<string>('');
   readonly profile = this.profileService.currentProfile;
   readonly colorPreference = signal<ColorPreference>('system');
   readonly systemPrefersDark = signal<boolean>(false);
+  readonly selectedGalleryCategory = signal<string>('All');
+  readonly lightboxItem = signal<GalleryItem | null>(null);
+  private trackedProfileId: string | null = null;
+
+  readonly galleryCategories = computed<string[]>(() => {
+    const items = this.profile()?.gallery || [];
+    const cats = Array.from(new Set(items.map((g) => g.category || 'Showcase')));
+    return cats.length > 1 ? ['All', ...cats] : [];
+  });
+
+  readonly filteredGallery = computed<GalleryItem[]>(() => {
+    const items = [...(this.profile()?.gallery || [])];
+    const cat = this.selectedGalleryCategory();
+    if (cat === 'All') return items;
+    return items.filter((g) => (g.category || 'Showcase') === cat);
+  });
 
   readonly isDarkMode = computed<boolean>(() => {
     const pref = this.colorPreference();
@@ -65,7 +83,7 @@ export class PortfolioPageComponent implements OnInit, OnDestroy {
     if (ov.surfaceColor) style['--pf-surface'] = ov.surfaceColor;
     if (ov.textColor) style['--pf-text'] = ov.textColor;
     if (ov.fontStyle === 'serif') style['font-family'] = 'Georgia, Cambria, serif';
-    else if (ov.fontStyle === 'mono') style['font-family'] = 'var(--font-mono)';
+    else if (ov.fontStyle === 'mono') style['font-family'] = 'var(--)';
     return style;
   });
 
@@ -88,6 +106,14 @@ export class PortfolioPageComponent implements OnInit, OnDestroy {
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
       this.systemPrefersDark.set(mq.matches);
       mq.addEventListener('change', (e) => this.systemPrefersDark.set(e.matches));
+
+      effect(() => {
+        const p = this.profile();
+        if (p?.id && this.trackedProfileId !== p.id) {
+          this.trackedProfileId = p.id;
+          this.http.post(`/api/profiles/${p.id}/view`, {}).subscribe({ error: () => {} });
+        }
+      });
     }
 
     effect(() => {

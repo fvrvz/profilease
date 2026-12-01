@@ -1,28 +1,28 @@
 <div class="space-y-8 font-sans">
       <!-- Title Header -->
-      <div class="border-b-2 border-neutral-900 pb-4">
-        <span class="text-xs font-mono uppercase tracking-widest text-neutral-500 block">Practitioner Identity</span>
-        <h1 class="text-2xl font-black uppercase tracking-tight text-neutral-900">
+      <div class="border-b border-slate-200 pb-4">
+        <span class="text-xs font-medium text-slate-500 block">Practitioner Identity</span>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
           Profile Details & Branding
         </h1>
-        <p class="text-xs text-neutral-600 mt-1 font-mono">
+        <p class="text-xs text-slate-600 mt-1">
           Updates here reflect immediately on your live public portfolio site.
         </p>
       </div>
 
       <!-- Profile Signal Form -->
-      <div class="bg-white border-2 border-neutral-900 p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs rounded-xl">
         <form (submit)="onSaveProfile($event)" novalidate class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <!-- Full Name -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 Full Name & Title Suffix *
               </label>
               <input
                 type="text"
                 [formField]="profileForm.name"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
               />
             </div>
 
@@ -37,20 +37,20 @@
 
             <!-- Professional Headline / Title -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 Professional Headline *
               </label>
               <input
                 type="text"
                 [formField]="profileForm.title"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
               />
             </div>
           </div>
 
           <!-- Practice / Service Mode -->
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+            <label class="block text-xs font-semibold text-slate-800 mb-1">
               Practice / Service Delivery Mode
             </label>
             <app-sharp-select
@@ -63,32 +63,32 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Clinic / School Name -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 Clinic, Practice, or Department Name
               </label>
               <input
                 type="text"
                 [formField]="profileForm.clinicOrSchoolName"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
               />
             </div>
 
             <!-- City -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 City (For Home Visits / Local Discovery)
               </label>
               <input
                 type="text"
                 [formField]="profileForm.city"
                 placeholder="e.g. Bengaluru, London, New York"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
               />
             </div>
 
             <!-- Location / Address -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 @if (selectedServiceMode() === 'home-visit') {
                   Home Visit Service Area / City
                 } @else if (selectedServiceMode() === 'online') {
@@ -101,7 +101,7 @@
                 type="text"
                 [formField]="profileForm.location"
                 [placeholder]="selectedServiceMode() === 'home-visit' ? 'e.g. Greater London — Home Visits' : 'e.g. Suite 200, Main St'"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
               />
             </div>
           </div>
@@ -109,14 +109,14 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Phone (OTP-locked only when WhatsApp is configured; otherwise editable directly) -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 Contact Phone / WhatsApp
               </label>
               @if (whatsappConfigured()) {
-                <div class="w-full px-3 py-2 border-2 border-neutral-300 bg-neutral-100 text-neutral-700 text-sm font-mono">
+                <div class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 text-slate-700 text-sm">
                   {{ currentProfile()?.phone || 'Not set' }}
                 </div>
-                <p class="text-[11px] font-mono text-neutral-500 mt-1">
+                <p class="text-[11px] text-slate-500 mt-1">
                   Verified via WhatsApp OTP. Use the Verification section below to change it.
                 </p>
               } @else {
@@ -124,20 +124,20 @@
                   type="tel"
                   [formField]="profileForm.phone"
                   placeholder="e.g. +91 98765 43210"
-                  class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
                 />
               }
             </div>
 
             <!-- Credentials -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 Degrees & Accreditations (Comma separated)
               </label>
               <input
                 type="text"
                 [formField]="profileForm.credentialsRaw"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
               />
             </div>
           </div>
@@ -145,11 +145,11 @@
           <!-- Custom Domain (Disabled on Basic unless Custom Domain Add-on is active) -->
           <div>
             <div class="flex items-center justify-between gap-2 mb-1">
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800">
+              <label class="block text-xs font-semibold text-slate-800">
                 Custom Domain (Optional)
               </label>
               @if (!canUseCustomDomain()) {
-                <span class="px-2 py-0.5 bg-amber-100 border border-amber-400 text-amber-900 font-mono text-[10px] font-bold uppercase">
+                <span class="px-2 py-0.5 bg-amber-100 rounded-lg border border-amber-400 text-amber-900 text-[10px] font-semibold">
                   Locked on Basic Plan
                 </span>
               }
@@ -159,9 +159,9 @@
                 type="text"
                 [formField]="profileForm.customDomain"
                 placeholder="e.g. drelenavance.com"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
               />
-              <p class="text-[11px] font-mono text-neutral-500 mt-1">
+              <p class="text-[11px] text-slate-500 mt-1">
                 Point a CNAME record to {{ tenantContext.platformHost() }} to serve your portfolio on your own domain.
               </p>
             } @else {
@@ -170,23 +170,23 @@
                 [value]="profileState().customDomain"
                 disabled
                 placeholder="Locked — purchase Custom Domain Add-on to enable"
-                class="w-full px-3 py-2 border-2 border-neutral-300 bg-neutral-100 text-neutral-500 text-sm font-mono focus:outline-none cursor-not-allowed"
+                class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 text-slate-500 text-sm focus:outline-none cursor-not-allowed"
               />
-              <div class="mt-2 p-3 bg-amber-50 border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <span class="text-[11px] font-mono text-amber-900">
+              <div class="mt-2 p-3 bg-amber-50 rounded-xl border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <span class="text-[11px] text-amber-900">
                   Already own a domain? Unlock routing on Basic for <strong>{{ currencyService.formatPrice(customDomainAddonPrice, 'USD') }}/yr</strong>, or request domain options from Admin.
                 </span>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
                     (click)="supportModal.open('Domain Options & Pricing')"
-                    class="px-3 py-1.5 bg-white hover:bg-neutral-100 text-neutral-900 border border-neutral-900 text-[11px] font-mono font-bold uppercase whitespace-nowrap cursor-pointer"
+                    class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-[11px] font-semibold whitespace-nowrap cursor-pointer"
                   >
                     Request Domain
                   </button>
                   <a
                     routerLink="/portal/plan"
-                    class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white text-[11px] font-mono font-bold uppercase whitespace-nowrap"
+                    class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-xs text-[11px] font-semibold whitespace-nowrap"
                   >
                     Unlock ({{ currencyService.formatPrice(customDomainAddonPrice, 'USD') }}/yr) &rarr;
                   </a>
@@ -196,12 +196,12 @@
           </div>
 
           <!-- Social Media & External Profiles -->
-          <div class="border-t border-neutral-200 pt-4">
-            <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-2 flex items-center gap-2 font-sans">
-              <app-sharp-icon name="globe" customClass="w-3.5 h-3.5 text-neutral-700" />
+          <div class="border-t border-slate-200 pt-4">
+            <label class="block text-xs font-semibold text-slate-800 mb-2 flex items-center gap-2 font-sans">
+              <app-sharp-icon name="globe" customClass="w-3.5 h-3.5 text-slate-700" />
               Social Media & External Profiles (Optional)
             </label>
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-3 font-mono">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-3">
               <div class="sm:col-span-5">
                 <app-sharp-select
                   [options]="socialPlatformOptions"
@@ -215,7 +215,7 @@
                   #socialUrlInput
                   (keyup.enter)="addSocialLink(socialUrlInput)"
                   placeholder="https://..."
-                  class="flex-1 min-w-0 px-3 py-2 bg-white border-2 border-neutral-900 text-neutral-900 text-base sm:text-xs font-mono focus:outline-none"
+                  class="flex-1 min-w-0 px-3 py-2 bg-white rounded-lg border border-slate-200 text-slate-900 text-base sm:text-xs focus:outline-none"
                 />
                 <app-sharp-button variant="secondary" (btnClick)="addSocialLink(socialUrlInput)">
                   + Add Link
@@ -225,10 +225,10 @@
 
             <div class="flex flex-wrap gap-2">
               @for (link of socialLinksList(); track link.url; let i = $index) {
-                <span class="inline-flex items-center gap-2 max-w-full px-2.5 py-1 text-xs font-mono bg-neutral-100 border border-neutral-300">
-                  <app-sharp-icon [name]="link.platform" customClass="w-3.5 h-3.5 text-neutral-900 shrink-0" />
-                  <span class="font-bold uppercase text-xs shrink-0">{{ link.platform }}:</span>
-                  <span class="text-neutral-600 truncate max-w-[160px] sm:max-w-xs">{{ link.url }}</span>
+                <span class="inline-flex items-center gap-2 max-w-full px-2.5 py-1 text-xs bg-slate-50 rounded-lg border border-slate-200">
+                  <app-sharp-icon [name]="link.platform" customClass="w-3.5 h-3.5 text-slate-900 shrink-0" />
+                  <span class="font-semibold text-xs shrink-0">{{ link.platform }}:</span>
+                  <span class="text-slate-600 truncate max-w-[160px] sm:max-w-xs">{{ link.url }}</span>
                   <button
                     type="button"
                     (click)="removeSocialLink(i)"
@@ -240,7 +240,7 @@
           </div>
 
           <!-- Avatar Photo Upload & Crop (Cloudflare R2) -->
-          <div class="border-t border-b border-neutral-200 py-4 my-2">
+          <div class="border-t border-b border-slate-200 py-4 my-2">
             <app-sharp-image-uploader
               [imageUrl]="profileState().avatarUrl"
               (imageChanged)="onAvatarChange($event)"
@@ -251,75 +251,75 @@
 
           <!-- Short Bio -->
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+            <label class="block text-xs font-semibold text-slate-800 mb-1">
               Brief Bio (Hero summary) *
             </label>
             <textarea
               [formField]="profileForm.bio"
               rows="3"
-              class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
             ></textarea>
           </div>
 
           <!-- Detailed About -->
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+            <label class="block text-xs font-semibold text-slate-800 mb-1">
               Detailed Clinical / Academic Background
             </label>
             <textarea
               [formField]="profileForm.aboutDetailed"
               rows="5"
-              class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
             ></textarea>
           </div>
 
           <!-- Emergency Notice -->
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+            <label class="block text-xs font-semibold text-slate-800 mb-1">
               Emergency Notice / Disclaimer (Optional)
             </label>
             <input
               type="text"
               [formField]="profileForm.emergencyNotice"
-              class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
             />
           </div>
 
           <!-- Google Reviews & Endorsements -->
-          <div class="border-t border-neutral-200 pt-4 space-y-4">
+          <div class="border-t border-slate-200 pt-4 space-y-4">
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 Google Reviews Profile URL (Optional)
               </label>
               <input
                 type="url"
                 [formField]="profileForm.googleReviewsUrl"
                 placeholder="https://g.page/r/... or Google Maps Reviews link"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-sm font-mono focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
               />
-              <p class="text-[11px] font-mono text-neutral-500 mt-1">
+              <p class="text-[11px] text-slate-500 mt-1">
                 Displays a verified Google Reviews link button on your public portfolio.
               </p>
             </div>
 
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-2">
+              <label class="block text-xs font-semibold text-slate-800 mb-2">
                 Client Endorsements &amp; Testimonials ({{ testimonialsList().length }})
               </label>
 
-              <div class="bg-neutral-50 border border-neutral-300 p-3 space-y-2 mb-3">
+              <div class="bg-slate-50/70 rounded-xl rounded-xl border border-slate-200 p-4 space-y-2.5.5 mb-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <input
                     type="text"
                     #testClientName
                     placeholder="Client / Patient Name"
-                    class="px-3 py-2 bg-white border border-neutral-300 text-xs font-mono focus:outline-none"
+                    class="px-3 py-2 bg-white rounded-lg border border-slate-200 text-xs focus:outline-none"
                   />
                   <input
                     type="text"
                     #testRole
                     placeholder="Role / Condition (e.g. Home Care Patient)"
-                    class="px-3 py-2 bg-white border border-neutral-300 text-xs font-mono focus:outline-none"
+                    class="px-3 py-2 bg-white rounded-lg border border-slate-200 text-xs focus:outline-none"
                   />
                 </div>
                 <div class="flex gap-2">
@@ -327,7 +327,7 @@
                     #testComment
                     rows="2"
                     placeholder="Endorsement quote..."
-                    class="flex-1 px-3 py-2 bg-white border border-neutral-300 text-xs font-mono focus:outline-none"
+                    class="flex-1 px-3 py-2 bg-white rounded-lg border border-slate-200 text-xs focus:outline-none"
                   ></textarea>
                   <app-sharp-button
                     variant="secondary"
@@ -340,11 +340,11 @@
 
               <div class="space-y-2">
                 @for (item of testimonialsList(); track item.id; let i = $index) {
-                  <div class="p-3 bg-white border border-neutral-300 flex items-start justify-between gap-3 text-xs font-mono">
+                  <div class="p-3 bg-white rounded-xl border border-slate-200 flex items-start justify-between gap-3 text-xs">
                     <div>
-                      <strong class="text-neutral-900 uppercase">{{ item.clientName }}</strong>
-                      <span class="text-neutral-500 ml-2">({{ item.roleOrCondition }})</span>
-                      <p class="text-neutral-700 mt-1 italic">"{{ item.comment }}"</p>
+                      <strong class="text-slate-900 uppercase">{{ item.clientName }}</strong>
+                      <span class="text-slate-500 ml-2">({{ item.roleOrCondition }})</span>
+                      <p class="text-slate-700 mt-1 italic">"{{ item.comment }}"</p>
                     </div>
                     <button
                       type="button"
@@ -357,9 +357,9 @@
             </div>
           </div>
 
-          <div class="flex items-center justify-between pt-3 border-t border-neutral-200">
+          <div class="flex items-center justify-between pt-3 border-t border-slate-200">
             @if (saveSuccess()) {
-              <span class="text-xs font-mono font-bold text-emerald-600">
+              <span class="text-xs font-semibold text-emerald-600">
                 ✓ Profile saved and published live!
               </span>
             } @else {
@@ -374,44 +374,44 @@
       </div>
 
       <!-- Account Email & Mobile OTP Verification -->
-      <div class="bg-white border-2 border-neutral-900 p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] space-y-6">
-        <div class="border-b border-neutral-200 pb-3">
-          <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-neutral-500 block">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs rounded-xl space-y-6">
+        <div class="border-b border-slate-200 pb-3">
+          <span class="text-[11px] font-semibold text-slate-500 block">
             Account Security &amp; Contact
           </span>
-          <h2 class="text-lg font-black uppercase tracking-tight text-neutral-900">
+          <h2 class="text-lg font-bold tracking-tight text-slate-900">
             Email &amp; Mobile Verification
           </h2>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- Email Change with Verification Code -->
-          <div class="border border-neutral-300 bg-neutral-50 p-4 space-y-3">
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <span class="text-[10px] font-mono font-bold uppercase text-neutral-500 block">Registered Email</span>
-                <span class="text-sm font-mono font-bold text-neutral-900 break-all">{{ currentProfile()?.email }}</span>
+                <span class="text-[10px] font-semibold text-slate-500 block">Registered Email</span>
+                <span class="text-sm font-semibold text-slate-900 break-all">{{ currentProfile()?.email }}</span>
               </div>
               <button
                 type="button"
                 (click)="emailEditOpen.set(!emailEditOpen()); emailOtpSent.set(false)"
-                class="px-2.5 py-1 bg-white border border-neutral-900 text-[11px] font-mono font-bold uppercase hover:bg-neutral-900 hover:text-white transition-colors cursor-pointer shrink-0"
+                class="px-3 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold hover:bg-zinc-900 hover:text-white transition-colors cursor-pointer shrink-0"
               >
                 {{ emailEditOpen() ? 'Cancel' : 'Change Email' }}
               </button>
             </div>
 
             @if (emailEditOpen()) {
-              <div class="pt-3 border-t border-neutral-300 space-y-3">
+              <div class="pt-3 border-t border-slate-200 space-y-3">
                 <div>
-                  <label class="block text-[11px] font-mono font-bold uppercase text-neutral-700 mb-1">New Email Address</label>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">New Email Address</label>
                   <div class="flex gap-2">
                     <input
                       type="email"
                       [value]="newEmailInput()"
                       (input)="newEmailInput.set($any($event.target).value)"
                       placeholder="new@domain.com"
-                      class="flex-1 min-w-0 px-3 py-2 bg-white border-2 border-neutral-900 text-xs font-mono focus:outline-none"
+                      class="flex-1 min-w-0 px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-sm shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
                     />
                     <app-sharp-button type="button" variant="secondary" (btnClick)="requestEmailOtp()">
                       Send Code
@@ -421,7 +421,7 @@
 
                 @if (emailOtpSent()) {
                   <div>
-                    <label class="block text-[11px] font-mono font-bold uppercase text-neutral-700 mb-1">6-Digit Verification Code</label>
+                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">6-Digit Verification Code</label>
                     <div class="flex gap-2">
                       <input
                         type="text"
@@ -429,7 +429,7 @@
                         [value]="emailOtpInput()"
                         (input)="emailOtpInput.set($any($event.target).value)"
                         placeholder="123456"
-                        class="flex-1 min-w-0 px-3 py-2 bg-white border-2 border-neutral-900 text-xs font-mono tracking-widest focus:outline-none"
+                        class="flex-1 min-w-0 px-3 py-2 bg-white rounded-lg border border-slate-200 text-xs focus:outline-none"
                       />
                       <app-sharp-button type="button" variant="primary" (btnClick)="verifyEmailOtp()">
                         Verify &amp; Save
@@ -442,44 +442,44 @@
           </div>
 
           <!-- Mobile Number Change with WhatsApp OTP Verification -->
-          <div class="border border-neutral-300 bg-neutral-50 p-4 space-y-3">
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <span class="text-[10px] font-mono font-bold uppercase text-neutral-500 block">Mobile / WhatsApp</span>
-                <span class="text-sm font-mono font-bold text-neutral-900">{{ currentProfile()?.phone || 'Not set' }}</span>
+                <span class="text-[10px] font-semibold text-slate-500 block">Mobile / WhatsApp</span>
+                <span class="text-sm font-semibold text-slate-900">{{ currentProfile()?.phone || 'Not set' }}</span>
               </div>
               @if (whatsappConfigured()) {
                 <button
                   type="button"
                   (click)="phoneEditOpen.set(!phoneEditOpen()); phoneOtpSent.set(false)"
-                  class="px-2.5 py-1 bg-white border border-neutral-900 text-[11px] font-mono font-bold uppercase hover:bg-neutral-900 hover:text-white transition-colors cursor-pointer shrink-0"
+                  class="px-3 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold hover:bg-zinc-900 hover:text-white transition-colors cursor-pointer shrink-0"
                 >
                   {{ phoneEditOpen() ? 'Cancel' : 'Verify & Change' }}
                 </button>
               } @else {
-                <span class="px-2 py-0.5 bg-neutral-200 text-neutral-600 text-[10px] font-mono font-bold uppercase shrink-0">
+                <span class="px-2 py-0.5 bg-neutral-200 text-slate-600 text-[10px] font-semibold shrink-0">
                   WhatsApp Not Connected
                 </span>
               }
             </div>
 
             @if (!whatsappConfigured()) {
-              <p class="text-[11px] font-mono text-neutral-600 pt-2 border-t border-neutral-200">
+              <p class="text-[11px] text-slate-600 pt-2 border-t border-slate-200">
                 Mobile OTP verification uses WhatsApp only. Since WhatsApp is not configured yet, Email Verification is active and you can edit your phone number directly above.
               </p>
             }
 
             @if (whatsappConfigured() && phoneEditOpen()) {
-              <div class="pt-3 border-t border-neutral-300 space-y-3">
+              <div class="pt-3 border-t border-slate-200 space-y-3">
                 <div>
-                  <label class="block text-[11px] font-mono font-bold uppercase text-neutral-700 mb-1">New Mobile Number (with Country Code)</label>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">New Mobile Number (with Country Code)</label>
                   <div class="flex gap-2">
                     <input
                       type="tel"
                       [value]="newPhoneInput()"
                       (input)="newPhoneInput.set($any($event.target).value)"
                       placeholder="+91 98765 43210"
-                      class="flex-1 min-w-0 px-3 py-2 bg-white border-2 border-neutral-900 text-xs font-mono focus:outline-none"
+                      class="flex-1 min-w-0 px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-sm shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
                     />
                     <app-sharp-button type="button" variant="secondary" (btnClick)="requestPhoneOtp()">
                       Send WhatsApp OTP
@@ -489,7 +489,7 @@
 
                 @if (phoneOtpSent()) {
                   <div>
-                    <label class="block text-[11px] font-mono font-bold uppercase text-neutral-700 mb-1">6-Digit WhatsApp OTP</label>
+                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">6-Digit WhatsApp OTP</label>
                     <div class="flex gap-2">
                       <input
                         type="text"
@@ -497,7 +497,7 @@
                         [value]="phoneOtpInput()"
                         (input)="phoneOtpInput.set($any($event.target).value)"
                         placeholder="123456"
-                        class="flex-1 min-w-0 px-3 py-2 bg-white border-2 border-neutral-900 text-xs font-mono tracking-widest focus:outline-none"
+                        class="flex-1 min-w-0 px-3 py-2 bg-white rounded-lg border border-slate-200 text-xs focus:outline-none"
                       />
                       <app-sharp-button type="button" variant="primary" (btnClick)="verifyPhoneOtp()">
                         Verify &amp; Save
@@ -512,34 +512,34 @@
       </div>
 
       <!-- Meta WhatsApp Cloud API (BYO Credentials or Managed Billing) -->
-      <div class="bg-white border-2 border-neutral-900 p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] space-y-5">
-        <div class="border-b border-neutral-200 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs rounded-xl space-y-5">
+        <div class="border-b border-slate-200 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-neutral-500 block">
-              Meta WhatsApp Cloud API (v27.0)
+            <span class="text-[11px] font-semibold text-slate-500 block">
+              WhatsApp Notifications
             </span>
-            <h2 class="text-lg font-black uppercase tracking-tight text-neutral-900">
-              WhatsApp Booking &amp; OTP Notifications
+            <h2 class="text-lg font-bold tracking-tight text-slate-900">
+              WhatsApp Booking &amp; Verification Alerts
             </h2>
           </div>
           @if (whatsappConfigured()) {
-            <span class="px-2.5 py-1 bg-emerald-100 border border-emerald-400 text-emerald-900 font-mono text-[10px] font-bold uppercase self-start sm:self-auto">
+            <span class="px-2.5 py-1 bg-emerald-100 rounded-lg border border-emerald-400 text-emerald-900 text-[10px] font-semibold self-start sm:self-auto">
               Connected
             </span>
           } @else {
-            <span class="px-2.5 py-1 bg-neutral-100 border border-neutral-300 text-neutral-600 font-mono text-[10px] font-bold uppercase self-start sm:self-auto">
+            <span class="px-2.5 py-1 bg-slate-50 rounded-lg border border-slate-200 text-slate-600 text-[10px] font-semibold self-start sm:self-auto">
               Not Configured
             </span>
           }
         </div>
 
-        <p class="text-xs font-mono text-neutral-600">
-          Connect your own Meta Developer WhatsApp Business Cloud API credentials (you pay Meta directly — 1,000 free service messages/month, no platform markup), or opt into hassle-free managed setup billed monthly based on usage.
+        <p class="text-xs text-slate-600">
+          Connect your WhatsApp Business account to send automatic booking confirmations and verification codes (1,000 free service messages/month), or opt into hassle-free managed setup billed monthly based on usage.
         </p>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label class="block text-[11px] font-mono font-bold uppercase text-neutral-700 mb-1">
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">
               Meta Phone Number ID
             </label>
             <input
@@ -547,12 +547,12 @@
               [value]="waPhoneNumberId()"
               (input)="waPhoneNumberId.set($any($event.target).value)"
               placeholder="e.g. 104928374650192"
-              class="w-full px-3 py-2 bg-white border-2 border-neutral-900 text-xs font-mono focus:outline-none"
+              class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-sm shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
             />
           </div>
 
           <div>
-            <label class="block text-[11px] font-mono font-bold uppercase text-neutral-700 mb-1">
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">
               Permanent Access Token
             </label>
             <input
@@ -560,12 +560,12 @@
               [value]="waAccessToken()"
               (input)="waAccessToken.set($any($event.target).value)"
               [placeholder]="currentProfile()?.whatsappPhoneNumberId ? '•••••••••••••••• (leave blank to keep)' : 'EAAG...'"
-              class="w-full px-3 py-2 bg-white border-2 border-neutral-900 text-xs font-mono focus:outline-none"
+              class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-sm shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
             />
           </div>
 
           <div>
-            <label class="block text-[11px] font-mono font-bold uppercase text-neutral-700 mb-1">
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">
               Approved Template Name (Optional)
             </label>
             <input
@@ -573,24 +573,23 @@
               [value]="waTemplateName()"
               (input)="waTemplateName.set($any($event.target).value)"
               placeholder="e.g. booking_alert (blank = text)"
-              class="w-full px-3 py-2 bg-white border-2 border-neutral-900 text-xs font-mono focus:outline-none"
+              class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-sm shadow-2xs focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/15"
             />
           </div>
         </div>
 
-        <label class="flex items-start gap-3 p-3 bg-neutral-50 border border-neutral-300 cursor-pointer">
-          <input
-            type="checkbox"
+        <div class="p-3 bg-slate-50/70 rounded-xl border border-slate-200">
+          <app-ui-checkbox
             [checked]="waManagedBilling()"
-            (change)="waManagedBilling.set(!waManagedBilling())"
-            class="mt-0.5 w-4 h-4 accent-neutral-900"
-          />
-          <span class="text-xs font-mono text-neutral-800">
-            <strong>Hassle-Free Managed WhatsApp (Billed Monthly):</strong> Let Profilease handle Meta Business verification and template setup for me, billed monthly based on my actual Meta message bill.
-          </span>
-        </label>
+            (checkedChange)="waManagedBilling.set(!waManagedBilling())"
+          >
+            <span class="text-xs text-slate-800">
+              <strong>Hassle-Free Managed WhatsApp (Billed Monthly):</strong> Let Profilease handle WhatsApp Business verification and message setup for me, billed monthly based on usage.
+            </span>
+          </app-ui-checkbox>
+        </div>
 
-        <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-neutral-200">
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-200">
           <app-sharp-button type="button" variant="secondary" (btnClick)="sendWhatsAppTest()">
             Send Test WhatsApp
           </app-sharp-button>

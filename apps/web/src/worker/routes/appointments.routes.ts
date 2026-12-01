@@ -38,6 +38,17 @@ appointmentsRoutes.post('/', async (c) => {
     return c.json({ error: 'Profile not found to book with.' }, 404);
   }
 
+  if (profile.blockedDatesJson) {
+    try {
+      const blocked = JSON.parse(profile.blockedDatesJson) as string[];
+      if (Array.isArray(blocked) && blocked.includes(body.appointmentDate)) {
+        return c.json({ error: 'Selected date is unavailable (holiday/blocked).' }, 400);
+      }
+    } catch {
+      // ignore malformed json
+    }
+  }
+
   const service = await db.select().from(services).where(eq(services.id, body.serviceId)).get();
   const serviceTitle = service?.name || 'General Consultation';
 

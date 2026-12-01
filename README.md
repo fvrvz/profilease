@@ -1,16 +1,16 @@
 # Profilease
 
-Multi-tenant portfolio and appointment booking platform for independent practitioners (doctors, educators, consultants).
+Multi-tenant portfolio, media gallery, and appointment booking platform for independent professionals and local businesses (doctors, clinics, barbers, salons, tutors, coaches, studios).
 
 Live instance: [profilease.byfaraaz.com](https://profilease.byfaraaz.com)
 
 ## Stack
 
-- **Frontend**: Angular 22 (zoneless, signal forms), Tailwind CSS, `@jsverse/transloco` (`en` / `hi`)
+- **Frontend**: Angular 22 (zoneless, signal forms), Tailwind CSS v4 (`@theme` semantic design tokens), shadcn-style UI primitives (`class-variance-authority`, `lucide`), `Chart.js`, `@jsverse/transloco` (`en` / `hi`)
 - **API / Edge Worker**: Hono + Drizzle ORM running on Cloudflare Workers (`apps/web/worker.ts`)
 - **Database**: Cloudflare D1 (SQLite) with SQL migrations in `migrations/`
-- **Payments**: PayPal (`@paypal/paypal-server-sdk`)
-- **Email & Storage**: Resend for transactional emails, Tigris (S3-compatible) for media uploads
+- **Payments**: PayPal (`@paypal/paypal-server-sdk`) & UPI / QR verification
+- **Email & Storage**: Resend for transactional emails, Tigris (S3-compatible) for media uploads with client-side image compression (`browser-image-compression`)
 - **Monorepo**: Nx (`apps/web`, `apps/notifications`, `libs/shared/types`)
 
 ## Project Layout
@@ -21,7 +21,7 @@ apps/
   notifications/      NestJS notification worker
 libs/
   shared/types/       Shared TypeScript types & plan capabilities (@profilease/types)
-migrations/           D1 SQL migrations (0001 .. 0005)
+migrations/           D1 SQL migrations (0001 .. 0010)
 wrangler.jsonc        Cloudflare Worker & D1 configuration
 ```
 

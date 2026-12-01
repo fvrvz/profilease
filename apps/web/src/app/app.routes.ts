@@ -154,6 +154,14 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'gallery',
+        title: 'Photo Gallery Showcase — Client Portal',
+        loadComponent: () =>
+          import('@features/portal/portal-gallery.component').then(
+            (m) => m.PortalGalleryComponent
+          ),
+      },
+      {
         path: 'availability',
         title: 'Schedule & Availability — Client Portal',
         loadComponent: () =>

@@ -28,7 +28,7 @@ export async function createPayPalCheckoutOrder(params: {
   amountUsd: number;
   /** Path to redirect to when user cancels PayPal checkout (e.g. '/portal/plan'). Defaults to '/#pricing'. */
   cancelPath?: string;
-}): Promise<{ orderId: string; approveUrl: string; fallback?: boolean }> {
+}): Promise<{ orderId: string; approveUrl: string }> {
   const amountUsd = Math.max(1, Number(params.amountUsd || 20));
   const normalizedPlan = params.planId === 'mid' || params.planId === 'pro' ? params.planId : 'basic';
   const isAddon = params.addon === 'custom_domain';
@@ -40,42 +40,38 @@ export async function createPayPalCheckoutOrder(params: {
     : `plan=${normalizedPlan}`;
 
   const client = createPayPalClient(params.env);
-  if (client) {
-    try {
-      const ordersController = new OrdersController(client);
-      const { result } = await ordersController.createOrder({
-        body: {
-          intent: CheckoutPaymentIntent.Capture,
-          purchaseUnits: [
-            {
-              description,
-              amount: {
-                currencyCode: 'USD',
-                value: amountUsd.toFixed(2),
-              },
-            },
-          ],
-          applicationContext: {
-            returnUrl: `${params.origin}/billing/paypal/return?${returnQuery}`,
-            cancelUrl: `${params.origin}${params.cancelPath || '/#pricing'}`,
-          },
-        },
-      });
-
-      const approveUrl = result.links?.find((l) => l.rel === 'approve')?.href;
-      if (approveUrl && result.id) {
-        return { orderId: result.id, approveUrl };
-      }
-    } catch (err) {
-      console.error('PayPal SDK createOrder error:', err);
-    }
+  if (!client) {
+    throw new Error(
+      'PayPal checkout is not configured on this server. Please set PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET or use UPI / QR payment.'
+    );
   }
 
-  return {
-    orderId: `pp-fallback-${Date.now()}`,
-    approveUrl: `https://www.paypal.com/paypalme/fvrvz/${amountUsd.toFixed(2)}`,
-    fallback: true,
-  };
+  const ordersController = new OrdersController(client);
+  const { result } = await ordersController.createOrder({
+    body: {
+      intent: CheckoutPaymentIntent.Capture,
+      purchaseUnits: [
+        {
+          description,
+          amount: {
+            currencyCode: 'USD',
+            value: amountUsd.toFixed(2),
+          },
+        },
+      ],
+      applicationContext: {
+        returnUrl: `${params.origin}/billing/paypal/return?${returnQuery}`,
+        cancelUrl: `${params.origin}${params.cancelPath || '/#pricing'}`,
+      },
+    },
+  });
+
+  const approveUrl = result.links?.find((l) => l.rel === 'approve')?.href;
+  if (!approveUrl || !result.id) {
+    throw new Error('PayPal did not return an approval URL for this order.');
+  }
+
+  return { orderId: result.id, approveUrl };
 }
 
 export async function capturePayPalOrder(params: {

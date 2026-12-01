@@ -5,6 +5,7 @@ import { ClientAuthService } from '@service/client-auth.service';
 import { SupportModalService, SupportTopic } from '@service/support-modal.service';
 import { ToastService } from '@service/toast.service';
 import { SharpButtonComponent } from '@shared/components/sharp-button.component';
+import { SharpSelectComponent, SharpSelectOption } from '@shared/components/sharp-select.component';
 
 const TOPICS: readonly SupportTopic[] = [
   'Domain Options & Pricing',
@@ -16,7 +17,7 @@ const TOPICS: readonly SupportTopic[] = [
 @Component({
   selector: 'app-contact-admin-modal',
   standalone: true,
-  imports: [SharpButtonComponent],
+  imports: [SharpButtonComponent, SharpSelectComponent],
   template: `
     @if (supportModal.isOpen()) {
       <div
@@ -24,22 +25,22 @@ const TOPICS: readonly SupportTopic[] = [
         (click)="supportModal.close()"
       >
         <div
-          class="w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white border-2 border-neutral-900 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-4 sm:p-6 space-y-5"
+          class="w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white border border-slate-200 shadow-sm rounded-xl p-4 sm:p-6 space-y-5"
           (click)="$event.stopPropagation()"
         >
-          <div class="flex items-start justify-between gap-4 border-b-2 border-neutral-900 pb-3">
+          <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-3">
             <div>
-              <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-neutral-500 block">
+              <span class="text-[10px] font-semibold text-slate-500 block">
                 Direct Admin Support
               </span>
-              <h2 class="text-lg font-black uppercase tracking-tight text-neutral-900">
+              <h2 class="text-lg font-bold tracking-tight text-slate-900">
                 Contact Admin / Request Domain
               </h2>
             </div>
             <button
               type="button"
               (click)="supportModal.close()"
-              class="px-2.5 py-1 border border-neutral-900 text-xs font-mono font-bold uppercase hover:bg-neutral-900 hover:text-white cursor-pointer"
+              class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-zinc-900 hover:text-white cursor-pointer"
             >
               &times;
             </button>
@@ -48,24 +49,19 @@ const TOPICS: readonly SupportTopic[] = [
           <div class="space-y-4">
             <!-- Topic -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
-                Inquiry Topic
-              </label>
-              <select
+              <app-sharp-select
+                label="Inquiry Topic"
+                [options]="topicOptions"
                 [value]="supportModal.topic()"
-                (change)="supportModal.topic.set($any($event.target).value)"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-xs font-mono focus:outline-none"
-              >
-                @for (t of topics; track t) {
-                  <option [value]="t">{{ t }}</option>
-                }
-              </select>
+                [searchable]="false"
+                (selectionChange)="supportModal.topic.set($any($event))"
+              />
             </div>
 
             <!-- Domain Ideas (for domain inquiries) -->
             @if (supportModal.topic() === 'Domain Options & Pricing') {
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+                <label class="block text-xs font-semibold text-slate-800 mb-1">
                   Preferred Domain Name(s)
                 </label>
                 <input
@@ -73,9 +69,9 @@ const TOPICS: readonly SupportTopic[] = [
                   [value]="domainIdeas()"
                   (input)="domainIdeas.set($any($event.target).value)"
                   placeholder="e.g. drsharma.com, sharmaclinic.in"
-                  class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-xs font-mono focus:outline-none"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none"
                 />
-                <p class="text-[11px] font-mono text-neutral-500 mt-1">
+                <p class="text-[11px] text-slate-500 mt-1">
                   Already own a domain? You can unlock routing directly in Plan &amp; Billing for a minimal yearly fee.
                 </p>
               </div>
@@ -83,15 +79,15 @@ const TOPICS: readonly SupportTopic[] = [
 
             <!-- Preferred Callback Method -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1.5">
+              <label class="block text-xs font-semibold text-slate-800 mb-1.5">
                 How Should Admin Reply?
               </label>
-              <div class="grid grid-cols-3 gap-2 font-mono text-[11px] font-bold uppercase">
+              <div class="grid grid-cols-3 gap-2 text-[11px] font-semibold">
                 <button
                   type="button"
                   (click)="preferredContact.set('email')"
-                  class="py-2 border-2 border-neutral-900 cursor-pointer transition-colors"
-                  [class.bg-neutral-900]="preferredContact() === 'email'"
+                  class="py-2 rounded-lg border border-slate-200 cursor-pointer transition-colors"
+                  [class.bg-zinc-900]="preferredContact() === 'email'"
                   [class.text-white]="preferredContact() === 'email'"
                 >
                   Email
@@ -99,8 +95,8 @@ const TOPICS: readonly SupportTopic[] = [
                 <button
                   type="button"
                   (click)="preferredContact.set('phone')"
-                  class="py-2 border-2 border-neutral-900 cursor-pointer transition-colors"
-                  [class.bg-neutral-900]="preferredContact() === 'phone'"
+                  class="py-2 rounded-lg border border-slate-200 cursor-pointer transition-colors"
+                  [class.bg-zinc-900]="preferredContact() === 'phone'"
                   [class.text-white]="preferredContact() === 'phone'"
                 >
                   Phone Call
@@ -108,14 +104,14 @@ const TOPICS: readonly SupportTopic[] = [
                 <button
                   type="button"
                   (click)="preferredContact.set('both')"
-                  class="py-2 border-2 border-neutral-900 cursor-pointer transition-colors"
-                  [class.bg-neutral-900]="preferredContact() === 'both'"
+                  class="py-2 rounded-lg border border-slate-200 cursor-pointer transition-colors"
+                  [class.bg-zinc-900]="preferredContact() === 'both'"
                   [class.text-white]="preferredContact() === 'both'"
                 >
                   Both
                 </button>
               </div>
-              <p class="text-[11px] font-mono text-neutral-500 mt-1.5">
+              <p class="text-[11px] text-slate-500 mt-1.5">
                 Reply target: <strong>{{ clientAuth.currentProfile()?.email }}</strong>
                 @if (clientAuth.currentProfile()?.phone) {
                   &bull; <strong>{{ clientAuth.currentProfile()?.phone }}</strong>
@@ -125,7 +121,7 @@ const TOPICS: readonly SupportTopic[] = [
 
             <!-- Message -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 Message / Notes
               </label>
               <textarea
@@ -133,19 +129,19 @@ const TOPICS: readonly SupportTopic[] = [
                 [value]="message()"
                 (input)="message.set($any($event.target).value)"
                 placeholder="Tell us what domain TLD (.com/.in) or setup help you need..."
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white text-xs font-mono focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none"
               ></textarea>
             </div>
           </div>
 
-            <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-neutral-200">
-              <span class="mr-auto text-xs font-mono text-neutral-500 break-all">
-                Or email <a href="mailto:contact@profilease.byfaraaz.com" class="underline text-neutral-800">contact&#64;profilease.byfaraaz.com</a>
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-200">
+              <span class="mr-auto text-xs text-slate-500 break-all">
+                Or email <a href="mailto:contact@profilease.byfaraaz.com" class="underline text-slate-800">contact&#64;profilease.byfaraaz.com</a>
               </span>
               <button
                 type="button"
                 (click)="supportModal.close()"
-                class="px-4 py-2 border-2 border-neutral-900 text-xs font-mono font-bold uppercase hover:bg-neutral-100 cursor-pointer"
+                class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
@@ -165,6 +161,7 @@ export class ContactAdminModalComponent {
   private readonly toast = inject(ToastService);
 
   readonly topics = TOPICS;
+  readonly topicOptions: readonly SharpSelectOption[] = TOPICS.map((t) => ({ value: t, label: t }));
   readonly preferredContact = signal<'email' | 'phone' | 'both'>('email');
   readonly domainIdeas = signal<string>('');
   readonly message = signal<string>('');

@@ -9,6 +9,8 @@ import {
   AppointmentNotificationMessage,
 } from '@profilease/types';
 import { db } from './db';
+import { capturePayPalOrder, createPayPalCheckoutOrder } from '../worker/services/paypal.service';
+import type { Env } from '../worker/types';
 
 export const apiRouter = Router();
 
@@ -476,5 +478,74 @@ apiRouter.get('/media/:key', (req: Request, res: Response): void => {
   res.setHeader('Content-Type', media.mimeType);
   res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
   res.send(media.buffer);
+});
+
+apiRouter.post('/profiles/:id/view', (_req: Request, res: Response): void => {
+  res.json({ ok: true });
+});
+
+apiRouter.get('/admin/settings', (req: Request, res: Response): void => {
+  if (req.header('Authorization')?.trim() !== `Bearer ${ADMIN_TOKEN}`) {
+    res.status(401).json({ error: 'Unauthorized admin access.' });
+    return;
+  }
+  res.json({
+    adminEmail: ADMIN_EMAIL,
+    notificationEmail: ADMIN_EMAIL,
+    hasCustomPassword: false,
+  });
+});
+
+apiRouter.get('/admin/support-requests', (req: Request, res: Response): void => {
+  if (req.header('Authorization')?.trim() !== `Bearer ${ADMIN_TOKEN}`) {
+    res.status(401).json({ error: 'Unauthorized admin access.' });
+    return;
+  }
+  res.json({ requests: [] });
+});
+
+apiRouter.post('/billing/paypal/create-order', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const body = (req.body || {}) as {
+      planId?: string;
+      addon?: 'custom_domain';
+      billingCycle?: 'yearly' | 'half_yearly';
+      amountUsd?: number;
+      cancelPath?: string;
+    };
+    const origin = `${req.protocol}://${req.get('host') || 'localhost:4000'}`;
+    const result = await createPayPalCheckoutOrder({
+      env: process.env as unknown as Env,
+      origin,
+      planId: body.planId,
+      addon: body.addon,
+      billingCycle: body.billingCycle,
+      amountUsd: Number(body.amountUsd || 20),
+      cancelPath: body.cancelPath,
+    });
+    res.json(result);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Unable to create PayPal order.';
+    const status = message.includes('not configured') ? 503 : 502;
+    res.status(status).json({ error: message });
+  }
+});
+
+apiRouter.post('/billing/paypal/capture-order', async (req: Request, res: Response): Promise<void> => {
+  const body = (req.body || {}) as { orderId?: string; planId?: string };
+  if (!body.orderId) {
+    res.status(400).json({ error: 'Missing PayPal orderId.' });
+    return;
+  }
+  try {
+    const capture = await capturePayPalOrder({
+      env: process.env as unknown as Env,
+      orderId: body.orderId.trim(),
+    });
+    res.json({ success: capture.captured, orderId: capture.orderId, plan: body.planId || 'basic' });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Unable to capture PayPal order.';
+    res.status(502).json({ error: message });
+  }
 });
 

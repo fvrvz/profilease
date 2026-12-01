@@ -19,6 +19,8 @@ import { SharpButtonComponent } from '@shared/components/sharp-button.component'
 import { SharpIconComponent } from '@shared/components/sharp-icon.component';
 import { SharpImageUploaderComponent } from '@shared/components/sharp-image-uploader.component';
 import { SharpSelectComponent, SharpSelectOption } from '@shared/components/sharp-select.component';
+import { UiCheckboxComponent } from '@shared/ui/ui-checkbox.component';
+import { UiTimeSelectComponent } from '@shared/ui/ui-time-select.component';
 
 @Component({
   selector: 'app-admin-onboard',
@@ -29,6 +31,8 @@ import { SharpSelectComponent, SharpSelectOption } from '@shared/components/shar
     SharpIconComponent,
     SharpImageUploaderComponent,
     SharpSelectComponent,
+    UiCheckboxComponent,
+    UiTimeSelectComponent,
   ],
   templateUrl: './admin-onboard.component.html',
 })
@@ -116,6 +120,10 @@ export class AdminOnboardComponent {
 
   updateOnboardDayTime(index: number, field: 'startTime' | 'endTime', event: Event): void {
     const val = (event.target as HTMLInputElement).value;
+    this.updateOnboardDayTimeValue(index, field, val);
+  }
+
+  updateOnboardDayTimeValue(index: number, field: 'startTime' | 'endTime', val: string): void {
     this.availabilitySchedule.update((prev) =>
       prev.map((d, i) => (i === index ? { ...d, [field]: val } : d))
     );
@@ -175,8 +183,8 @@ export class AdminOnboardComponent {
 
   readonly themes = [
     { id: 'medical-teal' as ThemeVariant, name: 'Medical Teal', desc: 'Clinical Clean', colorClass: 'bg-teal-600' },
-    { id: 'academic-indigo' as ThemeVariant, name: 'Academic Indigo', desc: 'Scholarly Modern', colorClass: 'bg-indigo-600' },
-    { id: 'editorial-obsidian' as ThemeVariant, name: 'Obsidian', desc: 'Executive Dark', colorClass: 'bg-neutral-900' },
+    { id: 'academic-indigo' as ThemeVariant, name: 'Academic Indigo', desc: 'Scholarly Modern', colorClass: 'bg-zinc-900' },
+    { id: 'editorial-obsidian' as ThemeVariant, name: 'Obsidian', desc: 'Executive Dark', colorClass: 'bg-zinc-900' },
     { id: 'warm-amber' as ThemeVariant, name: 'Warm Amber', desc: 'Pediatric & Coaching', colorClass: 'bg-amber-600' },
   ];
 

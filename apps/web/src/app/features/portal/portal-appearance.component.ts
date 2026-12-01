@@ -10,6 +10,8 @@ import {
 import { ClientAuthService } from '@service/client-auth.service';
 import { ToastService } from '@service/toast.service';
 import { SharpButtonComponent } from '@shared/components/sharp-button.component';
+import { SharpSelectComponent, SharpSelectOption } from '@shared/components/sharp-select.component';
+import { UiCheckboxComponent } from '@shared/ui/ui-checkbox.component';
 
 interface ThemeOption {
   readonly id: ThemeVariant;
@@ -19,29 +21,29 @@ interface ThemeOption {
 
 @Component({
   selector: 'app-portal-appearance',
-  imports: [RouterLink, SharpButtonComponent],
+  imports: [RouterLink, SharpButtonComponent, SharpSelectComponent, UiCheckboxComponent],
   template: `
     <div class="space-y-8 font-sans">
       <!-- Page Header (aligned with other portal screens) -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-neutral-900 pb-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <span class="text-xs font-mono uppercase tracking-widest text-neutral-500 block">
+          <span class="text-xs font-medium text-slate-500 block">
             Appearance &amp; Theme Studio
           </span>
-          <h1 class="text-2xl font-black uppercase tracking-tight text-neutral-900">
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900">
             Theme, Layout &amp; Custom Styling
           </h1>
-          <p class="text-xs font-mono text-neutral-600 mt-1">
+          <p class="text-xs text-slate-600 mt-1">
             Visitors can also toggle Light / Dark / System mode directly on your portfolio.
           </p>
         </div>
         <div class="flex items-center gap-2 self-start sm:self-auto">
-          <span class="px-3 py-2 bg-neutral-900 text-white font-mono text-xs font-bold uppercase tracking-wider">
+          <span class="px-3 py-2 bg-blue-600 text-white text-xs font-semibold">
             Plan: {{ capabilities().label }}
           </span>
           <a
             routerLink="/portal/plan"
-            class="px-3 py-2 bg-white hover:bg-neutral-900 hover:text-white text-neutral-900 border-2 border-neutral-900 font-mono text-xs font-bold uppercase transition-colors"
+            class="px-3 py-2 bg-white hover:bg-zinc-900 hover:text-white text-slate-900 rounded-lg border border-slate-200 text-xs font-semibold transition-colors"
           >
             Change Plan &rarr;
           </a>
@@ -49,13 +51,13 @@ interface ThemeOption {
       </div>
 
       <!-- 1. Theme Colors & Border Corners (ALL PLANS) -->
-      <div class="bg-white border-2 border-neutral-900 p-6 space-y-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-xs rounded-xl">
         <div>
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-black uppercase tracking-wider text-neutral-900">
+            <h2 class="text-sm font-black uppercase text-slate-900">
               1. Theme Color Palette
             </h2>
-            <span class="text-[10px] font-mono uppercase px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-400 font-bold">
+            <span class="text-[10px] font-medium px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-lg border border-emerald-400 font-bold">
               Included in All Plans
             </span>
           </div>
@@ -64,26 +66,24 @@ interface ThemeOption {
               <button
                 type="button"
                 (click)="selectedTheme.set(t.id)"
-                class="p-3 border-2 text-left flex items-center gap-3 cursor-pointer transition-all"
-                [class.border-neutral-900]="selectedTheme() === t.id"
-                [class.bg-neutral-900]="selectedTheme() === t.id"
-                [class.text-white]="selectedTheme() === t.id"
-                [class.border-neutral-300]="selectedTheme() !== t.id"
+                [class]="selectedTheme() === t.id
+                  ? 'p-3.5 border-2 border-blue-600 bg-blue-50 text-blue-900 rounded-xl text-left flex items-center gap-3 cursor-pointer transition-all shadow-2xs'
+                  : 'p-3.5 border border-slate-200 bg-white text-slate-800 hover:border-slate-300 rounded-xl text-left flex items-center gap-3 cursor-pointer transition-all'"
               >
-                <span class="w-5 h-5 shrink-0 border border-white/40" [style.background-color]="t.swatch"></span>
-                <span class="text-xs font-mono font-bold uppercase">{{ t.label }}</span>
+                <span class="w-5 h-5 rounded-full shrink-0 border border-black/10" [style.background-color]="t.swatch"></span>
+                <span class="text-xs font-semibold">{{ t.label }}</span>
               </button>
             }
           </div>
         </div>
 
         <!-- Border Corners (ALL PLANS) -->
-        <div class="border-t border-neutral-200 pt-5">
+        <div class="border-t border-slate-200 pt-5">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-black uppercase tracking-wider text-neutral-900">
+            <h2 class="text-sm font-bold text-slate-900">
               2. Border Corners Style
             </h2>
-            <span class="text-[10px] font-mono uppercase px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-400 font-bold">
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
               Included in All Plans
             </span>
           </div>
@@ -91,38 +91,34 @@ interface ThemeOption {
             <button
               type="button"
               (click)="selectedBorderStyle.set('sharp')"
-              class="p-3 border-2 text-xs font-mono font-bold uppercase cursor-pointer"
-              [class.border-neutral-900]="selectedBorderStyle() === 'sharp'"
-              [class.bg-neutral-900]="selectedBorderStyle() === 'sharp'"
-              [class.text-white]="selectedBorderStyle() === 'sharp'"
-              [class.border-neutral-300]="selectedBorderStyle() !== 'sharp'"
+              [class]="selectedBorderStyle() === 'sharp'
+                ? 'p-3 border-2 border-blue-600 bg-blue-50 text-blue-900 rounded-xl text-xs font-semibold cursor-pointer'
+                : 'p-3 border border-slate-200 bg-white text-slate-700 rounded-xl text-xs font-semibold cursor-pointer'"
             >
-              ■ Sharp (0px Brutalist)
+              Sharp Corners
             </button>
             <button
               type="button"
               (click)="selectedBorderStyle.set('rounded')"
-              class="p-3 border-2 text-xs font-mono font-bold uppercase cursor-pointer"
-              [class.border-neutral-900]="selectedBorderStyle() === 'rounded'"
-              [class.bg-neutral-900]="selectedBorderStyle() === 'rounded'"
-              [class.text-white]="selectedBorderStyle() === 'rounded'"
-              [class.border-neutral-300]="selectedBorderStyle() !== 'rounded'"
+              [class]="selectedBorderStyle() === 'rounded'
+                ? 'p-3 border-2 border-blue-600 bg-blue-50 text-blue-900 rounded-xl text-xs font-semibold cursor-pointer'
+                : 'p-3 border border-slate-200 bg-white text-slate-700 rounded-xl text-xs font-semibold cursor-pointer'"
             >
-              ● Rounded (Soft Cards)
+              Rounded (Soft Cards)
             </button>
           </div>
         </div>
       </div>
 
       <!-- 2. Layout & View Switching (MID & PRO) -->
-      <div class="bg-white border-2 border-neutral-900 p-6 space-y-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-xs rounded-xl">
         <div>
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-black uppercase tracking-wider text-neutral-900">
+            <h2 class="text-sm font-black uppercase text-slate-900">
               3. Layout Structure
             </h2>
             @if (!capabilities().canSwitchLayouts) {
-              <span class="text-[10px] font-mono uppercase px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-400 font-bold">
+              <span class="text-[10px] font-medium px-2 py-0.5 bg-amber-100 text-amber-900 rounded-lg border border-amber-400 font-bold">
                 Mid / Pro Plan Required
               </span>
             }
@@ -134,30 +130,30 @@ interface ThemeOption {
                 type="button"
                 [disabled]="!unlocked"
                 (click)="selectedLayout.set(lay.id)"
-                class="p-4 border-2 text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                [class.border-neutral-900]="selectedLayout() === lay.id"
-                [class.bg-neutral-900]="selectedLayout() === lay.id"
+                class="p-4 border rounded-xl text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                [class.border-slate-200]="selectedLayout() === lay.id"
+                [class.bg-zinc-900]="selectedLayout() === lay.id"
                 [class.text-white]="selectedLayout() === lay.id"
-                [class.border-neutral-300]="selectedLayout() !== lay.id"
+                [class.border-slate-200]="selectedLayout() !== lay.id"
               >
                 <div class="flex items-center justify-between mb-1">
-                  <strong class="text-xs font-mono uppercase">{{ lay.label }}</strong>
+                  <strong class="text-xs font-medium">{{ lay.label }}</strong>
                   @if (!unlocked) {
-                    <span class="text-[9px] font-mono uppercase px-1.5 py-0.5 bg-neutral-200 text-neutral-800">MID+</span>
+                    <span class="text-[9px] font-medium px-1.5 py-0.5 bg-neutral-200 text-slate-800">MID+</span>
                   }
                 </div>
-                <p class="text-[11px] font-mono opacity-80">{{ lay.desc }}</p>
+                <p class="text-[11px] opacity-80">{{ lay.desc }}</p>
               </button>
             }
           </div>
         </div>
 
-        <div class="border-t border-neutral-200 pt-5">
+        <div class="border-t border-slate-200 pt-5">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-black uppercase tracking-wider text-neutral-900">
+            <h2 class="text-sm font-black uppercase text-slate-900">
               4. Portfolio View Mode
             </h2>
-            <span class="text-[10px] font-mono uppercase px-2 py-0.5 bg-neutral-100 text-neutral-700 border border-neutral-300 font-bold">
+            <span class="text-[10px] font-medium px-2 py-0.5 bg-slate-50 text-slate-700 rounded-lg border border-slate-200 font-bold">
               Mid: 2 Views · Pro: All 4 Views
             </span>
           </div>
@@ -168,19 +164,19 @@ interface ThemeOption {
                 type="button"
                 [disabled]="!unlocked"
                 (click)="selectedView.set(v.id)"
-                class="p-4 border-2 text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                [class.border-neutral-900]="selectedView() === v.id"
-                [class.bg-neutral-900]="selectedView() === v.id"
+                class="p-4 border rounded-xl text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                [class.border-slate-200]="selectedView() === v.id"
+                [class.bg-zinc-900]="selectedView() === v.id"
                 [class.text-white]="selectedView() === v.id"
-                [class.border-neutral-300]="selectedView() !== v.id"
+                [class.border-slate-200]="selectedView() !== v.id"
               >
                 <div class="flex items-center justify-between mb-1">
-                  <strong class="text-xs font-mono uppercase">{{ v.label }}</strong>
+                  <strong class="text-xs font-medium">{{ v.label }}</strong>
                   @if (!unlocked) {
-                    <span class="text-[9px] font-mono uppercase px-1.5 py-0.5 bg-neutral-200 text-neutral-800">{{ v.tier }}</span>
+                    <span class="text-[9px] font-medium px-1.5 py-0.5 bg-neutral-200 text-slate-800">{{ v.tier }}</span>
                   }
                 </div>
-                <p class="text-[11px] font-mono opacity-80">{{ v.desc }}</p>
+                <p class="text-[11px] opacity-80">{{ v.desc }}</p>
               </button>
             }
           </div>
@@ -188,93 +184,86 @@ interface ThemeOption {
       </div>
 
       <!-- 3. Pro Custom Colors, Fonts, White-Label & Custom CSS -->
-      <div class="bg-white border-2 border-neutral-900 p-6 space-y-5 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5 shadow-xs rounded-xl">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-black uppercase tracking-wider text-neutral-900">
+            <h2 class="text-sm font-black uppercase text-slate-900">
               5. Pro Custom Styling, White-Label &amp; Custom CSS
             </h2>
-            <p class="text-xs font-mono text-neutral-500 mt-0.5">
+            <p class="text-xs text-slate-500 mt-0.5">
               Override palette colors, typography, footer branding, and inject scoped CSS.
             </p>
           </div>
           @if (!capabilities().canCustomizeCss) {
-            <span class="text-[10px] font-mono uppercase px-2.5 py-1 bg-neutral-900 text-white font-bold">
+            <span class="text-[10px] font-medium px-2.5 py-1 bg-blue-600 text-white font-bold">
               PRO ONLY
             </span>
           }
         </div>
 
         <div [class.opacity-50]="!capabilities().canCustomizeCss" [class.pointer-events-none]="!capabilities().canCustomizeCss" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div>
-              <label class="block font-bold uppercase mb-1">Custom Accent Hex</label>
+              <label class="block font-semibold mb-1">Custom Accent Hex</label>
               <input
                 type="text"
                 [value]="customAccent()"
                 (input)="onTextInput(customAccent, $event)"
                 placeholder="#0f766e"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white"
               />
             </div>
             <div>
-              <label class="block font-bold uppercase mb-1">Custom Background Hex</label>
+              <label class="block font-semibold mb-1">Custom Background Hex</label>
               <input
                 type="text"
                 [value]="customBg()"
                 (input)="onTextInput(customBg, $event)"
                 placeholder="#fafafa"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-white"
               />
             </div>
             <div>
-              <label class="block font-bold uppercase mb-1">Typography Style</label>
-              <select
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Typography Style</label>
+              <app-sharp-select
+                [options]="fontOptions"
                 [value]="customFont()"
-                (change)="onTextInput(customFont, $event)"
-                class="w-full px-3 py-2 border-2 border-neutral-900 bg-white"
-              >
-                <option value="sans">Modern Sans (Inter)</option>
-                <option value="serif">Editorial Serif (Georgia)</option>
-                <option value="mono">Technical Mono</option>
-              </select>
+                [searchable]="false"
+                (selectionChange)="customFont.set($event)"
+              />
             </div>
           </div>
 
-          <label class="flex items-center gap-2 text-xs font-mono font-bold cursor-pointer">
-            <input
-              type="checkbox"
-              [checked]="hideBranding()"
-              (change)="hideBranding.set(!hideBranding())"
-              class="w-4 h-4 accent-neutral-900"
-            />
-            <span>White-Label: Hide "Generated with Profilease" footer link</span>
-          </label>
+          <app-ui-checkbox
+            [checked]="hideBranding()"
+            (checkedChange)="hideBranding.set(!hideBranding())"
+            label='White-Label: Hide "Generated with Profilease" footer link'
+          />
 
           <div>
-            <label class="block text-xs font-mono font-bold uppercase mb-1">
-              Scoped Custom CSS (applied inside .portfolio-root)
+            <label class="block text-xs font-semibold mb-1">
+              Custom Styling (Advanced)
             </label>
             <textarea
               rows="4"
               [value]="customCss()"
               (input)="onTextInput(customCss, $event)"
               placeholder=".portfolio-root h1 { letter-spacing: 0.04em; }"
-              class="w-full px-3 py-2 border-2 border-neutral-900 bg-neutral-50 text-xs font-mono focus:outline-none"
+              class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50/70 text-xs focus:outline-none"
             ></textarea>
           </div>
         </div>
       </div>
 
       @if (errorMessage()) {
-        <div class="p-3 bg-red-100 border border-red-500 text-red-900 text-xs font-mono">
+        <div class="p-3 bg-red-100 border border-red-500 text-red-900 text-xs">
           {{ errorMessage() }}
         </div>
       }
 
       <div class="flex items-center justify-between">
         @if (saveSuccess()) {
-          <span class="text-xs font-mono font-bold text-emerald-700">
+          <span class="text-xs font-semibold text-emerald-700">
             ✓ Appearance settings saved live!
           </span>
         } @else {
@@ -301,6 +290,11 @@ export class PortalAppearanceComponent implements OnInit {
   readonly customAccent = signal<string>('');
   readonly customBg = signal<string>('');
   readonly customFont = signal<string>('sans');
+  readonly fontOptions: readonly SharpSelectOption[] = [
+    { value: 'sans', label: 'Modern Sans (Inter)' },
+    { value: 'serif', label: 'Editorial Serif (Georgia)' },
+    { value: 'mono', label: 'Technical Mono' },
+  ];
   readonly hideBranding = signal<boolean>(false);
   readonly customCss = signal<string>('');
 
