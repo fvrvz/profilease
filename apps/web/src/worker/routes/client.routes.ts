@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { desc, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import * as schema from '../db/schema';
-import { appointments, availabilities, profiles, services, supportRequests } from '../db/schema';
+import { appointments, availabilities, galleryItems, profiles, services, supportRequests } from '../db/schema';
 import { formatProfileWithRelations } from '../db/profile.mapper';
 import { validatePlanUpdate } from '../lib/plan-gating';
 import { dispatchContactAdminEmail, dispatchContactOtpEmail } from '../services/email.service';
@@ -153,6 +153,16 @@ clientRoutes.put('/profile', async (c) => {
       endTime?: string;
       slotDurationMinutes?: number;
     }>;
+    blockedDates?: string[];
+    gallery?: Array<{
+      id?: string;
+      imageUrl: string;
+      storageKey?: string;
+      title?: string;
+      caption?: string;
+      category?: string;
+      sortOrder?: number;
+    }>;
     emergencyNotice?: string | null;
   }>(c.req.raw);
 
@@ -233,6 +243,10 @@ clientRoutes.put('/profile', async (c) => {
         body.testimonials !== undefined
           ? JSON.stringify(body.testimonials)
           : (current.testimonialsJson || null),
+      blockedDatesJson:
+        body.blockedDates !== undefined
+          ? JSON.stringify(body.blockedDates)
+          : (current.blockedDatesJson || null),
     })
     .where(eq(profiles.id, body.id));
 
@@ -272,6 +286,24 @@ clientRoutes.put('/profile', async (c) => {
             slotDurationMinutes: a.slotDurationMinutes || 30,
           };
         })
+      );
+    }
+  }
+
+  if (Array.isArray(body.gallery)) {
+    await db.delete(galleryItems).where(eq(galleryItems.profileId, body.id));
+    if (body.gallery.length > 0) {
+      await db.insert(galleryItems).values(
+        body.gallery.map((g, idx) => ({
+          id: g.id || `gal-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+          profileId: body.id!,
+          imageUrl: g.imageUrl,
+          storageKey: g.storageKey || '',
+          title: g.title || '',
+          caption: g.caption || '',
+          category: g.category || 'Showcase',
+          sortOrder: g.sortOrder ?? idx,
+        }))
       );
     }
   }

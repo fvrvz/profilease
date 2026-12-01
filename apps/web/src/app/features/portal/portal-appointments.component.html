@@ -1,141 +1,219 @@
-<div class="space-y-6 font-sans">
-      <!-- Title & Notification Note -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-neutral-900 pb-4">
-        <div>
-          <span class="text-xs font-mono uppercase tracking-widest text-neutral-500 block">Appointments Engine</span>
-          <h1 class="text-2xl font-black uppercase tracking-tight text-neutral-900">
-            Bookings & Client Requests
-          </h1>
-        </div>
+<div class="space-y-6 font-sans pf-animate-in">
+  <!-- Header & Quick Actions -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+    <div>
+      <span class="text-xs font-medium text-zinc-500">Overview &amp; Bookings</span>
+      <h1 class="text-2xl font-bold tracking-tight text-zinc-900 mt-0.5">
+        {{ currentProfile()?.clinicOrSchoolName || currentProfile()?.name || 'Business Dashboard' }}
+      </h1>
+    </div>
 
-        <!-- Filter Pills -->
-        <div class="flex flex-wrap items-center gap-1 font-mono text-xs">
-          @for (filter of filterOptions; track filter) {
-            <button
-              type="button"
-              (click)="selectedFilter.set(filter)"
-              [class]="selectedFilter() === filter
-                ? 'px-3 py-1.5 bg-neutral-900 text-white font-bold uppercase'
-                : 'px-3 py-1.5 bg-white border border-neutral-300 text-neutral-700 hover:bg-neutral-100 font-bold uppercase'"
-            >
-              {{ filter }}
-            </button>
-          }
-        </div>
-      </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        (click)="showQrModal.set(!showQrModal())"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-medium shadow-2xs transition-all cursor-pointer"
+      >
+        <app-sharp-icon name="globe" customClass="w-3.5 h-3.5 text-zinc-600" />
+        <span>Counter QR Poster</span>
+      </button>
 
-      <!-- Autonomous Notification Callout -->
-      <div class="p-4 bg-emerald-50 border-2 border-emerald-900 text-emerald-950 font-mono text-xs flex items-start gap-3 shadow-[4px_4px_0px_0px_rgba(6,78,59,1)]">
-        <app-sharp-icon name="check" customClass="w-5 h-5 text-emerald-800 shrink-0 mt-0.5" />
-        <div>
-          <strong class="font-bold uppercase tracking-wide block mb-1">Interactive 1-Click Notifications Active:</strong>
-          <span>
-            Whenever a client books an appointment, you also receive an instant <strong>Email</strong> and <strong>WhatsApp</strong> alert with direct 1-click <code>[ACCEPT]</code> and <code>[DECLINE]</code> buttons on your phone. You can approve or decline immediately without needing to open this dashboard!
-          </span>
-        </div>
-      </div>
-
-      <!-- Bookings List -->
-      <div class="bg-white border-2 border-neutral-900 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-        <div class="px-6 py-4 border-b-2 border-neutral-900 flex items-center justify-between bg-neutral-50">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 bg-neutral-900"></span>
-            <h2 class="text-xs font-mono font-bold uppercase tracking-widest text-neutral-900">
-              {{ filteredAppointments().length }} Bookings Found ({{ selectedFilter() | uppercase }})
-            </h2>
-          </div>
-          <span class="text-xs font-mono text-neutral-500">
-            Auto-syncing client consultations
-          </span>
-        </div>
-
-        @if (filteredAppointments().length === 0) {
-          <div class="p-12 text-center text-neutral-500 font-mono text-xs">
-            <p class="font-bold uppercase tracking-wide text-sm text-neutral-700 mb-1">No appointments found</p>
-            <p>No consultations matching "{{ selectedFilter() }}" at this time.</p>
-          </div>
-        } @else {
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs font-mono">
-              <thead>
-                <tr class="border-b border-neutral-200 bg-neutral-100/70 text-neutral-700 uppercase tracking-wider text-[11px]">
-                  <th class="py-3 px-4">Client / Patient</th>
-                  <th class="py-3 px-4">Contact</th>
-                  <th class="py-3 px-4">Service</th>
-                  <th class="py-3 px-4">Date & Time</th>
-                  <th class="py-3 px-4">Status</th>
-                  <th class="py-3 px-4 text-right">Direct Actions</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-neutral-200">
-                @for (apt of filteredAppointments(); track apt.id) {
-                  <tr class="hover:bg-neutral-50/80 transition-colors">
-                    <td class="py-3.5 px-4">
-                      <strong class="text-neutral-900 block text-sm">{{ apt.clientName }}</strong>
-                      @if (apt.notes) {
-                        <span class="text-[11px] text-neutral-600 block mt-0.5 italic">"{{ apt.notes }}"</span>
-                      }
-                    </td>
-                    <td class="py-3.5 px-4 text-neutral-600">
-                      <div>{{ apt.clientEmail }}</div>
-                      <div class="text-[10px] text-neutral-500">{{ apt.clientPhone }}</div>
-                    </td>
-                    <td class="py-3.5 px-4 font-bold text-neutral-800">
-                      {{ apt.serviceTitle }}
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <span class="font-bold text-neutral-900">{{ apt.appointmentDate }}</span>
-                      <span class="text-neutral-500 block text-[10px]">{{ apt.appointmentTime }}</span>
-                    </td>
-                    <td class="py-3.5 px-4">
-                      <app-sharp-badge [variant]="getStatusBadge(apt.status)">
-                        {{ apt.status }}
-                      </app-sharp-badge>
-                    </td>
-                    <td class="py-3.5 px-4 text-right">
-                      <div class="inline-flex items-center gap-1.5">
-                        @if (apt.status === 'pending') {
-                          <button
-                            type="button"
-                            (click)="updateStatus(apt.id, 'confirmed')"
-                            class="px-2.5 py-1 bg-emerald-600 text-white text-[10px] font-bold uppercase hover:bg-emerald-700 border border-emerald-700 cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
-                          >
-                            Accept
-                          </button>
-                          <button
-                            type="button"
-                            (click)="updateStatus(apt.id, 'declined')"
-                            class="px-2.5 py-1 bg-red-600 text-white text-[10px] font-bold uppercase hover:bg-red-700 border border-red-700 cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
-                          >
-                            Decline
-                          </button>
-                        }
-                        @if (apt.status === 'confirmed') {
-                          <button
-                            type="button"
-                            (click)="updateStatus(apt.id, 'completed')"
-                            class="px-2.5 py-1 bg-blue-600 text-white text-[10px] font-bold uppercase hover:bg-blue-700 border border-blue-700 cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
-                          >
-                            Complete
-                          </button>
-                          <button
-                            type="button"
-                            (click)="updateStatus(apt.id, 'cancelled')"
-                            class="px-2.5 py-1 bg-neutral-200 text-neutral-800 text-[10px] font-bold uppercase hover:bg-neutral-300 border border-neutral-400 cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
-                          >
-                            Cancel
-                          </button>
-                        }
-                        @if (apt.status === 'declined' || apt.status === 'cancelled' || apt.status === 'completed') {
-                          <span class="text-neutral-400 text-[10px] uppercase font-bold">Resolved</span>
-                        }
-                      </div>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+      <div class="flex flex-wrap items-center gap-1 bg-zinc-100 p-1 rounded-lg">
+        @for (filter of filterOptions; track filter) {
+          <button
+            type="button"
+            (click)="selectedFilter.set(filter)"
+            [class]="selectedFilter() === filter
+              ? 'px-2.5 py-1 rounded-md bg-white text-zinc-900 text-xs font-medium shadow-2xs capitalize cursor-pointer'
+              : 'px-2.5 py-1 rounded-md text-zinc-600 hover:text-zinc-900 text-xs font-medium capitalize cursor-pointer'"
+          >
+            {{ filter }}
+          </button>
         }
       </div>
     </div>
+  </div>
+
+  <!-- Counter QR Poster Drawer -->
+  @if (showQrModal()) {
+    <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm pf-scale-in flex flex-col sm:flex-row items-center gap-6">
+      <img
+        [src]="qrImageUrl()"
+        alt="Booking QR Code"
+        class="w-40 h-40 rounded-lg border border-slate-200 p-2 bg-white shrink-0"
+      />
+      <div class="flex-1 text-center sm:text-left space-y-2">
+        <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-medium">
+          Walk-in &amp; Counter Ready
+        </span>
+        <h3 class="text-base font-bold text-zinc-900">Scan to Book &amp; Review</h3>
+        <p class="text-xs text-zinc-600 max-w-md">
+          Print and place this QR code at your reception desk, barber station, or studio counter so {{ professionMeta().clientTerm.toLowerCase() }}s can book appointments, view your gallery, and leave a Google Review in seconds.
+        </p>
+        <p class="text-xs text-zinc-500 break-all">{{ publicBookingUrl() }}</p>
+        <div class="pt-2 flex flex-wrap justify-center sm:justify-start gap-2">
+          <button
+            type="button"
+            (click)="printQrPoster()"
+            class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium cursor-pointer"
+          >
+            Print QR Poster
+          </button>
+          <button
+            type="button"
+            (click)="showQrModal.set(false)"
+            class="px-4 py-2 rounded-lg border border-slate-200 text-zinc-700 hover:bg-zinc-50 text-xs font-medium cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- KPI Bento Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs">
+      <span class="text-xs font-medium text-zinc-500">Total Bookings</span>
+      <div class="text-2xl font-bold text-zinc-900 mt-1">{{ appointments().length }}</div>
+      <span class="text-[11px] text-amber-600 font-medium mt-1 block">{{ pendingCount() }} awaiting approval</span>
+    </div>
+
+    <div class="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs">
+      <span class="text-xs font-medium text-zinc-500">Confirmation Rate</span>
+      <div class="text-2xl font-bold text-zinc-900 mt-1">{{ confirmationRate() }}%</div>
+      <span class="text-[11px] text-emerald-600 font-medium mt-1 block">{{ confirmedCount() }} confirmed / completed</span>
+    </div>
+
+    <div class="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs">
+      <span class="text-xs font-medium text-zinc-500">Estimated Revenue</span>
+      <div class="text-2xl font-bold text-zinc-900 mt-1">
+        {{ currencyService.formatPrice(estimatedRevenue(), currentProfile()?.currency) }}
+      </div>
+      <span class="text-[11px] text-zinc-500 mt-1 block">From confirmed &amp; completed bookings</span>
+    </div>
+
+    <div class="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs">
+      <span class="text-xs font-medium text-zinc-500">Profile Views</span>
+      <div class="text-2xl font-bold text-zinc-900 mt-1">{{ currentProfile()?.profileViews || 0 }}</div>
+      <span class="text-[11px] text-zinc-500 mt-1 block">{{ currentProfile()?.gallery?.length || 0 }} gallery photos live</span>
+    </div>
+  </div>
+
+  <!-- Analytics Charts Row (Chart.js) -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <app-chart-card
+      title="Bookings Trend"
+      subtitle="Last 14 days"
+      badge="Live"
+      type="line"
+      [labels]="trendLabels()"
+      [datasets]="trendDatasets()"
+    />
+    <app-chart-card
+      title="Top Services"
+      subtitle="Most booked offerings"
+      type="bar"
+      [labels]="serviceChartLabels()"
+      [datasets]="serviceChartDatasets()"
+    />
+    <app-chart-card
+      title="Booking Status"
+      subtitle="Pipeline breakdown"
+      type="doughnut"
+      [labels]="statusLabels"
+      [datasets]="statusDatasets()"
+    />
+  </div>
+
+  <!-- Bookings Table -->
+  <div class="bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
+    <div class="px-5 py-4 border-b border-zinc-100 flex items-center justify-between bg-zinc-50/60">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <h2 class="text-sm font-semibold text-zinc-900">
+          {{ filteredAppointments().length }} {{ professionMeta().clientTerm }} Bookings
+        </h2>
+      </div>
+      <span class="text-xs text-zinc-500 capitalize">Filter: {{ selectedFilter() }}</span>
+    </div>
+
+    @if (filteredAppointments().length === 0) {
+      <div class="p-12 text-center text-zinc-500">
+        <p class="font-semibold text-sm text-zinc-800 mb-1">No bookings yet</p>
+        <p class="text-xs">Share your booking link or QR poster to start receiving requests.</p>
+      </div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 bg-zinc-50/70 text-zinc-500 font-medium text-[11px]">
+              <th class="py-3 px-4">{{ professionMeta().clientTerm }}</th>
+              <th class="py-3 px-4">Contact</th>
+              <th class="py-3 px-4">Service</th>
+              <th class="py-3 px-4">Date &amp; Time</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-100">
+            @for (apt of filteredAppointments(); track apt.id) {
+              <tr class="hover:bg-zinc-50/70 transition-colors">
+                <td class="py-3.5 px-4">
+                  <strong class="text-zinc-900 block text-sm font-semibold">{{ apt.clientName }}</strong>
+                  @if (apt.notes) {
+                    <span class="text-[11px] text-zinc-500 block mt-0.5 italic">"{{ apt.notes }}"</span>
+                  }
+                </td>
+                <td class="py-3.5 px-4 text-zinc-600">
+                  <div>{{ apt.clientEmail }}</div>
+                  <div class="text-[11px] text-zinc-400">{{ apt.clientPhone }}</div>
+                </td>
+                <td class="py-3.5 px-4 font-medium text-zinc-800">
+                  {{ apt.serviceTitle }}
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-medium text-zinc-900">{{ apt.appointmentDate }}</span>
+                  <span class="text-zinc-500 block text-[11px]">{{ apt.appointmentTime }}</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <app-sharp-badge [variant]="getStatusBadge(apt.status)">
+                    {{ apt.status }}
+                  </app-sharp-badge>
+                </td>
+                <td class="py-3.5 px-4 text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    @if (apt.status === 'pending') {
+                      <button
+                        type="button"
+                        (click)="updateStatus(apt.id, 'confirmed')"
+                        class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-medium cursor-pointer"
+                      >
+                        Accept
+                      </button>
+                      <button
+                        type="button"
+                        (click)="updateStatus(apt.id, 'declined')"
+                        class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-red-50 hover:text-red-600 text-zinc-700 text-[11px] font-medium cursor-pointer"
+                      >
+                        Decline
+                      </button>
+                    } @else if (apt.status === 'confirmed') {
+                      <button
+                        type="button"
+                        (click)="updateStatus(apt.id, 'completed')"
+                        class="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium cursor-pointer"
+                      >
+                        Mark Completed
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

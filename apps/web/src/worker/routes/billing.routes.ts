@@ -18,17 +18,23 @@ billingRoutes.post('/paypal/create-order', async (c) => {
     cancelPath?: string;
   }>(c.req.raw);
 
-  const result = await createPayPalCheckoutOrder({
-    env: c.env,
-    origin: new URL(c.req.url).origin,
-    planId: body.planId,
-    addon: body.addon,
-    billingCycle: body.billingCycle,
-    amountUsd: Number(body.amountUsd || 20),
-    cancelPath: body.cancelPath,
-  });
+  try {
+    const result = await createPayPalCheckoutOrder({
+      env: c.env,
+      origin: new URL(c.req.url).origin,
+      planId: body.planId,
+      addon: body.addon,
+      billingCycle: body.billingCycle,
+      amountUsd: Number(body.amountUsd || 20),
+      cancelPath: body.cancelPath,
+    });
 
-  return c.json(result);
+    return c.json(result);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Unable to create PayPal order.';
+    const status = message.includes('not configured') ? 503 : 502;
+    return c.json({ error: message }, status);
+  }
 });
 
 billingRoutes.post('/paypal/capture-order', async (c) => {

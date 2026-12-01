@@ -27,6 +27,9 @@ app.use(express.json());
 
 // Inbuilt Backend REST API
 app.use('/api', apiRouter);
+app.use('/api', (_req: Request, res: Response) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
 
 // Custom Domain Resolution Middleware
 // When a client accesses through their custom domain (e.g., drelenavance.com),

@@ -40,23 +40,23 @@ interface UpiIntentState {
   template: `
     <div class="space-y-8 font-sans">
       <!-- Page Header -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-neutral-900 pb-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <span class="text-xs font-mono uppercase tracking-widest text-neutral-500 block">
+          <span class="text-xs font-medium text-slate-500 block">
             {{ 'portal.subscription' | transloco }}
           </span>
-          <h1 class="text-2xl font-black uppercase tracking-tight text-neutral-900">
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900">
             {{ 'portal.changePlan' | transloco }}
           </h1>
         </div>
 
         <div class="flex flex-wrap items-center gap-3 self-start sm:self-auto">
-          <div class="flex items-center gap-1 font-mono text-xs border-2 border-neutral-900 bg-white p-1">
+          <div class="flex items-center gap-1 text-xs rounded-lg border border-slate-200 bg-white p-1">
             <button
               type="button"
               (click)="paymentMethod.set('paypal'); upiIntent.set(null)"
-              class="px-2.5 py-1.5 font-bold uppercase cursor-pointer transition-colors"
-              [class.bg-neutral-900]="paymentMethod() === 'paypal'"
+              class="px-2.5 py-1.5 font-semibold cursor-pointer transition-colors"
+              [class.bg-zinc-900]="paymentMethod() === 'paypal'"
               [class.text-white]="paymentMethod() === 'paypal'"
             >
               PayPal (USD)
@@ -64,7 +64,7 @@ interface UpiIntentState {
             <button
               type="button"
               (click)="paymentMethod.set('upi')"
-              class="px-2.5 py-1.5 font-bold uppercase cursor-pointer transition-colors"
+              class="px-2.5 py-1.5 font-semibold cursor-pointer transition-colors"
               [class.bg-emerald-700]="paymentMethod() === 'upi'"
               [class.text-white]="paymentMethod() === 'upi'"
             >
@@ -72,12 +72,12 @@ interface UpiIntentState {
             </button>
           </div>
 
-          <div class="flex items-center gap-2 font-mono text-xs border-2 border-neutral-900 bg-white p-1">
+          <div class="flex items-center gap-2 text-xs rounded-lg border border-slate-200 bg-white p-1">
             <button
               type="button"
               (click)="billingCycle.set('yearly')"
-              class="px-3 py-1.5 font-bold uppercase cursor-pointer transition-colors"
-              [class.bg-neutral-900]="billingCycle() === 'yearly'"
+              class="px-3 py-1.5 font-semibold cursor-pointer transition-colors"
+              [class.bg-zinc-900]="billingCycle() === 'yearly'"
               [class.text-white]="billingCycle() === 'yearly'"
             >
               {{ 'portal.yearly' | transloco }}
@@ -85,8 +85,8 @@ interface UpiIntentState {
             <button
               type="button"
               (click)="billingCycle.set('half_yearly')"
-              class="px-3 py-1.5 font-bold uppercase cursor-pointer transition-colors"
-              [class.bg-neutral-900]="billingCycle() === 'half_yearly'"
+              class="px-3 py-1.5 font-semibold cursor-pointer transition-colors"
+              [class.bg-zinc-900]="billingCycle() === 'half_yearly'"
               [class.text-white]="billingCycle() === 'half_yearly'"
             >
               {{ 'portal.sixMonths' | transloco }}
@@ -96,27 +96,27 @@ interface UpiIntentState {
       </div>
 
       <!-- Current Plan Status Banner -->
-      <div class="bg-white border-2 border-neutral-900 p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-neutral-500 block">
+          <span class="text-[11px] font-semibold text-slate-500 block">
             {{ 'portal.activePlan' | transloco }}
           </span>
           <div class="flex items-center gap-3 mt-1">
-            <span class="text-xl font-black uppercase text-neutral-900">
+            <span class="text-xl font-black uppercase text-slate-900">
               {{ currentCapabilities().label }} Plan
             </span>
-            <span class="px-2 py-0.5 bg-emerald-100 border border-emerald-400 text-emerald-900 font-mono text-[10px] font-bold uppercase">
+            <span class="px-2 py-0.5 bg-emerald-100 rounded-lg border border-emerald-400 text-emerald-900 text-[10px] font-semibold">
               {{ currentProfile()?.subscriptionStatus || 'active' }}
             </span>
           </div>
-          <p class="text-xs font-mono text-neutral-600 mt-1">
+          <p class="text-xs text-slate-600 mt-1">
             {{ 'portal.serviceLimit' | transloco }}: {{ currentCapabilities().baseServiceLimit + (currentProfile()?.extraServiceSlots || 0) }} {{ 'portal.services' | transloco }}
             &bull; {{ 'portal.customDomain' | transloco }}: {{ currentProfile()?.customDomainAddon ? ('portal.enabled' | transloco) : ('portal.notActive' | transloco) }}
           </p>
         </div>
         <a
           routerLink="/portal/appearance"
-          class="px-4 py-2 bg-neutral-100 hover:bg-neutral-900 hover:text-white text-neutral-900 border-2 border-neutral-900 text-xs font-mono font-bold uppercase transition-colors self-start sm:self-auto"
+          class="px-4 py-2 bg-slate-50 hover:bg-zinc-900 hover:text-white text-slate-900 rounded-lg border border-slate-200 text-xs font-semibold transition-colors self-start sm:self-auto"
         >
           {{ 'portal.customizeAppearance' | transloco }} &rarr;
         </a>
@@ -125,15 +125,15 @@ interface UpiIntentState {
       <!-- Basic Plan Custom Domain Add-on Card -->
       @if (currentPlan() === 'basic' && !currentProfile()?.customDomainAddon) {
         @let addonPrice = getPrice(customDomainAddonPrice);
-        <div class="bg-amber-50 border-2 border-neutral-900 p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="bg-amber-50 rounded-2xl border border-slate-200 p-6 shadow-xs rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <span class="px-2 py-0.5 bg-neutral-900 text-white font-mono text-[10px] font-bold uppercase">
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-semibold">
               Basic Plan Add-on &bull; Already Own a Domain
             </span>
-            <h2 class="text-lg font-black uppercase text-neutral-900 mt-2">
+            <h2 class="text-lg font-black uppercase text-slate-900 mt-2">
               Unlock Custom Domain ({{ currencyService.formatPrice(addonPrice, 'USD') }} / {{ billingCycle() === 'yearly' ? 'year' : '6 mos' }})
             </h2>
-            <p class="text-xs font-mono text-neutral-700 mt-1">
+            <p class="text-xs text-slate-700 mt-1">
               Already own a domain? Connect it to your Basic plan for a minimal fee — or contact Admin if you need us to source &amp; configure one.
             </p>
           </div>
@@ -141,7 +141,7 @@ interface UpiIntentState {
             <button
               type="button"
               (click)="supportModal.open('Domain Options & Pricing')"
-              class="px-4 py-2.5 bg-white hover:bg-neutral-100 text-neutral-900 border-2 border-neutral-900 text-xs font-mono font-bold uppercase cursor-pointer"
+              class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-900 rounded-lg border border-slate-200 text-xs font-semibold cursor-pointer"
             >
               Need a Domain? Contact Admin
             </button>
@@ -158,47 +158,47 @@ interface UpiIntentState {
 
       <!-- Active UPI Payment Box -->
       @if (upiIntent(); as upi) {
-        <div class="bg-white border-2 border-emerald-700 p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] space-y-4">
-          <div class="flex items-start justify-between gap-4 border-b border-neutral-200 pb-3">
+        <div class="bg-white border border-emerald-200 rounded-xl p-6 shadow-xs rounded-xl space-y-4">
+          <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-3">
             <div>
-              <span class="px-2 py-0.5 bg-emerald-100 border border-emerald-400 text-emerald-900 font-mono text-[10px] font-bold uppercase">
+              <span class="px-2 py-0.5 bg-emerald-100 rounded-lg border border-emerald-400 text-emerald-900 text-[10px] font-semibold">
                 Zero-Fee Direct UPI
               </span>
-              <h2 class="text-lg font-black uppercase text-neutral-900 mt-1">
+              <h2 class="text-lg font-black uppercase text-slate-900 mt-1">
                 Pay &#8377;{{ upi.amountInr }} via any UPI App
               </h2>
-              <p class="text-xs font-mono text-neutral-600">
+              <p class="text-xs text-slate-600">
                 Reference: <strong>{{ upi.referenceId }}</strong> &bull; UPI ID: <strong>{{ upi.upiId }}</strong>
               </p>
             </div>
             <button
               type="button"
               (click)="upiIntent.set(null)"
-              class="px-2.5 py-1 border border-neutral-900 text-xs font-mono font-bold uppercase cursor-pointer"
+              class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold cursor-pointer"
             >
               Close
             </button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
-            <div class="sm:col-span-4 flex flex-col items-center p-4 bg-neutral-50 border border-neutral-300">
+            <div class="sm:col-span-4 flex flex-col items-center p-4 bg-slate-50/70 rounded-xl border border-slate-200">
               <img
                 [src]="getUpiQrUrl(upi.upiUri)"
                 alt="UPI Payment QR"
                 width="170"
                 height="170"
-                class="border border-neutral-900 bg-white p-1"
+                class="rounded-lg border border-slate-200 bg-white p-1"
               />
               <a
                 [href]="upi.upiUri"
-                class="mt-3 w-full text-center px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-mono font-bold uppercase"
+                class="mt-3 w-full text-center px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold"
               >
                 Open UPI App &rarr;
               </a>
             </div>
 
             <div class="sm:col-span-8 space-y-3">
-              <p class="text-xs font-mono text-neutral-700">
+              <p class="text-xs text-slate-700">
                 Scan the QR code with GPay, PhonePe, Paytm, or BHIM (0% gateway fee). After paying, enter your 12-digit UPI Transaction ID / UTR below to activate:
               </p>
               <div class="flex flex-col sm:flex-row gap-2">
@@ -207,7 +207,7 @@ interface UpiIntentState {
                   [value]="utrInput()"
                   (input)="utrInput.set($any($event.target).value)"
                   placeholder="Enter 12-digit UTR / Ref Number"
-                  class="flex-1 px-3 py-2 border-2 border-neutral-900 bg-white text-xs font-mono focus:outline-none"
+                  class="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none"
                 />
                 <app-sharp-button type="button" variant="primary" (btnClick)="submitUpiUtr()">
                   Submit UTR &rarr;
@@ -226,37 +226,36 @@ interface UpiIntentState {
           @let isCurrent = currentPlan() === card.id;
 
           <div
-            class="bg-white border-2 p-6 flex flex-col justify-between transition-all"
-            [class.border-neutral-900]="true"
-            [class.shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]]="card.id === 'pro' || isCurrent"
-            [class.shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]]="card.id !== 'pro' && !isCurrent"
+            [class]="card.id === 'pro' || isCurrent
+              ? 'bg-white border-2 border-blue-600 rounded-2xl p-6 flex flex-col justify-between shadow-md transition-all'
+              : 'bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between shadow-xs transition-all'"
           >
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="text-xs font-mono font-black uppercase tracking-widest text-neutral-900">
+                <span class="text-xs font-black uppercase text-slate-900">
                   {{ card.name }}
                 </span>
                 @if (isCurrent) {
-                  <span class="px-2 py-0.5 bg-neutral-900 text-white font-mono text-[10px] font-bold uppercase">
+                  <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-semibold">
                     Current Plan
                   </span>
                 } @else if (card.id === 'pro') {
-                  <span class="px-2 py-0.5 bg-amber-100 border border-amber-400 text-amber-900 font-mono text-[10px] font-bold uppercase">
+                  <span class="px-2 py-0.5 bg-amber-100 rounded-lg border border-amber-400 text-amber-900 text-[10px] font-semibold">
                     Recommended
                   </span>
                 }
               </div>
 
               <div class="flex items-baseline gap-1 mb-2">
-                <span class="text-3xl font-black font-mono text-neutral-900">{{ currencyService.formatPrice(price, 'USD') }}</span>
-                <span class="text-xs font-mono text-neutral-500">
+                <span class="text-3xl font-black text-slate-900">{{ currencyService.formatPrice(price, 'USD') }}</span>
+                <span class="text-xs text-slate-500">
                   / {{ billingCycle() === 'yearly' ? 'year' : '6 mos' }}
                 </span>
               </div>
 
-              <p class="text-xs text-neutral-600 mb-5">{{ card.tagline }}</p>
+              <p class="text-xs text-slate-600 mb-5">{{ card.tagline }}</p>
 
-              <ul class="space-y-2 text-xs font-mono text-neutral-800 border-t border-neutral-200 pt-4 mb-6">
+              <ul class="space-y-2 text-xs text-slate-800 border-t border-slate-200 pt-4 mb-6">
                 @for (feat of card.features; track feat) {
                   <li class="flex items-start gap-2">
                     <span class="text-emerald-700 font-bold">&#10003;</span>
@@ -270,7 +269,7 @@ interface UpiIntentState {
               <button
                 type="button"
                 disabled
-                class="w-full py-2.5 bg-neutral-100 text-neutral-500 border-2 border-neutral-300 text-xs font-mono font-bold uppercase cursor-not-allowed"
+                class="w-full py-2.5 bg-slate-50 text-slate-500 border border-slate-200 rounded-xl text-xs font-semibold cursor-not-allowed"
               >
                 Active Plan
               </button>

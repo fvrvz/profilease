@@ -19,6 +19,7 @@ import { SharpButtonComponent } from '@shared/components/sharp-button.component'
 import { SharpIconComponent } from '@shared/components/sharp-icon.component';
 import { SharpImageUploaderComponent } from '@shared/components/sharp-image-uploader.component';
 import { SharpSelectComponent, SharpSelectOption } from '@shared/components/sharp-select.component';
+import { UiCheckboxComponent } from '@shared/ui/ui-checkbox.component';
 
 @Component({
   selector: 'app-portal-profile',
@@ -30,6 +31,7 @@ import { SharpSelectComponent, SharpSelectOption } from '@shared/components/shar
     SharpIconComponent,
     SharpImageUploaderComponent,
     SharpSelectComponent,
+    UiCheckboxComponent,
   ],
   templateUrl: './portal-profile.component.html',
 })
@@ -69,26 +71,23 @@ export class PortalProfileComponent implements OnInit {
   readonly phoneOtpSent = signal<boolean>(false);
   readonly phoneOtpInput = signal<string>('');
 
-  // Universal Professions List
+  // Universal Professions List (Doctors, Barbers, Salons, Tutors, Consultants, Local Businesses)
   readonly professionOptions: readonly SharpSelectOption[] = [
-    { value: 'doctor', label: 'Doctor / Physician', sublabel: 'MD, Specialist, Surgeon', icon: 'stethoscope' },
-    { value: 'nurse', label: 'Nurse / Practitioner', sublabel: 'RN, NP, Clinical Nurse', icon: 'stethoscope' },
-    { value: 'engineer', label: 'Engineer', sublabel: 'Software, Mechanical, Civil', icon: 'briefcase' },
-    { value: 'developer', label: 'Developer / Programmer', sublabel: 'Full-Stack, Backend, Web', icon: 'briefcase' },
-    { value: 'teacher', label: 'Teacher / Educator', sublabel: 'Professor, Instructor, Tutor', icon: 'graduation' },
-    { value: 'student', label: 'Student / Scholar', sublabel: 'PhD, Researcher, Apprentice', icon: 'graduation' },
-    { value: 'therapist', label: 'Therapist / Counselor', sublabel: 'Psychologist, Mental Health', icon: 'user' },
-    { value: 'coach', label: 'Coach / Mentor', sublabel: 'Executive, Fitness, Career', icon: 'star' },
-    { value: 'consultant', label: 'Consultant / Advisor', sublabel: 'Strategy, Business, Tech', icon: 'briefcase' },
-    { value: 'designer', label: 'Designer / Creative', sublabel: 'UI/UX, Graphic, Product', icon: 'star' },
-    { value: 'lawyer', label: 'Lawyer / Attorney', sublabel: 'Legal Counsel, Advocate', icon: 'shield' },
-    { value: 'accountant', label: 'Accountant / CPA', sublabel: 'Finance, Tax, Auditor', icon: 'briefcase' },
-    { value: 'creator', label: 'Content Creator / Writer', sublabel: 'Author, Journalist, Video', icon: 'star' },
-    { value: 'artist', label: 'Artist / Photographer', sublabel: 'Visual Arts, Music, Photo', icon: 'star' },
-    { value: 'other', label: 'Custom / Other', sublabel: 'Enter your custom profession', icon: 'user' },
+    { value: 'barber', label: 'Barber & Grooming', sublabel: 'Barbershop, Hair Stylist, Beard Studio', icon: 'star' },
+    { value: 'salon', label: 'Salon & Beauty', sublabel: 'Hair Salon, Spa, Makeup Artist, Nails', icon: 'star' },
+    { value: 'doctor', label: 'Doctor / Clinic', sublabel: 'MD, Dentist, Specialist, Medical Practice', icon: 'stethoscope' },
+    { value: 'therapist', label: 'Therapist & Wellness', sublabel: 'Physio, Psychologist, Counselor', icon: 'user' },
+    { value: 'fitness', label: 'Fitness & Personal Trainer', sublabel: 'Gym Coach, Yoga, Pilates, Nutrition', icon: 'star' },
+    { value: 'teacher', label: 'Teacher / Tutor', sublabel: 'Professor, Coaching Class, Music, Languages', icon: 'graduation' },
+    { value: 'photographer', label: 'Photographer & Videographer', sublabel: 'Weddings, Portraits, Commercial Shoots', icon: 'star' },
+    { value: 'consultant', label: 'Consultant / Coach', sublabel: 'Business, Strategy, Career, Finance', icon: 'briefcase' },
+    { value: 'lawyer', label: 'Lawyer / Attorney', sublabel: 'Legal Counsel, Advocate, Notary', icon: 'shield' },
+    { value: 'home_services', label: 'Home & Local Services', sublabel: 'Interior, Repair, Electrician, Detailing', icon: 'briefcase' },
+    { value: 'freelancer', label: 'Designer / Developer', sublabel: 'UI/UX, Web, Branding, Freelancer', icon: 'briefcase' },
+    { value: 'business', label: 'Local Business / Other', sublabel: 'Any Service Business or Independent Pro', icon: 'globe' },
   ];
 
-  readonly selectedProfession = signal<string>('doctor');
+  readonly selectedProfession = signal<string>('business');
 
   // Social Links state
   readonly socialPlatformOptions: readonly SharpSelectOption[] = [
@@ -106,10 +105,10 @@ export class PortalProfileComponent implements OnInit {
   readonly socialLinksList = signal<SocialLink[]>([]);
 
   readonly serviceModeOptions: readonly SharpSelectOption[] = [
-    { value: 'clinic', label: 'In-Clinic / Office', sublabel: 'Fixed physical office or clinic address', icon: 'globe' },
-    { value: 'home-visit', label: 'Home Visits / Mobile Service', sublabel: 'Nurse, physiotherapist, or home-care visits', icon: 'user' },
-    { value: 'online', label: 'Online / Telehealth Only', sublabel: '100% remote video or phone consultations', icon: 'globe' },
-    { value: 'hybrid', label: 'Hybrid (Clinic + Home / Online)', sublabel: 'Multiple consultation modes available', icon: 'star' },
+    { value: 'clinic', label: 'In-Store / Office / Studio', sublabel: 'Fixed physical shop, salon, clinic, or office address', icon: 'globe' },
+    { value: 'home-visit', label: 'Mobile / Home Visits', sublabel: 'On-site visits to customer homes or events', icon: 'user' },
+    { value: 'online', label: 'Online / Remote Only', sublabel: '100% remote video, phone, or digital sessions', icon: 'globe' },
+    { value: 'hybrid', label: 'Hybrid (In-Person + Mobile / Online)', sublabel: 'Multiple service modes available', icon: 'star' },
   ];
   readonly selectedServiceMode = signal<string>('clinic');
   readonly testimonialsList = signal<Testimonial[]>([]);
@@ -353,7 +352,7 @@ export class PortalProfileComponent implements OnInit {
   }
 
   async sendWhatsAppTest(): Promise<void> {
-    this.toast.startLoading('Sending test WhatsApp message via Meta Cloud API...');
+    this.toast.startLoading('Sending test WhatsApp message...');
     try {
       const res = await firstValueFrom(this.clientAuth.testWhatsApp());
       this.toast.showSuccess(res.message || 'Test WhatsApp message sent!');
