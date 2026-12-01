@@ -83,7 +83,7 @@ describe('SharpImageUploaderComponent', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('IMAGE REQUIRED');
+    expect(compiled.textContent).toContain('Image Required');
     expect(compiled.textContent).toContain('Avatar image is mandatory');
   });
 
@@ -92,6 +92,6 @@ describe('SharpImageUploaderComponent', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('AVATAR SET');
+    expect(compiled.textContent).toContain('Avatar Set');
   });
 });

@@ -2,7 +2,6 @@ import { Component, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { TranslocoService } from '@jsverse/transloco';
 
-/** Available locales shown in the language picker. */
 const LOCALES = [
   { code: 'en', label: 'EN', display: 'English' },
   { code: 'hi', label: 'HI', display: 'हिंदी' },
@@ -10,25 +9,19 @@ const LOCALES = [
 
 type LangCode = (typeof LOCALES)[number]['code'];
 
-/**
- * Compact language-switcher pill shown in app headers.
- * Persists selection to localStorage and applies it on mount.
- */
 @Component({
   selector: 'app-lang-switcher',
   standalone: true,
   template: `
-    <div class="flex items-center gap-0.5 border border-neutral-700 p-0.5 font-mono text-[10px] font-bold uppercase">
+    <div class="inline-flex items-center gap-0.5 rounded-lg bg-slate-100 border border-slate-200 p-0.5 text-[11px] font-medium">
       @for (locale of locales; track locale.code) {
         <button
           type="button"
           (click)="setLang(locale.code)"
           [title]="locale.display"
-          class="px-2 py-1 transition-colors cursor-pointer"
-          [class.bg-white]="activeLang() === locale.code"
-          [class.text-neutral-900]="activeLang() === locale.code"
-          [class.text-neutral-400]="activeLang() !== locale.code"
-          [class.hover:text-white]="activeLang() !== locale.code"
+          [class]="activeLang() === locale.code
+            ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 font-semibold shadow-2xs transition-all cursor-pointer'
+            : 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900 transition-all cursor-pointer'"
         >
           {{ locale.label }}
         </button>

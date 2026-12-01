@@ -1,6 +1,14 @@
 export type KnownProfession =
   | 'doctor'
+  | 'clinic'
   | 'nurse'
+  | 'barber'
+  | 'salon'
+  | 'fitness'
+  | 'photographer'
+  | 'home_services'
+  | 'business'
+  | 'freelancer'
   | 'engineer'
   | 'developer'
   | 'teacher'
@@ -56,6 +64,7 @@ export interface PlanCapabilities {
   readonly canHideBranding: boolean;
   readonly baseServiceLimit: number;
   readonly maxTestimonials: number | null; // null = unlimited
+  readonly maxGalleryImages: number | null; // null = unlimited
   readonly includesCustomDomain: boolean;
   readonly canPurchaseCustomDomainAddon: boolean;
   readonly includesGoogleReviews: boolean;
@@ -76,9 +85,10 @@ export const PLAN_CAPABILITIES: Record<SubscriptionPlan, PlanCapabilities> = {
     canHideBranding: false,
     baseServiceLimit: 5,
     maxTestimonials: 3,
+    maxGalleryImages: 6,
     includesCustomDomain: false,
     canPurchaseCustomDomainAddon: true,
-    includesGoogleReviews: false,
+    includesGoogleReviews: true,
     includesWhatsappAlerts: false,
   },
   mid: {
@@ -94,6 +104,7 @@ export const PLAN_CAPABILITIES: Record<SubscriptionPlan, PlanCapabilities> = {
     canHideBranding: false,
     baseServiceLimit: 15,
     maxTestimonials: null,
+    maxGalleryImages: 24,
     includesCustomDomain: true,
     canPurchaseCustomDomainAddon: false,
     includesGoogleReviews: true,
@@ -112,6 +123,7 @@ export const PLAN_CAPABILITIES: Record<SubscriptionPlan, PlanCapabilities> = {
     canHideBranding: true,
     baseServiceLimit: 999,
     maxTestimonials: null,
+    maxGalleryImages: null,
     includesCustomDomain: true,
     canPurchaseCustomDomainAddon: false,
     includesGoogleReviews: true,
@@ -180,6 +192,16 @@ export interface Testimonial {
   readonly date: string;
 }
 
+export interface GalleryItem {
+  readonly id: string;
+  readonly imageUrl: string;
+  readonly storageKey: string;
+  readonly title: string;
+  readonly caption: string;
+  readonly category: string;
+  readonly sortOrder: number;
+}
+
 export type ServiceMode = 'clinic' | 'home-visit' | 'online' | 'hybrid';
 
 export interface UserProfile {
@@ -223,6 +245,9 @@ export interface UserProfile {
   readonly whatsappManagedBilling?: boolean;
   readonly services: readonly ServiceItem[];
   readonly availability: readonly DayAvailability[];
+  readonly blockedDates?: readonly string[];
+  readonly gallery?: readonly GalleryItem[];
+  readonly profileViews?: number;
   readonly testimonials: readonly Testimonial[];
   readonly googleReviewsUrl?: string;
   readonly socialLinks: readonly SocialLink[];
@@ -288,6 +313,9 @@ export interface CreateProfileDto {
   readonly whatsappManagedBilling?: boolean;
   readonly services: readonly ServiceItem[];
   readonly availability: readonly DayAvailability[];
+  readonly blockedDates?: readonly string[];
+  readonly gallery?: readonly GalleryItem[];
+  readonly profileViews?: number;
   readonly testimonials: readonly Testimonial[];
   readonly googleReviewsUrl?: string;
   readonly socialLinks: readonly SocialLink[];

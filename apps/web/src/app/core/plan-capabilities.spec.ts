@@ -16,6 +16,8 @@ describe('Plan Capabilities', () => {
     expect(caps.allowedViews).toEqual(['portfolio']);
     expect(caps.canCustomizeCss).toBe(false);
     expect(caps.canPurchaseCustomDomainAddon).toBe(true);
+    expect(caps.includesGoogleReviews).toBe(true);
+    expect(caps.maxGalleryImages).toBe(6);
     expect(caps.baseServiceLimit).toBe(5);
   });
 

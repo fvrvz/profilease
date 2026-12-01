@@ -4,6 +4,7 @@ import { form, FormField, required, email } from '@angular/forms/signals';
 import { ClientAuthService } from '@service/client-auth.service';
 import { SharpButtonComponent } from '@shared/components/sharp-button.component';
 import { SharpIconComponent } from '@shared/components/sharp-icon.component';
+import { UiInputDirective } from '../../shared/ui/ui-input.directive';
 
 @Component({
   selector: 'app-portal-login',
@@ -12,6 +13,7 @@ import { SharpIconComponent } from '@shared/components/sharp-icon.component';
     FormField,
     SharpButtonComponent,
     SharpIconComponent,
+    UiInputDirective,
   ],
   templateUrl: './portal-login.component.html',
 })

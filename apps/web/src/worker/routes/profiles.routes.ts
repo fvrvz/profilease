@@ -56,6 +56,16 @@ profilesRoutes.get('/profiles/:idOrSlug', async (c) => {
   return c.json(profile);
 });
 
+profilesRoutes.post('/profiles/:id/view', async (c) => {
+  const id = c.req.param('id').trim();
+  const db = drizzle(c.env.DB, { schema });
+  await db
+    .update(profiles)
+    .set({ profileViews: sql`COALESCE(${profiles.profileViews}, 0) + 1` })
+    .where(eq(profiles.id, id));
+  return c.json({ ok: true });
+});
+
 profilesRoutes.post('/profiles', async (c) => {
   const body = await parseJson<{
     id?: string;

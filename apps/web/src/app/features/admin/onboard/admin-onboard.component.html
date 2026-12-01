@@ -1,89 +1,77 @@
     <div class="max-w-5xl mx-auto space-y-6">
       <!-- Title & Wizard Step Tracker -->
-      <div class="border-b-2 border-neutral-900 pb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="border-b border-slate-200 pb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <span class="text-xs font-mono uppercase tracking-widest text-neutral-500 block">
+          <span class="text-xs font-medium text-slate-500 block">
             Practitioner Onboarding Wizard
           </span>
-          <h1 class="text-2xl sm:text-3xl font-black uppercase tracking-tight text-neutral-900">
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             Create Client Portfolio
           </h1>
         </div>
 
         <!-- Step Pill Tracker -->
-        <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono uppercase">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium">
           <button
             type="button"
             (click)="currentStep.set(1)"
-            class="px-3 py-1.5 border border-neutral-900 transition-colors"
-            [class.bg-neutral-900]="currentStep() === 1"
-            [class.text-white]="currentStep() === 1"
-            [class.bg-white]="currentStep() !== 1"
+            [class]="currentStep() === 1 ? 'px-3.5 py-1.5 rounded-full bg-blue-600 text-white shadow-xs transition-colors cursor-pointer' : 'px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer'"
           >
             1. Identity
           </button>
           <button
             type="button"
             (click)="currentStep.set(2)"
-            class="px-3 py-1.5 border border-neutral-900 transition-colors"
-            [class.bg-neutral-900]="currentStep() === 2"
-            [class.text-white]="currentStep() === 2"
-            [class.bg-white]="currentStep() !== 2"
+            [class]="currentStep() === 2 ? 'px-3.5 py-1.5 rounded-full bg-blue-600 text-white shadow-xs transition-colors cursor-pointer' : 'px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer'"
           >
-            2. Bio & Creds
+            2. Bio &amp; Creds
           </button>
           <button
             type="button"
             (click)="currentStep.set(3)"
-            class="px-3 py-1.5 border border-neutral-900 transition-colors"
-            [class.bg-neutral-900]="currentStep() === 3"
-            [class.text-white]="currentStep() === 3"
-            [class.bg-white]="currentStep() !== 3"
+            [class]="currentStep() === 3 ? 'px-3.5 py-1.5 rounded-full bg-blue-600 text-white shadow-xs transition-colors cursor-pointer' : 'px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer'"
           >
             3. Services
           </button>
           <button
             type="button"
             (click)="currentStep.set(4)"
-            class="px-3 py-1.5 border border-neutral-900 transition-colors"
-            [class.bg-neutral-900]="currentStep() === 4"
-            [class.text-white]="currentStep() === 4"
-            [class.bg-white]="currentStep() !== 4"
+            [class]="currentStep() === 4 ? 'px-3.5 py-1.5 rounded-full bg-blue-600 text-white shadow-xs transition-colors cursor-pointer' : 'px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer'"
           >
-            4. Theme & Domain
+            4. Theme &amp; Domain
           </button>
         </div>
       </div>
 
       <!-- MAIN WIZARD CONTAINER -->
-      <div class="bg-white border-2 border-neutral-900 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-6 sm:p-8">
+      <div class="bg-white border border-slate-200 shadow-sm rounded-xl p-6 sm:p-8">
         <!-- STEP 1: IDENTITY & BASIC CONTACT -->
         @if (currentStep() === 1) {
           <div class="space-y-6">
-            <div class="border-b border-neutral-200 pb-3">
-              <h2 class="text-sm font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2">
-                <app-sharp-icon name="user" customClass="w-4 h-4 text-neutral-700" />
+            <div class="border-b border-slate-200 pb-3">
+              <h2 class="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                <app-sharp-icon name="user" customClass="w-4 h-4 text-slate-700" />
                 Step 1: Practitioner Identification & Category
               </h2>
-              <p class="text-xs text-neutral-500 font-mono mt-0.5">
-                Define the professional category, naming, slug, and contact channels.
+              <p class="text-xs text-slate-500 mt-0.5">
+                Define the business category, name, profile link, and contact details.
               </p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <!-- Full Name -->
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+                <label class="block text-xs font-semibold text-slate-800 mb-1">
                   Practitioner Full Name *
                 </label>
                 <input
                   type="text"
                   [formField]="identityForm.name"
                   placeholder="e.g. Dr. Jordan Hayes, MD"
-                  class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-neutral-900 text-xs font-mono focus:border-neutral-900 focus:outline-none"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:border-slate-200 focus:outline-none"
                 />
                 @if (identityForm.name().invalid() && identityForm.name().touched()) {
-                  <p class="text-[11px] text-red-600 font-mono mt-1">Full name is required</p>
+                  <p class="text-[11px] text-red-600 mt-1">Full name is required</p>
                 }
               </div>
 
@@ -102,7 +90,7 @@
                       [value]="customProfession()"
                       (input)="customProfession.set($any($event.target).value)"
                       placeholder="Specify custom profession e.g. Flight Instructor, Data Scientist"
-                      class="w-full px-3 py-2 bg-white border border-neutral-300 text-neutral-900 text-xs font-mono focus:border-neutral-900 focus:outline-none"
+                      class="w-full px-3 py-2 bg-white rounded-lg border border-slate-200 text-slate-900 text-xs focus:border-slate-200 focus:outline-none"
                     />
                   </div>
                 }
@@ -110,14 +98,14 @@
 
               <!-- Professional Title -->
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+                <label class="block text-xs font-semibold text-slate-800 mb-1">
                   Professional Title / Tagline *
                 </label>
                 <input
                   type="text"
                   [formField]="identityForm.title"
                   placeholder="e.g. Chief of Cardiology, Lead Architect, Solo Practitioner"
-                  class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-neutral-900 text-xs font-mono focus:border-neutral-900 focus:outline-none"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:border-slate-200 focus:outline-none"
                 />
               </div>
 
@@ -132,31 +120,31 @@
 
               <!-- Clinic / Institution -->
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+                <label class="block text-xs font-semibold text-slate-800 mb-1">
                   Practice, Studio, Firm or Org Name
                 </label>
                 <input
                   type="text"
                   [formField]="identityForm.clinicOrSchoolName"
                   placeholder="e.g. Hayes Cardiology & Wellness Clinic"
-                  class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-neutral-900 text-xs font-mono focus:border-neutral-900 focus:outline-none"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:border-slate-200 focus:outline-none"
                 />
               </div>
 
               <!-- URL Slug -->
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+                <label class="block text-xs font-semibold text-slate-800 mb-1">
                   Portfolio Slug (URL path) *
                 </label>
                 <div class="flex items-center">
-                  <span class="px-2.5 py-2.5 bg-neutral-100 border border-r-0 border-neutral-300 text-neutral-500 text-xs font-mono">
+                  <span class="px-2.5 py-2.5 bg-slate-50 border border-r-0 border-slate-200 text-slate-500 text-xs">
                     /@
                   </span>
                   <input
                     type="text"
                     [formField]="identityForm.slug"
                     placeholder="dr-jordan-hayes"
-                    class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-neutral-900 text-xs font-mono focus:border-neutral-900 focus:outline-none"
+                    class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:border-slate-200 focus:outline-none"
                   />
                 </div>
               </div>
@@ -164,27 +152,27 @@
 
               <!-- Email -->
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+                <label class="block text-xs font-semibold text-slate-800 mb-1">
                   Official Email *
                 </label>
                 <input
                   type="email"
                   [formField]="identityForm.email"
                   placeholder="jordan@hayesclinic.com"
-                  class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-neutral-900 text-xs font-mono focus:border-neutral-900 focus:outline-none"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:border-slate-200 focus:outline-none"
                 />
               </div>
 
               <!-- Phone -->
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+                <label class="block text-xs font-semibold text-slate-800 mb-1">
                   Phone Number *
                 </label>
                 <input
                   type="tel"
                   [formField]="identityForm.phone"
                   placeholder="+1 (555) 234-5678"
-                  class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-neutral-900 text-xs font-mono focus:border-neutral-900 focus:outline-none"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:border-slate-200 focus:outline-none"
                 />
               </div>
             </div>
@@ -192,7 +180,7 @@
             <!-- Service Mode & Location -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+                <label class="block text-xs font-semibold text-slate-800 mb-1">
                   Service Delivery Mode
                 </label>
                 <app-sharp-select
@@ -203,19 +191,19 @@
               </div>
 
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+                <label class="block text-xs font-semibold text-slate-800 mb-1">
                   City (For Home Visits / Local Practice)
                 </label>
                 <input
                   type="text"
                   [formField]="identityForm.city"
                   placeholder="e.g. Bengaluru, London, New York"
-                  class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-neutral-900 text-xs font-mono focus:border-neutral-900 focus:outline-none"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:border-slate-200 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+                <label class="block text-xs font-semibold text-slate-800 mb-1">
                   @if (selectedServiceMode() === 'home-visit') {
                     Home Visit Service Area / City (Optional)
                   } @else if (selectedServiceMode() === 'online') {
@@ -228,7 +216,7 @@
                   type="text"
                   [formField]="identityForm.location"
                   [placeholder]="selectedServiceMode() === 'home-visit' ? 'e.g. Greater London — Home Visits' : 'Suite 200, 100 Main Street, New York, NY'"
-                  class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-neutral-900 text-xs font-mono focus:border-neutral-900 focus:outline-none"
+                  class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:border-slate-200 focus:outline-none"
                 />
               </div>
             </div>
@@ -241,7 +229,7 @@
               />
             </div>
 
-            <div class="flex justify-end pt-4 border-t border-neutral-200">
+            <div class="flex justify-end pt-4 border-t border-slate-200">
               <app-sharp-button
                 variant="primary"
                 [disabled]="identityForm().invalid()"
@@ -256,19 +244,19 @@
         <!-- STEP 2: BIO & CREDENTIALS -->
         @if (currentStep() === 2) {
           <div class="space-y-6">
-            <div class="border-b border-neutral-200 pb-3">
-              <h2 class="text-sm font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2">
-                <app-sharp-icon name="graduation" customClass="w-4 h-4 text-neutral-700" />
+            <div class="border-b border-slate-200 pb-3">
+              <h2 class="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                <app-sharp-icon name="graduation" customClass="w-4 h-4 text-slate-700" />
                 Step 2: Biography & Verified Credentials
               </h2>
-              <p class="text-xs text-neutral-500 font-mono mt-0.5">
+              <p class="text-xs text-slate-500 mt-0.5">
                 Establish practitioner authority, education, and patient care philosophy.
               </p>
             </div>
 
             <!-- Credentials manager -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-2">
+              <label class="block text-xs font-semibold text-slate-800 mb-2">
                 Degrees, Certifications & Honors
               </label>
               <div class="flex gap-2 mb-3">
@@ -277,7 +265,7 @@
                   #credInput
                   (keyup.enter)="addCredential(credInput)"
                   placeholder="e.g. MD from Stanford University"
-                  class="flex-1 px-3 py-2 bg-white border border-neutral-300 text-neutral-900 text-xs font-mono focus:border-neutral-900 focus:outline-none"
+                  class="flex-1 px-3 py-2 bg-white rounded-lg border border-slate-200 text-slate-900 text-xs focus:border-slate-200 focus:outline-none"
                 />
                 <app-sharp-button variant="secondary" (btnClick)="addCredential(credInput)">
                   + Add Credential
@@ -286,7 +274,7 @@
 
               <div class="flex flex-wrap gap-2">
                 @for (cred of credentialsList(); track cred; let i = $index) {
-                  <span class="inline-flex items-center gap-2 px-2.5 py-1 text-xs font-mono bg-neutral-100 border border-neutral-300">
+                  <span class="inline-flex items-center gap-2 px-2.5 py-1 text-xs bg-slate-50 rounded-lg border border-slate-200">
                     <app-sharp-icon name="check" customClass="w-3 h-3 text-emerald-600" />
                     <span>{{ cred }}</span>
                     <button
@@ -300,9 +288,9 @@
             </div>
 
             <!-- Social Media & External Profiles (Optional) -->
-            <div class="border-t border-neutral-200 pt-4">
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-2 flex items-center gap-2">
-                <app-sharp-icon name="globe" customClass="w-3.5 h-3.5 text-neutral-700" />
+            <div class="border-t border-slate-200 pt-4">
+              <label class="block text-xs font-semibold text-slate-800 mb-2 flex items-center gap-2">
+                <app-sharp-icon name="globe" customClass="w-3.5 h-3.5 text-slate-700" />
                 Social Media & External Profiles (Optional)
               </label>
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-3">
@@ -319,7 +307,7 @@
                     #socialUrlInput
                     (keyup.enter)="addSocialLink(socialUrlInput)"
                     placeholder="https://..."
-                    class="flex-1 px-3 py-2 bg-white border border-neutral-300 text-neutral-900 text-xs font-mono focus:border-neutral-900 focus:outline-none"
+                    class="flex-1 px-3 py-2 bg-white rounded-lg border border-slate-200 text-slate-900 text-xs focus:border-slate-200 focus:outline-none"
                   />
                   <app-sharp-button variant="secondary" (btnClick)="addSocialLink(socialUrlInput)">
                     + Add Link
@@ -329,10 +317,10 @@
 
               <div class="flex flex-wrap gap-2">
                 @for (link of socialLinksList(); track link.url; let i = $index) {
-                  <span class="inline-flex items-center gap-2 px-2.5 py-1 text-xs font-mono bg-neutral-100 border border-neutral-300">
+                  <span class="inline-flex items-center gap-2 px-2.5 py-1 text-xs bg-slate-50 rounded-lg border border-slate-200">
                     <app-sharp-icon [name]="link.platform" customClass="w-3.5 h-3.5 text-neutral-850" />
-                    <span class="font-bold uppercase text-[11px]">{{ link.platform }}:</span>
-                    <span class="text-neutral-600 truncate max-w-xs">{{ link.url }}</span>
+                    <span class="font-semibold text-[11px]">{{ link.platform }}:</span>
+                    <span class="text-slate-600 truncate max-w-xs">{{ link.url }}</span>
                     <button
                       type="button"
                       (click)="removeSocialLink(i)"
@@ -345,44 +333,44 @@
 
             <!-- Short Bio -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 Headline Bio (Hero summary)
               </label>
               <textarea
                 [formField]="bioForm.bio"
                 rows="3"
                 placeholder="Compelling 2-3 sentence overview of clinical or academic expertise..."
-                class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-neutral-900 text-xs font-mono focus:border-neutral-900 focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:border-slate-200 focus:outline-none"
               ></textarea>
             </div>
 
             <!-- Detailed Philosophy -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 Detailed Background & Approach
               </label>
               <textarea
                 [formField]="bioForm.aboutDetailed"
                 rows="5"
                 placeholder="Extended clinical experience, teaching methodologies, patient outcomes..."
-                class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-neutral-900 text-xs font-mono focus:border-neutral-900 focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:border-slate-200 focus:outline-none"
               ></textarea>
             </div>
 
             <!-- Emergency Notice -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">
+              <label class="block text-xs font-semibold text-slate-800 mb-1">
                 Emergency / Critical Notice (Optional)
               </label>
               <input
                 type="text"
                 [formField]="bioForm.emergencyNotice"
                 placeholder="e.g. In case of acute chest pain, call 911 immediately."
-                class="w-full px-3 py-2.5 bg-white border border-neutral-300 text-neutral-900 text-xs font-mono focus:border-neutral-900 focus:outline-none"
+                class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:border-slate-200 focus:outline-none"
               />
             </div>
 
-            <div class="flex items-center justify-between pt-4 border-t border-neutral-200">
+            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
               <app-sharp-button variant="secondary" (btnClick)="currentStep.set(1)">
                 ← Back
               </app-sharp-button>
@@ -396,48 +384,48 @@
         <!-- STEP 3: SERVICES OFFERED -->
         @if (currentStep() === 3) {
           <div class="space-y-6">
-            <div class="border-b border-neutral-200 pb-3 flex items-center justify-between">
+            <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
               <div>
-                <h2 class="text-sm font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2">
-                  <app-sharp-icon name="briefcase" customClass="w-4 h-4 text-neutral-700" />
+                <h2 class="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                  <app-sharp-icon name="briefcase" customClass="w-4 h-4 text-slate-700" />
                   Step 3: Services & Consultations
                 </h2>
-                <p class="text-xs text-neutral-500 font-mono mt-0.5">
+                <p class="text-xs text-slate-500 mt-0.5">
                   Configure the consultation types, fees, and slot lengths clients can book.
                 </p>
               </div>
-              <span class="text-xs font-mono font-bold">{{ servicesList().length }} Configured</span>
+              <span class="text-xs font-semibold">{{ servicesList().length }} Configured</span>
             </div>
 
             <!-- Quick Add Service Box -->
-            <div class="bg-neutral-50 border-2 border-neutral-900 p-4 space-y-3 font-mono text-xs">
-              <span class="font-bold uppercase text-neutral-900 block text-[11px]">+ Add New Service</span>
+            <div class="bg-slate-50/70 rounded-xl border border-slate-200 p-4 space-y-3 text-xs">
+              <span class="font-semibold text-slate-900 block text-[11px]">+ Add New Service</span>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <input
                   type="text"
                   #srvTitle
                   placeholder="Service Title"
-                  class="px-2.5 py-1.5 bg-white border border-neutral-300 text-xs"
+                  class="px-2.5 py-1.5 bg-white rounded-lg border border-slate-200 text-xs"
                 />
                 <input
                   type="number"
                   #srvPrice
                   [placeholder]="'Price (' + selectedCurrency() + ')'"
-                  class="px-2.5 py-1.5 bg-white border border-neutral-300 text-xs"
+                  class="px-2.5 py-1.5 bg-white rounded-lg border border-slate-200 text-xs"
                 />
                 <input
                   type="number"
                   #srvDuration
                   placeholder="Duration (minutes)"
                   value="45"
-                  class="px-2.5 py-1.5 bg-white border border-neutral-300 text-xs"
+                  class="px-2.5 py-1.5 bg-white rounded-lg border border-slate-200 text-xs"
                 />
               </div>
               <textarea
                 #srvDesc
                 rows="2"
                 placeholder="Service description and scope..."
-                class="w-full px-2.5 py-1.5 bg-white border border-neutral-300 text-xs"
+                class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-200 text-xs"
               ></textarea>
               <div class="flex justify-end">
                 <app-sharp-button
@@ -453,21 +441,21 @@
             <!-- Services List -->
             <div class="space-y-3">
               @if (servicesList().length === 0) {
-                <div class="p-6 bg-neutral-50 border-2 border-dashed border-neutral-300 text-center text-xs font-mono text-neutral-500">
+                <div class="p-6 bg-slate-50/70 border rounded-xl border-dashed border-slate-200 text-center text-xs text-slate-500">
                   No consultation services configured yet. Use the "+ Add New Service" panel above to define appointments.
                 </div>
               }
               @for (srv of servicesList(); track srv.id; let i = $index) {
-                <div class="p-4 border-2 border-neutral-900 flex items-start justify-between gap-4 bg-white">
+                <div class="p-4 rounded-xl border border-slate-200 flex items-start justify-between gap-4 bg-white">
                   <div>
                     <div class="flex items-center gap-2 mb-1">
-                      <strong class="text-sm font-bold uppercase font-mono">{{ srv.title }}</strong>
-                      <span class="px-2 py-0.5 bg-neutral-900 text-white font-mono text-xs font-bold">
+                      <strong class="text-sm font-semibold">{{ srv.title }}</strong>
+                      <span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-xs font-bold">
                         {{ currencyService.getSymbol(selectedCurrency()) }}{{ srv.price }}
                       </span>
                     </div>
-                    <p class="text-xs text-neutral-600 mb-2">{{ srv.description }}</p>
-                    <span class="text-[11px] font-mono text-neutral-500">
+                    <p class="text-xs text-slate-600 mb-2">{{ srv.description }}</p>
+                    <span class="text-[11px] text-slate-500">
                       Duration: {{ srv.durationMinutes }} minutes
                     </span>
                   </div>
@@ -483,40 +471,38 @@
             </div>
 
             <!-- Weekly Working Days & Hours -->
-            <div class="bg-neutral-50 border border-neutral-300 p-4 space-y-3">
+            <div class="bg-slate-50/70 rounded-xl border border-slate-200 p-4 space-y-3">
               <div class="flex items-center justify-between">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-900">
+                <h3 class="text-xs font-semibold text-slate-900">
                   Weekly Practice Days &amp; Hours (7 Days)
                 </h3>
-                <span class="text-[11px] font-mono text-neutral-500">Toggle all active days</span>
+                <span class="text-[11px] text-slate-500">Toggle all active days</span>
               </div>
-              <div class="divide-y divide-neutral-200 border border-neutral-300 bg-white">
+              <div class="divide-y divide-neutral-200 rounded-lg border border-slate-200 bg-white">
                 @for (dayItem of availabilitySchedule(); track dayItem.day; let i = $index) {
-                  <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-                    <label class="flex items-center gap-2 cursor-pointer min-w-28 font-bold">
-                      <input
-                        type="checkbox"
+                  <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div class="min-w-28">
+                      <app-ui-checkbox
                         [checked]="dayItem.enabled"
-                        (change)="toggleOnboardDay(i)"
-                        class="w-4 h-4 accent-neutral-900"
+                        (checkedChange)="toggleOnboardDay(i)"
+                        [label]="dayItem.day"
                       />
-                      <span>{{ dayItem.day }}</span>
-                    </label>
+                    </div>
                     @if (dayItem.enabled) {
                       <div class="flex items-center gap-2">
-                        <input
-                          type="time"
-                          [value]="dayItem.startTime"
-                          (change)="updateOnboardDayTime(i, 'startTime', $event)"
-                          class="px-2 py-1 border border-neutral-300 text-xs"
-                        />
-                        <span>to</span>
-                        <input
-                          type="time"
-                          [value]="dayItem.endTime"
-                          (change)="updateOnboardDayTime(i, 'endTime', $event)"
-                          class="px-2 py-1 border border-neutral-300 text-xs"
-                        />
+                        <div class="min-w-[125px]">
+                          <app-ui-time-select
+                            [value]="dayItem.startTime"
+                            (selectionChange)="updateOnboardDayTimeValue(i, 'startTime', $event)"
+                          />
+                        </div>
+                        <span class="text-slate-500">to</span>
+                        <div class="min-w-[125px]">
+                          <app-ui-time-select
+                            [value]="dayItem.endTime"
+                            (selectionChange)="updateOnboardDayTimeValue(i, 'endTime', $event)"
+                          />
+                        </div>
                       </div>
                     } @else {
                       <span class="text-neutral-400 uppercase text-[11px]">Closed / Off</span>
@@ -526,7 +512,7 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between pt-4 border-t border-neutral-200">
+            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
               <app-sharp-button variant="secondary" (btnClick)="currentStep.set(2)">
                 ← Back
               </app-sharp-button>
@@ -544,70 +530,68 @@
         <!-- STEP 4: THEME & LAUNCH -->
         @if (currentStep() === 4) {
           <div class="space-y-6">
-            <div class="border-b border-neutral-200 pb-3">
-              <h2 class="text-sm font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2">
-                <app-sharp-icon name="globe" customClass="w-4 h-4 text-neutral-700" />
+            <div class="border-b border-slate-200 pb-3">
+              <h2 class="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                <app-sharp-icon name="globe" customClass="w-4 h-4 text-slate-700" />
                 Step 4: Design Theme &amp; Launch
               </h2>
-              <p class="text-xs text-neutral-500 font-mono mt-0.5">
+              <p class="text-xs text-slate-500 mt-0.5">
                 Pick a high-contrast theme and review the practitioner's platform URL.
               </p>
             </div>
 
             <!-- Subscription Plan & Corner Style -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-neutral-50 border border-neutral-300 p-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50/70 rounded-xl border border-slate-200 p-4">
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-2">
+                <label class="block text-xs font-semibold text-slate-800 mb-2">
                   Subscription Plan
                 </label>
-                <div class="grid grid-cols-3 gap-2 font-mono text-xs">
+                <div class="grid grid-cols-3 gap-2 text-xs">
                   @for (p of ['basic', 'mid', 'pro']; track p) {
                     <button
                       type="button"
                       (click)="setPlan(p)"
-                      class="py-2 px-2 border-2 font-bold uppercase cursor-pointer"
-                      [class.border-neutral-900]="selectedPlan() === p"
-                      [class.bg-neutral-900]="selectedPlan() === p"
+                      class="py-2 px-2 border rounded-xl font-semibold cursor-pointer"
+                      [class.border-slate-200]="selectedPlan() === p"
+                      [class.bg-zinc-900]="selectedPlan() === p"
                       [class.text-white]="selectedPlan() === p"
-                      [class.border-neutral-300]="selectedPlan() !== p"
+                      [class.border-slate-200]="selectedPlan() !== p"
                     >{{ p }}</button>
                   }
                 </div>
                 @if (selectedPlan() === 'basic') {
-                  <label class="flex items-center gap-2 mt-2 text-[11px] font-mono cursor-pointer">
-                    <input
-                      type="checkbox"
+                  <div class="mt-2">
+                    <app-ui-checkbox
                       [checked]="customDomainAddon()"
-                      (change)="customDomainAddon.set(!customDomainAddon())"
-                      class="w-3.5 h-3.5 accent-neutral-900"
+                      (checkedChange)="customDomainAddon.set(!customDomainAddon())"
+                      label="Enable Basic Custom Domain Add-on"
                     />
-                    <span>Enable Basic Custom Domain Add-on</span>
-                  </label>
+                  </div>
                 }
               </div>
 
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-2">
+                <label class="block text-xs font-semibold text-slate-800 mb-2">
                   Border Corners (All Plans)
                 </label>
-                <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+                <div class="grid grid-cols-2 gap-2 text-xs">
                   <button
                     type="button"
                     (click)="selectedBorderStyle.set('sharp')"
-                    class="py-2 px-2 border-2 font-bold uppercase cursor-pointer"
-                    [class.border-neutral-900]="selectedBorderStyle() === 'sharp'"
-                    [class.bg-neutral-900]="selectedBorderStyle() === 'sharp'"
+                    class="py-2 px-2 border rounded-xl font-semibold cursor-pointer"
+                    [class.border-slate-200]="selectedBorderStyle() === 'sharp'"
+                    [class.bg-zinc-900]="selectedBorderStyle() === 'sharp'"
                     [class.text-white]="selectedBorderStyle() === 'sharp'"
-                    [class.border-neutral-300]="selectedBorderStyle() !== 'sharp'"
+                    [class.border-slate-200]="selectedBorderStyle() !== 'sharp'"
                   >■ Sharp</button>
                   <button
                     type="button"
                     (click)="selectedBorderStyle.set('rounded')"
-                    class="py-2 px-2 border-2 font-bold uppercase cursor-pointer"
-                    [class.border-neutral-900]="selectedBorderStyle() === 'rounded'"
-                    [class.bg-neutral-900]="selectedBorderStyle() === 'rounded'"
+                    class="py-2 px-2 border rounded-xl font-semibold cursor-pointer"
+                    [class.border-slate-200]="selectedBorderStyle() === 'rounded'"
+                    [class.bg-zinc-900]="selectedBorderStyle() === 'rounded'"
                     [class.text-white]="selectedBorderStyle() === 'rounded'"
-                    [class.border-neutral-300]="selectedBorderStyle() !== 'rounded'"
+                    [class.border-slate-200]="selectedBorderStyle() !== 'rounded'"
                   >● Rounded</button>
                 </div>
               </div>
@@ -615,54 +599,54 @@
 
             <!-- Theme Picker -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-3">
+              <label class="block text-xs font-semibold text-slate-800 mb-3">
                 Select Theme Preset
               </label>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 @for (theme of themes; track theme.id) {
                   <div
                     (click)="selectedTheme.set(theme.id)"
-                    class="p-4 border-2 transition-all cursor-pointer select-none text-center"
-                    [class.border-neutral-900]="selectedTheme() === theme.id"
-                    [class.bg-neutral-900]="selectedTheme() === theme.id"
+                    class="p-4 border rounded-xl transition-all cursor-pointer select-none text-center"
+                    [class.border-slate-200]="selectedTheme() === theme.id"
+                    [class.bg-zinc-900]="selectedTheme() === theme.id"
                     [class.text-white]="selectedTheme() === theme.id"
-                    [class.border-neutral-200]="selectedTheme() !== theme.id"
+                    [class.border-slate-200]="selectedTheme() !== theme.id"
                   >
-                    <div class="w-6 h-6 mx-auto mb-2 border border-current" [class]="theme.colorClass"></div>
+                    <div class="w-6 h-6 mx-auto mb-2 rounded-lg border border-current" [class]="theme.colorClass"></div>
                     <strong class="text-xs uppercase font-bold block">{{ theme.name }}</strong>
-                    <span class="text-[10px] opacity-75 font-mono block mt-1">{{ theme.desc }}</span>
+                    <span class="text-[10px] opacity-75 block mt-1">{{ theme.desc }}</span>
                   </div>
                 }
               </div>
             </div>
 
             <!-- Platform URL Info Box -->
-            <div class="bg-neutral-50 border-2 border-neutral-900 p-5 font-mono text-xs space-y-2">
-              <div class="flex items-center gap-2 font-bold uppercase text-neutral-900">
-                <app-sharp-icon name="globe" customClass="w-4 h-4 text-neutral-700" />
+            <div class="bg-slate-50/70 rounded-xl border border-slate-200 p-5 text-xs space-y-2">
+              <div class="flex items-center gap-2 font-semibold text-slate-900">
+                <app-sharp-icon name="globe" customClass="w-4 h-4 text-slate-700" />
                 <span>Profile URL</span>
               </div>
-              <p class="text-neutral-600 text-[11px]">
+              <p class="text-slate-600 text-[11px]">
                 The practitioner's profile will be live at:
               </p>
-              <ul class="list-disc list-inside text-neutral-700 text-[11px] space-y-1">
+              <ul class="list-disc list-inside text-slate-700 text-[11px] space-y-1">
                 <li>Platform URL: <code class="bg-white px-1.5 py-0.5 border">{{ tenantContext.platformHost() }}/&#64;{{ identityModel().slug || 'slug' }}</code></li>
               </ul>
-              <p class="text-neutral-500 text-[10px] mt-1">Custom domain can be configured later via the Practitioner Portal → Profile settings.</p>
+              <p class="text-slate-500 text-[10px] mt-1">Custom domain can be configured later via the Practitioner Portal → Profile settings.</p>
             </div>
 
             <!-- Summary Review Card -->
-            <div class="border border-neutral-300 p-4 font-mono text-xs bg-white">
-              <span class="text-[10px] font-bold uppercase text-neutral-500 block mb-2">Onboarding Summary</span>
+            <div class="rounded-xl border border-slate-200 p-4 text-xs bg-white">
+              <span class="text-[10px] font-semibold text-slate-500 block mb-2">Onboarding Summary</span>
               <div class="grid grid-cols-2 gap-2 text-[11px]">
-                <div><span class="text-neutral-500">Name:</span> <strong>{{ identityModel().name }}</strong></div>
-                <div><span class="text-neutral-500">Category:</span> <strong class="uppercase">{{ selectedProfessionStr() }}</strong></div>
-                <div><span class="text-neutral-500">Services:</span> <strong>{{ servicesList().length }} items</strong></div>
-                <div><span class="text-neutral-500">Theme:</span> <strong>{{ selectedTheme() }}</strong></div>
+                <div><span class="text-slate-500">Name:</span> <strong>{{ identityModel().name }}</strong></div>
+                <div><span class="text-slate-500">Category:</span> <strong class="uppercase">{{ selectedProfessionStr() }}</strong></div>
+                <div><span class="text-slate-500">Services:</span> <strong>{{ servicesList().length }} items</strong></div>
+                <div><span class="text-slate-500">Theme:</span> <strong>{{ selectedTheme() }}</strong></div>
               </div>
             </div>
 
-            <div class="flex items-center justify-between pt-4 border-t border-neutral-200">
+            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
               <app-sharp-button variant="secondary" (btnClick)="currentStep.set(3)">
                 ← Back
               </app-sharp-button>

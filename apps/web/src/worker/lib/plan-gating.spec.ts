@@ -52,13 +52,21 @@ const baseProfile: ProfileRecord = {
   whatsappAccessToken: null,
   whatsappTemplateName: null,
   whatsappManagedBilling: 0,
+  blockedDatesJson: null,
+  profileViews: 0,
   createdAt: '2026-01-01',
 };
 
 describe('worker plan gating', () => {
-  it('blocks layout switching and Google Reviews on basic plan', () => {
+  it('blocks layout switching on basic plan while allowing Google Reviews', () => {
     expect(validatePlanUpdate(baseProfile, { layoutVariant: 'split-sidebar' })).toContain('Mid or Pro');
-    expect(validatePlanUpdate(baseProfile, { googleReviewsUrl: 'https://g.page/test' })).toContain('Mid or Pro');
+    expect(validatePlanUpdate(baseProfile, { googleReviewsUrl: 'https://g.page/test' })).toBeNull();
+  });
+
+  it('enforces gallery photo limits per plan', () => {
+    const sevenPhotos = Array.from({ length: 7 }, (_, i) => ({ id: `g-${i}` }));
+    expect(validatePlanUpdate(baseProfile, { gallery: sevenPhotos })).toContain('gallery limit');
+    expect(validatePlanUpdate({ ...baseProfile, subscriptionPlan: 'mid' }, { gallery: sevenPhotos })).toBeNull();
   });
 
   it('allows custom domain on basic only when customDomainAddon is enabled', () => {

@@ -8,6 +8,11 @@ import { CurrencyService } from '@service/currency.service';
 import { ToastService } from '@service/toast.service';
 import { SharpButtonComponent } from '@shared/components/sharp-button.component';
 import { SharpSelectComponent, SharpSelectOption } from '@shared/components/sharp-select.component';
+import { UiTimezoneSelectComponent } from '@shared/ui/ui-timezone-select.component';
+import { UiTimeSelectComponent } from '@shared/ui/ui-time-select.component';
+import { UiDatePickerComponent } from '@shared/ui/ui-date-picker.component';
+import { UiCheckboxComponent } from '@shared/ui/ui-checkbox.component';
+import { UiBadgeComponent } from '@shared/ui/ui-badge.component';
 
 @Component({
   selector: 'app-portal-availability',
@@ -16,6 +21,11 @@ import { SharpSelectComponent, SharpSelectOption } from '@shared/components/shar
     FormField,
     SharpButtonComponent,
     SharpSelectComponent,
+    UiTimezoneSelectComponent,
+    UiTimeSelectComponent,
+    UiDatePickerComponent,
+    UiCheckboxComponent,
+    UiBadgeComponent,
   ],
   templateUrl: './portal-availability.component.html',
 })
@@ -49,10 +59,13 @@ export class PortalAvailabilityComponent implements OnInit {
   });
 
   readonly weeklySchedule = signal<DayAvailability[]>([]);
+  readonly blockedDates = signal<string[]>([]);
+  readonly newBlockedDate = signal<string>('');
 
   ngOnInit(): void {
     const p = this.currentProfile();
     if (p) {
+      this.blockedDates.set([...(p.blockedDates || [])]);
       this.regionalState.set({
         country: p.country || 'United States',
         currency: p.currency || 'USD',
@@ -110,8 +123,12 @@ export class PortalAvailabilityComponent implements OnInit {
 
   updateDayTime(index: number, key: 'startTime' | 'endTime', event: Event): void {
     const target = event.target as HTMLInputElement;
+    this.updateDayTimeValue(index, key, target.value);
+  }
+
+  updateDayTimeValue(index: number, key: 'startTime' | 'endTime', val: string): void {
     const list = [...this.weeklySchedule()];
-    list[index] = { ...list[index], [key]: target.value };
+    list[index] = { ...list[index], [key]: val };
     this.weeklySchedule.set(list);
   }
 
@@ -132,17 +149,41 @@ export class PortalAvailabilityComponent implements OnInit {
     this.regionalState.update((s) => ({ ...s, currency: val }));
   }
 
+  onTimezoneSelect(val: string): void {
+    this.regionalState.update((s) => ({ ...s, timezone: val }));
+  }
+
   saveAvailabilitySchedule(): void {
     this.toast.startLoading('Saving weekly availability...');
-    this.clientAuth.updateProfile({ availability: this.weeklySchedule() }).subscribe({
-      next: () => {
-        this.toast.stopLoading();
-        this.toast.showSuccess('Weekly consultation schedule saved!');
-      },
-      error: () => {
-        this.toast.stopLoading();
-        this.toast.showError('Failed to save weekly schedule.');
-      },
-    });
+    this.clientAuth
+      .updateProfile({
+        availability: this.weeklySchedule(),
+        blockedDates: this.blockedDates(),
+      } as Record<string, unknown>)
+      .subscribe({
+        next: () => {
+          this.toast.stopLoading();
+          this.toast.showSuccess('Schedule & blocked dates saved!');
+        },
+        error: () => {
+          this.toast.stopLoading();
+          this.toast.showError('Failed to save weekly schedule.');
+        },
+      });
+  }
+
+  addBlockedDate(dateStr: string): void {
+    const clean = dateStr.trim();
+    if (!clean) return;
+    if (!this.blockedDates().includes(clean)) {
+      this.blockedDates.update((list) => [...list, clean].sort());
+      this.saveAvailabilitySchedule();
+    }
+    this.newBlockedDate.set('');
+  }
+
+  removeBlockedDate(dateStr: string): void {
+    this.blockedDates.update((list) => list.filter((d) => d !== dateStr));
+    this.saveAvailabilitySchedule();
   }
 }

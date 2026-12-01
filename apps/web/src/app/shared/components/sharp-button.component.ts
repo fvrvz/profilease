@@ -1,6 +1,37 @@
 import { Component, input, output } from '@angular/core';
+import { cva } from 'class-variance-authority';
+import { cn } from '../ui/cn';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost';
+
+const buttonVariants = cva(
+  'inline-flex items-center justify-center font-medium tracking-tight text-xs rounded-lg transition-all duration-150 border focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed select-none cursor-pointer active:scale-[0.98]',
+  {
+    variants: {
+      variant: {
+        primary: 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700 shadow-xs',
+        secondary: 'bg-slate-100 text-slate-900 border-slate-200 hover:bg-slate-200',
+        outline: 'bg-white text-slate-900 border-slate-200 hover:bg-slate-50 shadow-2xs',
+        danger: 'bg-red-600 text-white border-red-600 hover:bg-red-700 shadow-xs',
+        ghost: 'bg-transparent text-slate-700 border-transparent hover:bg-slate-100 hover:text-slate-900',
+      },
+      size: {
+        sm: 'px-3 py-1.5 text-[11px]',
+        md: 'px-4 py-2 text-xs',
+        lg: 'px-6 py-3 text-sm font-semibold',
+      },
+      fullWidth: {
+        true: 'w-full',
+        false: '',
+      },
+    },
+    defaultVariants: {
+      variant: 'primary',
+      size: 'md',
+      fullWidth: false,
+    },
+  }
+);
 
 @Component({
   selector: 'app-sharp-button',
@@ -41,30 +72,12 @@ export class SharpButtonComponent {
   }
 
   buttonClasses(): string {
-    const base =
-      'inline-flex items-center justify-center font-medium tracking-tight uppercase text-xs transition-all duration-150 border focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed select-none cursor-pointer';
-
-    const sizes = {
-      sm: 'px-3 py-1.5 text-[11px]',
-      md: 'px-5 py-2.5 text-xs',
-      lg: 'px-7 py-3.5 text-sm font-semibold',
-    }[this.size()];
-
-    const width = this.fullWidth() ? 'w-full' : '';
-
-    const variants: Record<ButtonVariant, string> = {
-      primary:
-        'bg-neutral-900 text-white border-neutral-900 hover:bg-neutral-800 active:bg-black focus:ring-neutral-900',
-      secondary:
-        'bg-neutral-100 text-neutral-900 border-neutral-300 hover:bg-neutral-200 active:bg-neutral-300 focus:ring-neutral-400',
-      outline:
-        'bg-transparent text-neutral-900 border-neutral-900 hover:bg-neutral-900 hover:text-white focus:ring-neutral-900',
-      danger:
-        'bg-red-600 text-white border-red-600 hover:bg-red-700 active:bg-red-800 focus:ring-red-600',
-      ghost:
-        'bg-transparent text-neutral-800 border-transparent hover:bg-neutral-100 focus:ring-neutral-400',
-    };
-
-    return `${base} ${sizes} ${width} ${variants[this.variant()]}`;
+    return cn(
+      buttonVariants({
+        variant: this.variant(),
+        size: this.size(),
+        fullWidth: this.fullWidth(),
+      })
+    );
   }
 }

@@ -1,34 +1,78 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-/* Strict pointy edges: zero border-radius across the entire application */
-*,
-*::before,
-*::after {
-  border-radius: 0 !important;
+@theme inline {
+  --color-pf-primary: var(--pf-accent);
+  --color-pf-primary-soft: var(--pf-accent-soft);
+  --color-pf-primary-border: var(--pf-accent-border);
+  --color-pf-footer: var(--pf-footer-bg);
 }
 
 :root {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --radius: 0.75rem;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --border: #e2e8f0;
+  --ring: #4f46e5;
 }
 
 html,
 body {
   margin: 0;
   padding: 0;
-  background-color: #fcfcfc;
+  background-color: #f8fafc;
   color: #09090b;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
 
-/* Sharp inputs, buttons, and custom scrollbar */
-input,
-select,
-textarea,
-button {
-  border-radius: 0 !important;
+/* Lightweight GPU-friendly entrance animations */
+@keyframes pfFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pfScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.pf-animate-in {
+  animation: pfFadeUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pf-scale-in {
+  animation: pfScaleIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-animate-in,
+  .pf-scale-in {
+    animation: none !important;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -41,50 +85,82 @@ button {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #09090b;
+  background: #cbd5e1;
+  border-radius: 9999px;
 }
 
-/* Portfolio Theme Palettes */
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Portfolio Theme Palettes (Rich, Harmonious SaaS Theming) */
 .portfolio-root {
-  --pf-accent: #09090b;
+  --pf-accent: #2563eb;
   --pf-accent-fg: #ffffff;
-  --pf-bg: #fafafa;
+  --pf-accent-soft: #eff6ff;
+  --pf-accent-border: #bfdbfe;
+  --pf-footer-bg: #0f172a;
+  --pf-bg: #f8fafc;
   --pf-surface: #ffffff;
-  --pf-text: #09090b;
-  --pf-muted: #52525b;
-  --pf-border: #18181b;
+  --pf-text: #0f172a;
+  --pf-muted: #64748b;
+  --pf-border: #e2e8f0;
   background-color: var(--pf-bg);
   color: var(--pf-text);
 }
 
 .portfolio-root.accent-teal {
-  --pf-accent: #0f766e;
+  --pf-accent: #0d9488;
   --pf-accent-fg: #ffffff;
+  --pf-accent-soft: #f0fdfa;
+  --pf-accent-border: #99f6e4;
+  --pf-footer-bg: #134e4a;
+  --pf-bg: #f4fbfa;
 }
 
 .portfolio-root.accent-indigo {
-  --pf-accent: #4338ca;
+  --pf-accent: #4f46e5;
   --pf-accent-fg: #ffffff;
+  --pf-accent-soft: #eef2ff;
+  --pf-accent-border: #c7d2fe;
+  --pf-footer-bg: #1e1b4b;
+  --pf-bg: #f6f7fe;
 }
 
 .portfolio-root.accent-amber {
-  --pf-accent: #b45309;
+  --pf-accent: #d97706;
   --pf-accent-fg: #ffffff;
+  --pf-accent-soft: #fffbeb;
+  --pf-accent-border: #fde68a;
+  --pf-footer-bg: #451a03;
+  --pf-bg: #fefcf6;
 }
 
 .portfolio-root.accent-emerald {
-  --pf-accent: #047857;
+  --pf-accent: #059669;
   --pf-accent-fg: #ffffff;
+  --pf-accent-soft: #ecfdf5;
+  --pf-accent-border: #a7f3d0;
+  --pf-footer-bg: #064e3b;
+  --pf-bg: #f4fbf8;
 }
 
 .portfolio-root.accent-crimson {
-  --pf-accent: #b91c1c;
+  --pf-accent: #e11d48;
   --pf-accent-fg: #ffffff;
+  --pf-accent-soft: #fff1f2;
+  --pf-accent-border: #fecdd3;
+  --pf-footer-bg: #4c0519;
+  --pf-bg: #fef7f8;
 }
 
 .portfolio-root.accent-neutral {
-  --pf-accent: #18181b;
+  --pf-accent: #2563eb;
   --pf-accent-fg: #ffffff;
+  --pf-accent-soft: #eff6ff;
+  --pf-accent-border: #bfdbfe;
+  --pf-footer-bg: #0f172a;
+  --pf-bg: #f8fafc;
 }
 
 .portfolio-root .pf-accent-bg {
@@ -93,17 +169,38 @@ button {
   border-color: var(--pf-accent) !important;
 }
 
+.portfolio-root .pf-footer-bg {
+  background-color: var(--pf-footer-bg) !important;
+  color: #ffffff !important;
+}
+
+.portfolio-root .pf-accent-soft {
+  background-color: var(--pf-accent-soft) !important;
+  border-color: var(--pf-accent-border) !important;
+  color: var(--pf-accent) !important;
+}
+
 .portfolio-root .pf-accent-text {
   color: var(--pf-accent) !important;
 }
 
+.portfolio-root app-sharp-button button.bg-blue-600 {
+  background-color: var(--pf-accent);
+  border-color: var(--pf-accent);
+  color: var(--pf-accent-fg);
+}
+
+.portfolio-root app-sharp-button button.bg-blue-600:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
 /* Dark Mode for Portfolio */
 .portfolio-root.portfolio-dark {
-  --pf-bg: #09090b;
-  --pf-surface: #18181b;
-  --pf-text: #f4f4f5;
-  --pf-muted: #a1a1aa;
-  --pf-border: #3f3f46;
+  --pf-bg: #0b1120;
+  --pf-surface: #111827;
+  --pf-text: #f8fafc;
+  --pf-muted: #94a3b8;
+  --pf-border: #1e293b;
   background-color: var(--pf-bg) !important;
   color: var(--pf-text) !important;
 }
@@ -116,26 +213,25 @@ button {
   border-color: var(--pf-border) !important;
 }
 
-.portfolio-root.portfolio-dark .bg-neutral-50,
-.portfolio-root.portfolio-dark .bg-neutral-100 {
-  background-color: #27272a !important;
+.portfolio-root.portfolio-dark .bg-slate-50,
+.portfolio-root.portfolio-dark .bg-slate-100 {
+  background-color: #1e293b !important;
   color: var(--pf-text) !important;
 }
 
-.portfolio-root.portfolio-dark .text-neutral-900,
-.portfolio-root.portfolio-dark .text-neutral-800,
-.portfolio-root.portfolio-dark .text-neutral-700 {
-  color: #f4f4f5 !important;
+.portfolio-root.portfolio-dark .text-slate-900,
+.portfolio-root.portfolio-dark .text-slate-800,
+.portfolio-root.portfolio-dark .text-slate-700 {
+  color: #f8fafc !important;
 }
 
-.portfolio-root.portfolio-dark .text-neutral-600,
-.portfolio-root.portfolio-dark .text-neutral-500 {
-  color: #a1a1aa !important;
+.portfolio-root.portfolio-dark .text-slate-600,
+.portfolio-root.portfolio-dark .text-slate-500 {
+  color: #94a3b8 !important;
 }
 
-.portfolio-root.portfolio-dark .border-neutral-900,
-.portfolio-root.portfolio-dark .border-neutral-300,
-.portfolio-root.portfolio-dark .border-neutral-200 {
+.portfolio-root.portfolio-dark .border-slate-200,
+.portfolio-root.portfolio-dark .border-slate-100 {
   border-color: var(--pf-border) !important;
 }
 

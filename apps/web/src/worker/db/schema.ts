@@ -51,6 +51,22 @@ export const profiles = sqliteTable('profiles', {
   whatsappAccessToken: text('whatsapp_access_token'),
   whatsappTemplateName: text('whatsapp_template_name'),
   whatsappManagedBilling: integer('whatsapp_managed_billing').notNull().default(0),
+  blockedDatesJson: text('blocked_dates_json'),
+  profileViews: integer('profile_views').notNull().default(0),
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const galleryItems = sqliteTable('gallery_items', {
+  id: text('id').primaryKey(),
+  profileId: text('profile_id')
+    .notNull()
+    .references(() => profiles.id, { onDelete: 'cascade' }),
+  imageUrl: text('image_url').notNull(),
+  storageKey: text('storage_key').notNull(),
+  title: text('title').notNull().default(''),
+  caption: text('caption').notNull().default(''),
+  category: text('category').notNull().default('Showcase'),
+  sortOrder: integer('sort_order').notNull().default(0),
   createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
 });
 
@@ -124,3 +140,4 @@ export type AvailabilityRecord = typeof availabilities.$inferSelect;
 export type AppointmentRecord = typeof appointments.$inferSelect;
 export type PlatformSettingRecord = typeof platformSettings.$inferSelect;
 export type SupportRequestRecord = typeof supportRequests.$inferSelect;
+export type GalleryItemRecord = typeof galleryItems.$inferSelect;
