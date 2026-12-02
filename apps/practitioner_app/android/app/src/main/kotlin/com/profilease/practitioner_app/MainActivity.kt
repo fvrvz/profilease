@@ -37,6 +37,14 @@ class MainActivity : FlutterActivity() {
                     "listNotificationTones" -> {
                         result.success(listDeviceNotificationTones())
                     }
+                    "getAppVersion" -> {
+                        val version = try {
+                            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.7.2"
+                        } catch (_: Exception) {
+                            "1.7.2"
+                        }
+                        result.success(version)
+                    }
                     "playChime" -> {
                         val tone = call.argument<String>("tone") ?: "native"
                         playNotificationTone(tone)

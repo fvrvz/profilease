@@ -21,7 +21,10 @@ import UIKit
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
     channel.setMethodCallHandler { [weak self] call, result in
-      if call.method == "listNotificationTones" {
+      if call.method == "getAppVersion" {
+        let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.7.2"
+        result(ver)
+      } else if call.method == "listNotificationTones" {
         result([
           ["id": "ios:1007", "label": "Tri-Tone", "sublabel": "iOS system alert"],
           ["id": "ios:1008", "label": "New Mail", "sublabel": "iOS notification alert"],

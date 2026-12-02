@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/practitioner_models.dart';
 import '../ui/format_helpers.dart';
@@ -31,6 +32,7 @@ class PortalState extends ChangeNotifier {
   String timeFormat = '12h';
   String dateFormat = detectDeviceDateFormat();
   String displayCurrency = detectDeviceCurrency();
+  String appVersion = '1.7.2';
   AppointmentItem? latestNewAppointment;
   String? errorMessage;
 
@@ -52,6 +54,15 @@ class PortalState extends ChangeNotifier {
     timeFormat = prefs.getString(_kTimeFormatKey) ?? '12h';
     dateFormat = prefs.getString(_kDateFormatKey) ?? detectDeviceDateFormat();
     displayCurrency = prefs.getString(_kDisplayCurrencyKey) ?? detectDeviceCurrency();
+
+    try {
+      final ver = await const MethodChannel('com.profilease/sound').invokeMethod<String>('getAppVersion');
+      if (ver != null && ver.isNotEmpty) {
+        appVersion = ver;
+      }
+    } catch (_) {
+      // Keep default version on non-native test runners
+    }
     final seen = prefs.getStringList(_kSeenApptIdsKey) ?? const [];
     _seenAppointmentIds.addAll(seen);
 
