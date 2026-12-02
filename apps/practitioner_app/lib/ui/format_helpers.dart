@@ -50,6 +50,11 @@ String formatCurrency(num amount, String? code) {
 }
 
 String detectDeviceCurrency() {
+  final now = DateTime.now();
+  if (now.timeZoneOffset == const Duration(hours: 5, minutes: 30) ||
+      now.timeZoneName.toUpperCase() == 'IST') {
+    return 'INR';
+  }
   final country = PlatformDispatcher.instance.locale.countryCode?.toUpperCase();
   switch (country) {
     case 'IN':
@@ -80,9 +85,16 @@ String detectDeviceCurrency() {
 }
 
 String detectDeviceDateFormat() {
+  final now = DateTime.now();
+  if (now.timeZoneOffset == const Duration(hours: 5, minutes: 30) ||
+      now.timeZoneName.toUpperCase() == 'IST') {
+    return 'dd/MM/yyyy';
+  }
   final country = PlatformDispatcher.instance.locale.countryCode?.toUpperCase();
   if (country == 'US') return 'MM/dd/yyyy';
-  if (country == 'IN' || country == 'GB' || country == 'AU' || country == 'AE') return 'dd/MM/yyyy';
+  if (const {'IN', 'GB', 'AU', 'AE', 'SA', 'SG', 'FR', 'DE'}.contains(country)) {
+    return 'dd/MM/yyyy';
+  }
   return 'MMM d, yyyy';
 }
 

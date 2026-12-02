@@ -235,36 +235,48 @@ class AccountHubScreen extends StatelessWidget {
                         onChanged: state.setSoundEnabled,
                       ),
                       const SizedBox(height: 14),
-                      ShadSelect<String>(
-                        label: 'Notification Alert Tone',
-                        value: state.alertTone,
-                        options: const [
-                          ShadSelectOption(
-                            value: 'native',
-                            label: 'Default Phone Tone',
-                            sublabel: 'Native device notification alert',
-                          ),
-                          ShadSelectOption(
-                            value: 'chime',
-                            label: 'Profilease Chime',
-                            sublabel: 'Soft 3-note harmonic chime',
-                          ),
-                          ShadSelectOption(
-                            value: 'bell',
-                            label: 'System Bell / Ping',
-                            sublabel: 'Crisp phone bell tone',
-                          ),
-                          ShadSelectOption(
-                            value: 'silent',
-                            label: 'Silent (Banner Only)',
-                            sublabel: 'Visual notification without audio',
-                          ),
-                        ],
-                        onChanged: (tone) async {
-                          await state.setAlertTone(tone);
-                          if (tone != 'silent') {
-                            await NotificationService.instance.playChime(tone: tone);
-                          }
+                      FutureBuilder<List<AlertToneOption>>(
+                        future: NotificationService.instance.listAvailableTones(),
+                        builder: (context, snapshot) {
+                          final tones = snapshot.data ??
+                              const [
+                                AlertToneOption(
+                                  id: 'native',
+                                  label: 'Default Phone Notification',
+                                  sublabel: 'System default alert tone',
+                                ),
+                                AlertToneOption(
+                                  id: 'chime',
+                                  label: 'ProfilEase Chime',
+                                  sublabel: 'Built-in 3-note harmonic chime',
+                                ),
+                                AlertToneOption(
+                                  id: 'silent',
+                                  label: 'Silent (Banner Only)',
+                                  sublabel: 'Visual notification without audio',
+                                ),
+                              ];
+                          final opts = [
+                            for (final t in tones)
+                              ShadSelectOption<String>(
+                                value: t.id,
+                                label: t.label,
+                                sublabel: t.sublabel,
+                              ),
+                          ];
+                          final selected = opts.any((o) => o.value == state.alertTone) ? state.alertTone : 'native';
+                          return ShadSelect<String>(
+                            label: 'Notification Alert Tone',
+                            value: selected,
+                            searchable: opts.length > 5,
+                            options: opts,
+                            onChanged: (tone) async {
+                              await state.setAlertTone(tone);
+                              if (tone != 'silent') {
+                                await NotificationService.instance.playChime(tone: tone);
+                              }
+                            },
+                          );
                         },
                       ),
                       const SizedBox(height: 14),
@@ -317,7 +329,7 @@ class AccountHubScreen extends StatelessWidget {
               const SizedBox(height: 18),
               Center(
                 child: Text(
-                  'ProfilEase Desk • v1.7.2',
+                  'ProfilEase Desk • v${state.appVersion}',
                   style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: s.textMuted),
                 ),
               ),
