@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,6 +19,8 @@ class PortalState extends ChangeNotifier {
   static const _kDateFormatKey = 'pf_date_format';
   static const _kDisplayCurrencyKey = 'pf_display_currency';
   static const _kSeenApptIdsKey = 'pf_seen_appt_ids';
+  static const _kCachedProfileKey = 'pf_cached_profile';
+  static const _kCachedAppointmentsKey = 'pf_cached_appointments';
 
   final ProfileaseApiClient api = ProfileaseApiClient();
 
@@ -71,17 +74,78 @@ class PortalState extends ChangeNotifier {
 
     if (token != null && token.isNotEmpty && profileId != null && profileId.isNotEmpty) {
       api.token = token;
-      try {
-        profile = await api.getMe(profileId);
-        await refreshAppointments(notifyNew: false);
-        _startPolling();
-      } catch (_) {
-        await logout();
+      // Hydrate immediately from local cache for instant startup
+      final cachedProf = prefs.getString(_kCachedProfileKey);
+      if (cachedProf != null && cachedProf.isNotEmpty) {
+        try {
+          profile = UserProfile.fromJson(Map<String, dynamic>.from(jsonDecode(cachedProf) as Map));
+        } catch (_) {}
       }
+      final cachedAppts = prefs.getString(_kCachedAppointmentsKey);
+      if (cachedAppts != null && cachedAppts.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(cachedAppts);
+          if (decoded is List) {
+            appointments = decoded
+                .whereType<Map>()
+                .map((m) => AppointmentItem.fromJson(Map<String, dynamic>.from(m)))
+                .toList();
+          }
+        } catch (_) {}
+      }
+      initialized = true;
+      notifyListeners();
+
+      // Background refresh (stale-while-revalidate)
+      unawaited(NotificationService.instance.listAvailableTones());
+      unawaited(_syncSessionInBackground(profileId));
+      return;
     }
 
     initialized = true;
     notifyListeners();
+  }
+
+  Future<void> _syncSessionInBackground(String profileId) async {
+    try {
+      final fresh = await api.getMe(profileId);
+      profile = fresh;
+      await _cacheProfile(fresh);
+      await refreshAppointments(notifyNew: false);
+      _startPolling();
+      notifyListeners();
+    } catch (e) {
+      if (e is ApiException && e.statusCode == 401) {
+        await logout();
+      }
+    }
+  }
+
+  Future<void> _cacheProfile(UserProfile p) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kCachedProfileKey, jsonEncode(p.raw));
+  }
+
+  Future<void> _cacheAppointments(List<AppointmentItem> list) async {
+    final prefs = await SharedPreferences.getInstance();
+    final encoded = list
+        .map((a) => {
+              'id': a.id,
+              'profileId': a.profileId,
+              'serviceId': a.serviceId,
+              'serviceTitle': a.serviceTitle,
+              'clientName': a.clientName,
+              'clientEmail': a.clientEmail,
+              'clientPhone': a.clientPhone,
+              'appointmentDate': a.appointmentDate,
+              'appointmentTime': a.appointmentTime,
+              'notes': a.notes,
+              'status': a.status,
+              'actionToken': a.actionToken,
+              'createdAt': a.createdAt,
+            })
+        .toList();
+    await prefs.setString(_kCachedAppointmentsKey, jsonEncode(encoded));
   }
 
   Future<void> setBaseUrl(String url) async {
@@ -148,9 +212,11 @@ class PortalState extends ChangeNotifier {
       await prefs.setString(_kTokenKey, result.token);
       await prefs.setString(_kProfileIdKey, result.profile.id);
       await prefs.setString(_kBaseUrlKey, api.baseUrl);
+      await _cacheProfile(result.profile);
 
       await refreshAppointments(notifyNew: false);
       await NotificationService.instance.init();
+      unawaited(NotificationService.instance.listAvailableTones());
       _startPolling();
     } catch (e) {
       errorMessage = e.toString();
@@ -174,6 +240,8 @@ class PortalState extends ChangeNotifier {
     await prefs.remove(_kTokenKey);
     await prefs.remove(_kProfileIdKey);
     await prefs.remove(_kSeenApptIdsKey);
+    await prefs.remove(_kCachedProfileKey);
+    await prefs.remove(_kCachedAppointmentsKey);
     notifyListeners();
   }
 
@@ -213,6 +281,7 @@ class PortalState extends ChangeNotifier {
         }
       }
       appointments = list;
+      await _cacheAppointments(list);
       notifyListeners();
     } catch (e) {
       debugPrint('Appointment poll error: $e');
@@ -250,6 +319,7 @@ class PortalState extends ChangeNotifier {
         ...fields,
       };
       profile = await api.updateProfile(payload);
+      await _cacheProfile(profile!);
     } finally {
       isBusy = false;
       notifyListeners();

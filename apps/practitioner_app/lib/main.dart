@@ -125,31 +125,16 @@ class _PortalShellState extends State<PortalShell> {
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => AccountHubScreen(state: widget.state)),
               ),
-              child: Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: s.accent.withValues(alpha: 0.14),
-                  border: Border.all(color: s.border),
-                  image: (p?.avatarUrl.isNotEmpty ?? false)
-                      ? DecorationImage(image: NetworkImage(p!.avatarUrl), fit: BoxFit.cover)
-                      : null,
-                ),
-                alignment: Alignment.center,
-                child: (p?.avatarUrl.isEmpty ?? true)
-                    ? Text(initials, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: s.accent))
-                    : null,
+              child: ShadAvatar(
+                imageUrl: p?.avatarUrl,
+                initials: initials,
+                size: 34,
               ),
             ),
           ),
         ],
       ),
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
-        switchInCurve: Curves.easeOutCubic,
-        child: KeyedSubtree(key: ValueKey(_tab), child: pages[_tab]),
-      ),
+      body: IndexedStack(index: _tab, children: pages),
       bottomNavigationBar: ShadBottomNav(
         currentIndex: _tab,
         onTap: (i) => setState(() => _tab = i),

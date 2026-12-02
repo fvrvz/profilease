@@ -33,6 +33,8 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
   late TextEditingController _noteCtrl;
   late String _currency;
   late String _timezone;
+  bool _saving = false;
+  bool _justSaved = false;
   late List<DayAvailability> _schedule;
   late List<String> _blockedDates;
 
@@ -98,6 +100,11 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
   }
 
   Future<void> _saveAll() async {
+    if (_saving) return;
+    setState(() {
+      _saving = true;
+      _justSaved = false;
+    });
     try {
       await widget.state.updateProfile({
         'country': _countryCtrl.text.trim(),
@@ -108,12 +115,20 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
         'blockedDates': _blockedDates,
       });
       if (mounted) {
+        setState(() {
+          _saving = false;
+          _justSaved = true;
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Availability & regional settings saved!')),
         );
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) setState(() => _justSaved = false);
+        });
       }
     } catch (e) {
       if (mounted) {
+        setState(() => _saving = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
       }
     }
@@ -325,11 +340,13 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
         ),
         const SizedBox(height: 18),
         ShadButton(
-          label: 'Save Availability & Settings',
-          icon: Icons.save_outlined,
+          label: _saving
+              ? 'Saving Settings...'
+              : (_justSaved ? 'Settings Saved' : 'Save Availability & Settings'),
+          icon: _justSaved ? Icons.check_circle_outline : Icons.save_outlined,
           fullWidth: true,
-          loading: widget.state.isBusy,
-          onPressed: _saveAll,
+          loading: _saving,
+          onPressed: _saving ? null : _saveAll,
         ),
       ],
     );
