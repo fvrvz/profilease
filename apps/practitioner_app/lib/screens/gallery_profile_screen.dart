@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/practitioner_models.dart';
@@ -24,6 +25,8 @@ class _GalleryProfileScreenState extends State<GalleryProfileScreen> {
   late String _serviceMode;
   bool _uploading = false;
   bool _uploadingAvatar = false;
+  bool _saving = false;
+  bool _justSaved = false;
 
   static const _serviceModeOptions = <ShadSelectOption<String>>[
     ShadSelectOption(value: 'clinic', label: 'In-Clinic / Studio / Office'),
@@ -144,6 +147,11 @@ class _GalleryProfileScreenState extends State<GalleryProfileScreen> {
   }
 
   Future<void> _saveProfile() async {
+    if (_saving) return;
+    setState(() {
+      _saving = true;
+      _justSaved = false;
+    });
     try {
       await widget.state.updateProfile({
         'name': _nameCtrl.text.trim(),
@@ -155,10 +163,20 @@ class _GalleryProfileScreenState extends State<GalleryProfileScreen> {
         'serviceMode': _serviceMode,
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile details saved!')));
+        setState(() {
+          _saving = false;
+          _justSaved = true;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Profile details saved!')),
+        );
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) setState(() => _justSaved = false);
+        });
       }
     } catch (e) {
       if (mounted) {
+        setState(() => _saving = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
       }
     }
@@ -178,21 +196,10 @@ class _GalleryProfileScreenState extends State<GalleryProfileScreen> {
           child: ShadCard(
             child: Row(
               children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: s.accent.withValues(alpha: 0.12),
-                    border: Border.all(color: s.border),
-                    image: (p?.avatarUrl.isNotEmpty ?? false)
-                        ? DecorationImage(image: NetworkImage(p!.avatarUrl), fit: BoxFit.cover)
-                        : null,
-                  ),
-                  alignment: Alignment.center,
-                  child: (p?.avatarUrl.isEmpty ?? true)
-                      ? Icon(Icons.person_outline, color: s.accent, size: 24)
-                      : null,
+                ShadAvatar(
+                  imageUrl: p?.avatarUrl,
+                  initials: (p?.name.isNotEmpty ?? false) ? p!.name[0].toUpperCase() : 'P',
+                  size: 56,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -270,7 +277,16 @@ class _GalleryProfileScreenState extends State<GalleryProfileScreen> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(10),
-                            child: Image.network(item.url, fit: BoxFit.cover),
+                            child: CachedNetworkImage(
+                              imageUrl: item.url,
+                              fit: BoxFit.cover,
+                              placeholder: (_, _) => Container(color: s.bg),
+                              errorWidget: (_, _, _) => Container(
+                                color: s.bg,
+                                alignment: Alignment.center,
+                                child: Icon(Icons.broken_image_outlined, color: s.textMuted, size: 20),
+                              ),
+                            ),
                           ),
                           Positioned(
                             top: 4,
@@ -322,11 +338,13 @@ class _GalleryProfileScreenState extends State<GalleryProfileScreen> {
                 ShadInput(label: 'Google Reviews Link', controller: _googleReviewCtrl),
                 const SizedBox(height: 18),
                 ShadButton(
-                  label: 'Save Profile Changes',
-                  icon: Icons.save_outlined,
+                  label: _saving
+                      ? 'Saving Changes...'
+                      : (_justSaved ? 'Profile Saved' : 'Save Profile Changes'),
+                  icon: _justSaved ? Icons.check_circle_outline : Icons.save_outlined,
                   fullWidth: true,
-                  loading: widget.state.isBusy,
-                  onPressed: _saveProfile,
+                  loading: _saving,
+                  onPressed: _saving ? null : _saveProfile,
                 ),
               ],
             ),
