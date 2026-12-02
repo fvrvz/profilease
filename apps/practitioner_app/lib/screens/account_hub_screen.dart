@@ -4,6 +4,8 @@ import '../services/notification_service.dart';
 import '../services/portal_state.dart';
 import '../ui/app_theme.dart';
 import '../ui/shadcn_ui.dart';
+import 'account/change_password_sheet.dart';
+import 'account/tone_picker_sheet.dart';
 import 'gallery_profile_screen.dart';
 import 'studio_settings_screen.dart';
 
@@ -35,57 +37,9 @@ class AccountHubScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _changePassword(BuildContext context) async {
-    final curCtrl = TextEditingController();
-    final newCtrl = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Change Password', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ShadInput(label: 'Current Password', controller: curCtrl, obscureText: true),
-            const SizedBox(height: 12),
-            ShadInput(label: 'New Password', controller: newCtrl, obscureText: true),
-          ],
-        ),
-        actions: [
-          ShadButton(
-            label: 'Cancel',
-            variant: ShadButtonVariant.outline,
-            compact: true,
-            onPressed: () => Navigator.pop(ctx, false),
-          ),
-          ShadButton(
-            label: 'Update',
-            compact: true,
-            onPressed: () => Navigator.pop(ctx, true),
-          ),
-        ],
-      ),
-    );
-    final cur = curCtrl.text;
-    final next = newCtrl.text;
-    curCtrl.dispose();
-    newCtrl.dispose();
+  Future<void> _changePassword(BuildContext context) => showChangePasswordSheet(context, state);
 
-    if (ok != true || cur.isEmpty || next.isEmpty || state.profile == null) return;
-    try {
-      await state.api.changePassword(
-        profileId: state.profile!.id,
-        currentPassword: cur,
-        newPassword: next,
-      );
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Password updated!')));
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
-      }
-    }
-  }
+  Future<void> _openTonePicker(BuildContext context) => showTonePickerSheet(context, state);
 
   @override
   Widget build(BuildContext context) {
@@ -108,32 +62,22 @@ class AccountHubScreen extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [s.accent, Color.lerp(s.accent, Colors.black, 0.18)!],
-                    ),
+                    color: s.accent,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(
                     children: [
                       Container(
-                        width: 56,
-                        height: 56,
+                        padding: const EdgeInsets.all(2),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.2),
                           border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 2),
-                          image: (p?.avatarUrl.isNotEmpty ?? false)
-                              ? DecorationImage(image: NetworkImage(p!.avatarUrl), fit: BoxFit.cover)
-                              : null,
                         ),
-                        alignment: Alignment.center,
-                        child: (p?.avatarUrl.isEmpty ?? true)
-                            ? Text(initials,
-                                style: const TextStyle(
-                                    fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white))
-                            : null,
+                        child: ShadAvatar(
+                          imageUrl: p?.avatarUrl,
+                          initials: initials,
+                          size: 52,
+                        ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -235,49 +179,9 @@ class AccountHubScreen extends StatelessWidget {
                         onChanged: state.setSoundEnabled,
                       ),
                       const SizedBox(height: 14),
-                      FutureBuilder<List<AlertToneOption>>(
-                        future: NotificationService.instance.listAvailableTones(),
-                        builder: (context, snapshot) {
-                          final tones = snapshot.data ??
-                              const [
-                                AlertToneOption(
-                                  id: 'native',
-                                  label: 'Default Phone Notification',
-                                  sublabel: 'System default alert tone',
-                                ),
-                                AlertToneOption(
-                                  id: 'chime',
-                                  label: 'ProfilEase Chime',
-                                  sublabel: 'Built-in 3-note harmonic chime',
-                                ),
-                                AlertToneOption(
-                                  id: 'silent',
-                                  label: 'Silent (Banner Only)',
-                                  sublabel: 'Visual notification without audio',
-                                ),
-                              ];
-                          final opts = [
-                            for (final t in tones)
-                              ShadSelectOption<String>(
-                                value: t.id,
-                                label: t.label,
-                                sublabel: t.sublabel,
-                              ),
-                          ];
-                          final selected = opts.any((o) => o.value == state.alertTone) ? state.alertTone : 'native';
-                          return ShadSelect<String>(
-                            label: 'Notification Alert Tone',
-                            value: selected,
-                            searchable: opts.length > 5,
-                            options: opts,
-                            onChanged: (tone) async {
-                              await state.setAlertTone(tone);
-                              if (tone != 'silent') {
-                                await NotificationService.instance.playChime(tone: tone);
-                              }
-                            },
-                          );
-                        },
+                      ToneSelectorField(
+                        toneId: state.alertTone,
+                        onTap: () => _openTonePicker(context),
                       ),
                       const SizedBox(height: 14),
                       ShadButton(

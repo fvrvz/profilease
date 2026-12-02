@@ -207,31 +207,60 @@ body {
 
 .portfolio-root.portfolio-dark header,
 .portfolio-root.portfolio-dark section.bg-white,
-.portfolio-root.portfolio-dark .bg-white {
+.portfolio-root.portfolio-dark .bg-white,
+.portfolio-root.portfolio-dark .bg-white\/95,
+.portfolio-root.portfolio-dark .bg-white\/90 {
   background-color: var(--pf-surface) !important;
   color: var(--pf-text) !important;
   border-color: var(--pf-border) !important;
 }
 
 .portfolio-root.portfolio-dark .bg-slate-50,
-.portfolio-root.portfolio-dark .bg-slate-100 {
+.portfolio-root.portfolio-dark .bg-slate-50\/70,
+.portfolio-root.portfolio-dark .bg-slate-100,
+.portfolio-root.portfolio-dark .bg-zinc-50,
+.portfolio-root.portfolio-dark .bg-zinc-100 {
   background-color: #1e293b !important;
   color: var(--pf-text) !important;
 }
 
+.portfolio-root.portfolio-dark h1,
+.portfolio-root.portfolio-dark h2,
+.portfolio-root.portfolio-dark h3,
+.portfolio-root.portfolio-dark h4,
+.portfolio-root.portfolio-dark strong,
+.portfolio-root.portfolio-dark label,
 .portfolio-root.portfolio-dark .text-slate-900,
 .portfolio-root.portfolio-dark .text-slate-800,
-.portfolio-root.portfolio-dark .text-slate-700 {
+.portfolio-root.portfolio-dark .text-slate-700,
+.portfolio-root.portfolio-dark .text-zinc-900,
+.portfolio-root.portfolio-dark .text-zinc-800,
+.portfolio-root.portfolio-dark .text-zinc-700,
+.portfolio-root.portfolio-dark .text-neutral-900,
+.portfolio-root.portfolio-dark .text-black {
   color: #f8fafc !important;
 }
 
+.portfolio-root.portfolio-dark p,
 .portfolio-root.portfolio-dark .text-slate-600,
-.portfolio-root.portfolio-dark .text-slate-500 {
+.portfolio-root.portfolio-dark .text-slate-500,
+.portfolio-root.portfolio-dark .text-zinc-600,
+.portfolio-root.portfolio-dark .text-zinc-500,
+.portfolio-root.portfolio-dark .text-neutral-600,
+.portfolio-root.portfolio-dark .text-neutral-500 {
   color: #94a3b8 !important;
 }
 
+.portfolio-root.portfolio-dark input,
+.portfolio-root.portfolio-dark textarea {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: var(--pf-border) !important;
+}
+
 .portfolio-root.portfolio-dark .border-slate-200,
-.portfolio-root.portfolio-dark .border-slate-100 {
+.portfolio-root.portfolio-dark .border-slate-100,
+.portfolio-root.portfolio-dark .border-zinc-200 {
   border-color: var(--pf-border) !important;
 }
 

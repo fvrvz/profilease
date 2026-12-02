@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class AppColors {
@@ -36,6 +37,13 @@ ThemeData buildAppTheme(Color accent, {Brightness brightness = Brightness.light}
     brightness: brightness,
     colorScheme: scheme,
     scaffoldBackgroundColor: bg,
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
     appBarTheme: AppBarTheme(
       backgroundColor: surface,
       foregroundColor: textPrimary,
@@ -149,23 +157,7 @@ class FadeSlideIn extends StatelessWidget {
   const FadeSlideIn({super.key, required this.child, this.index = 0});
 
   @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 240 + (index.clamp(0, 6) * 45)),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Transform.translate(
-            offset: Offset(0, (1 - value) * 10),
-            child: child,
-          ),
-        );
-      },
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => child;
 }
 
 class BrandLogo extends StatelessWidget {

@@ -17,6 +17,7 @@ class NotificationService {
   static const _soundChannel = MethodChannel('com.profilease/sound');
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   bool _initialized = false;
+  List<AlertToneOption>? _cachedTones;
 
   static const String _channelId = 'profilease_appointments';
   static const String _channelName = 'New Appointments';
@@ -65,7 +66,10 @@ class NotificationService {
     _initialized = true;
   }
 
-  Future<List<AlertToneOption>> listAvailableTones() async {
+  Future<List<AlertToneOption>> listAvailableTones({bool forceRefresh = false}) async {
+    if (!forceRefresh && _cachedTones != null) {
+      return _cachedTones!;
+    }
     final defaults = <AlertToneOption>[
       const AlertToneOption(
         id: 'native',
@@ -104,6 +108,7 @@ class NotificationService {
         sublabel: 'Visual notification without audio',
       ),
     );
+    _cachedTones = defaults;
     return defaults;
   }
 
