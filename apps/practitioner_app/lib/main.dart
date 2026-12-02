@@ -47,7 +47,7 @@ class PractitionerApp extends StatelessWidget {
       builder: (context, _) {
         final accent = _accentForTheme(state.profile?.theme);
         return MaterialApp(
-          title: 'Profilease Practitioner',
+          title: 'ProfilEase Desk',
           debugShowCheckedModeBanner: false,
           theme: buildAppTheme(accent, brightness: Brightness.light),
           darkTheme: buildAppTheme(accent, brightness: Brightness.dark),
