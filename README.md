@@ -18,7 +18,7 @@ Live instance: [profilease.byfaraaz.com](https://profilease.byfaraaz.com)
 ```text
 apps/
   web/                Angular app + Cloudflare Worker API (src/worker/)
-  practitioner_app/   Flutter practitioner portal app (iOS, Android, macOS)
+  practitioner_app/   Flutter practitioner portal app (iOS, Android, macOS, Windows)
   notifications/      NestJS notification worker
 libs/
   shared/types/       Shared TypeScript types & plan capabilities (@profilease/types)
@@ -36,7 +36,7 @@ flutter pub get
 flutter run
 ```
 
-When a GitHub Release is published, `.github/workflows/release-practitioner-app.yml` automatically runs `flutter analyze`, `flutter test`, builds the release Android APK, and attaches `profilease-practitioner-<tag>.apk` to the release.
+When a GitHub Release is published, `.github/workflows/release-practitioner-app.yml` automatically runs `flutter analyze`, `flutter test`, builds the release Android APK and Windows bundle, and attaches `profilease-practitioner-<tag>.apk` and `profilease-practitioner-windows-<tag>.zip` to the release.
 
 ## Local Development
 

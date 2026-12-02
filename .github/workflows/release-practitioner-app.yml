@@ -1,4 +1,4 @@
-name: Practitioner App CI & Android Release
+name: Practitioner App CI & Release (Android & Windows)
 
 on:
   push:
@@ -74,3 +74,44 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: apps/practitioner_app/profilease-practitioner-*.apk
+
+  build-windows:
+    name: Build Windows Release Bundle
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: apps/practitioner_app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Windows Release
+        run: flutter build windows --release
+
+      - name: Package Windows ZIP
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { "dev" }
+          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "profilease-practitioner-windows-$tag.zip" -Force
+
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: profilease-practitioner-windows
+          path: apps/practitioner_app/profilease-practitioner-windows-*.zip
+
+      - name: Attach Windows ZIP to GitHub Release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: apps/practitioner_app/profilease-practitioner-windows-*.zip

@@ -57,19 +57,25 @@ class NotificationService {
     _initialized = true;
   }
 
-  Future<void> playChime() async {
+  Future<void> playChime({String tone = 'chime'}) async {
+    if (tone == 'silent') return;
     try {
-      await _soundChannel.invokeMethod<void>('playChime');
+      await _soundChannel.invokeMethod<void>('playChime', {'tone': tone});
     } catch (_) {
       await SystemSound.play(SystemSoundType.alert);
     }
   }
 
-  Future<void> notifyNewAppointment(AppointmentItem appt, {bool playSound = true}) async {
+  Future<void> notifyNewAppointment(
+    AppointmentItem appt, {
+    bool playSound = true,
+    String tone = 'chime',
+  }) async {
     await init();
 
-    if (playSound) {
-      await playChime();
+    final shouldPlay = playSound && tone != 'silent';
+    if (shouldPlay) {
+      await playChime(tone: tone);
     }
 
     final details = NotificationDetails(
@@ -79,19 +85,21 @@ class NotificationService {
         channelDescription: _channelDescription,
         importance: Importance.max,
         priority: Priority.high,
-        playSound: playSound,
-        sound: playSound ? const RawResourceAndroidNotificationSound('appointment_chime') : null,
+        playSound: shouldPlay,
+        sound: shouldPlay && tone == 'chime'
+            ? const RawResourceAndroidNotificationSound('appointment_chime')
+            : null,
         enableVibration: true,
       ),
       iOS: DarwinNotificationDetails(
         presentAlert: true,
         presentBadge: true,
-        presentSound: playSound,
+        presentSound: shouldPlay,
       ),
       macOS: DarwinNotificationDetails(
         presentAlert: true,
         presentBadge: true,
-        presentSound: playSound,
+        presentSound: shouldPlay,
       ),
     );
 
@@ -103,7 +111,7 @@ class NotificationService {
     );
   }
 
-  Future<void> sendTestAlert() async {
+  Future<void> sendTestAlert({String tone = 'chime'}) async {
     await notifyNewAppointment(
       const AppointmentItem(
         id: 'test-alert',
@@ -115,11 +123,12 @@ class NotificationService {
         clientPhone: '+15550192',
         appointmentDate: 'Today',
         appointmentTime: '10:30 AM',
-        notes: 'Test notification with chime sound',
+        notes: 'Test notification with selected alert tone',
         status: 'pending',
         createdAt: '',
       ),
-      playSound: true,
+      playSound: tone != 'silent',
+      tone: tone,
     );
   }
 }

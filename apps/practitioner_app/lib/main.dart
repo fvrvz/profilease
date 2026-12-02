@@ -8,6 +8,7 @@ import 'screens/services_screen.dart';
 import 'services/notification_service.dart';
 import 'services/portal_state.dart';
 import 'ui/app_theme.dart';
+import 'ui/shadcn_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,7 +76,7 @@ class _PortalShellState extends State<PortalShell> {
   @override
   Widget build(BuildContext context) {
     final p = widget.state.profile;
-    final cs = Theme.of(context).colorScheme;
+    final s = ShadThemeData.of(context);
     final pending = widget.state.appointments.where((a) => a.status == 'pending').length;
     final initials = (p?.name.isNotEmpty ?? false) ? p!.name[0].toUpperCase() : 'P';
 
@@ -100,12 +101,12 @@ class _PortalShellState extends State<PortalShell> {
                   Text(
                     p?.name ?? 'Practitioner Portal',
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: s.textPrimary),
                   ),
                   Text(
                     p?.headline.isNotEmpty == true ? p!.headline : 'Profilease Portal',
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                    style: TextStyle(fontSize: 11, color: s.textMuted),
                   ),
                 ],
               ),
@@ -116,22 +117,28 @@ class _PortalShellState extends State<PortalShell> {
           IconButton(
             tooltip: 'Refresh Appointments',
             onPressed: () => widget.state.refreshAppointments(notifyNew: true),
-            icon: const Icon(Icons.refresh_rounded, size: 20),
+            icon: Icon(Icons.refresh_rounded, size: 20, color: s.textSecondary),
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 12, left: 2),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(999),
+            padding: const EdgeInsets.only(right: 14, left: 2),
+            child: GestureDetector(
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => AccountHubScreen(state: widget.state)),
               ),
-              child: CircleAvatar(
-                radius: 17,
-                backgroundColor: cs.primary.withValues(alpha: 0.14),
-                backgroundImage:
-                    (p?.avatarUrl.isNotEmpty ?? false) ? NetworkImage(p!.avatarUrl) : null,
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: s.accent.withValues(alpha: 0.14),
+                  border: Border.all(color: s.border),
+                  image: (p?.avatarUrl.isNotEmpty ?? false)
+                      ? DecorationImage(image: NetworkImage(p!.avatarUrl), fit: BoxFit.cover)
+                      : null,
+                ),
+                alignment: Alignment.center,
                 child: (p?.avatarUrl.isEmpty ?? true)
-                    ? Text(initials, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: cs.primary))
+                    ? Text(initials, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: s.accent))
                     : null,
               ),
             ),
@@ -143,47 +150,32 @@ class _PortalShellState extends State<PortalShell> {
         switchInCurve: Curves.easeOutCubic,
         child: KeyedSubtree(key: ValueKey(_tab), child: pages[_tab]),
       ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: Theme.of(context).dividerColor.withValues(alpha: 0.25))),
+      bottomNavigationBar: ShadBottomNav(
+        currentIndex: _tab,
+        onTap: (i) => setState(() => _tab = i),
+        items: [
+          ShadNavItem(
+            icon: Icons.calendar_month_outlined,
+            activeIcon: Icons.calendar_month_rounded,
+            label: 'Bookings',
+            badgeCount: pending,
           ),
-          child: NavigationBar(
-            selectedIndex: _tab,
-            onDestinationSelected: (i) => setState(() => _tab = i),
-            destinations: [
-              NavigationDestination(
-                icon: Badge(
-                  isLabelVisible: pending > 0,
-                  label: Text('$pending'),
-                  child: const Icon(Icons.calendar_month_outlined),
-                ),
-                selectedIcon: Badge(
-                  isLabelVisible: pending > 0,
-                  label: Text('$pending'),
-                  child: const Icon(Icons.calendar_month),
-                ),
-                label: 'Bookings',
-              ),
-              const NavigationDestination(
-                icon: Icon(Icons.bar_chart_outlined),
-                selectedIcon: Icon(Icons.bar_chart_rounded),
-                label: 'Analytics',
-              ),
-              const NavigationDestination(
-                icon: Icon(Icons.medical_services_outlined),
-                selectedIcon: Icon(Icons.medical_services),
-                label: 'Services',
-              ),
-              const NavigationDestination(
-                icon: Icon(Icons.schedule_outlined),
-                selectedIcon: Icon(Icons.schedule),
-                label: 'Hours',
-              ),
-            ],
+          const ShadNavItem(
+            icon: Icons.bar_chart_outlined,
+            activeIcon: Icons.bar_chart_rounded,
+            label: 'Analytics',
           ),
-        ),
+          const ShadNavItem(
+            icon: Icons.medical_services_outlined,
+            activeIcon: Icons.medical_services_rounded,
+            label: 'Services',
+          ),
+          const ShadNavItem(
+            icon: Icons.schedule_outlined,
+            activeIcon: Icons.schedule_rounded,
+            label: 'Hours',
+          ),
+        ],
       ),
     );
   }

@@ -14,7 +14,9 @@ class AppDelegate: FlutterAppDelegate {
       )
       channel.setMethodCallHandler { [weak self] call, result in
         if call.method == "playChime" {
-          self?.playChime()
+          let args = call.arguments as? [String: Any]
+          let tone = args?["tone"] as? String ?? "chime"
+          self?.playTone(tone)
           result(nil)
         } else {
           result(FlutterMethodNotImplemented)
@@ -23,9 +25,28 @@ class AppDelegate: FlutterAppDelegate {
     }
   }
 
-  private func playChime() {
+  private func playTone(_ tone: String) {
+    if tone == "native" {
+      if let sys = NSSound(named: "Glass") {
+        sys.play()
+      } else {
+        NSSound.beep()
+      }
+      return
+    }
+    if tone == "bell" {
+      if let sys = NSSound(named: "Ping") {
+        sys.play()
+      } else {
+        NSSound.beep()
+      }
+      return
+    }
     let key = FlutterDartProject.lookupKey(forAsset: "assets/sounds/appointment_chime.wav")
-    guard let path = Bundle.main.path(forResource: key, ofType: nil) else { return }
+    guard let path = Bundle.main.path(forResource: key, ofType: nil) else {
+      NSSound.beep()
+      return
+    }
     chimeSound?.stop()
     chimeSound = NSSound(contentsOfFile: path, byReference: true)
     chimeSound?.play()

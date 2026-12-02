@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../services/notification_service.dart';
 import '../services/portal_state.dart';
 import '../ui/app_theme.dart';
+import '../ui/shadcn_ui.dart';
 import 'gallery_profile_screen.dart';
 import 'studio_settings_screen.dart';
 
@@ -25,32 +26,42 @@ class AccountHubScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _openWebPlan(BuildContext context) async {
+    final cleanBase =
+        state.baseUrl.endsWith('/') ? state.baseUrl.substring(0, state.baseUrl.length - 1) : state.baseUrl;
+    final uri = Uri.parse('$cleanBase/portal/plan');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
   Future<void> _changePassword(BuildContext context) async {
     final curCtrl = TextEditingController();
     final newCtrl = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Change Password'),
+        title: const Text('Change Password', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: curCtrl,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Current Password'),
-            ),
+            ShadInput(label: 'Current Password', controller: curCtrl, obscureText: true),
             const SizedBox(height: 12),
-            TextField(
-              controller: newCtrl,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'New Password'),
-            ),
+            ShadInput(label: 'New Password', controller: newCtrl, obscureText: true),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Update')),
+          ShadButton(
+            label: 'Cancel',
+            variant: ShadButtonVariant.outline,
+            compact: true,
+            onPressed: () => Navigator.pop(ctx, false),
+          ),
+          ShadButton(
+            label: 'Update',
+            compact: true,
+            onPressed: () => Navigator.pop(ctx, true),
+          ),
         ],
       ),
     );
@@ -78,105 +89,133 @@ class AccountHubScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) {
+        final s = ShadThemeData.of(context);
         final p = state.profile;
         final initials = (p?.name.isNotEmpty ?? false) ? p!.name[0].toUpperCase() : 'P';
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Profile & Studio', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            title: Text('Profile & Studio',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: s.textPrimary)),
           ),
           body: AppPageContainer(
             children: [
               FadeSlideIn(
                 index: 0,
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 28,
-                          backgroundColor: cs.primary.withValues(alpha: 0.14),
-                          backgroundImage:
-                              (p?.avatarUrl.isNotEmpty ?? false) ? NetworkImage(p!.avatarUrl) : null,
-                          child: (p?.avatarUrl.isEmpty ?? true)
-                              ? Text(initials, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: cs.primary))
+                child: Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [s.accent, s.accent.withValues(alpha: 0.82)],
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.2),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 2),
+                          image: (p?.avatarUrl.isNotEmpty ?? false)
+                              ? DecorationImage(image: NetworkImage(p!.avatarUrl), fit: BoxFit.cover)
                               : null,
                         ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(p?.name ?? 'Practitioner',
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                              const SizedBox(height: 2),
-                              Text(p?.email ?? '', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
-                              const SizedBox(height: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: cs.primary.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Text(
-                                  '${(p?.plan ?? 'basic').toUpperCase()} PLAN',
-                                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: cs.primary),
-                                ),
+                        alignment: Alignment.center,
+                        child: (p?.avatarUrl.isEmpty ?? true)
+                            ? Text(initials,
+                                style: const TextStyle(
+                                    fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white))
+                            : null,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(p?.name ?? 'Practitioner',
+                                style: const TextStyle(
+                                    fontSize: 16.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                            const SizedBox(height: 2),
+                            Text(p?.email ?? '',
+                                style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.85))),
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(999),
                               ),
-                            ],
-                          ),
+                              child: Text(
+                                '${(p?.plan ?? 'basic').toUpperCase()} PLAN',
+                                style: const TextStyle(
+                                    fontSize: 10.5, fontWeight: FontWeight.w700, color: Colors.white),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
               const SizedBox(height: 14),
               FadeSlideIn(
                 index: 1,
-                child: Card(
+                child: ShadCard(
+                  padding: EdgeInsets.zero,
                   child: Column(
                     children: [
-                      ListTile(
-                        leading: Icon(Icons.person_outline, color: cs.primary),
-                        title: const Text('Edit Profile & Work Gallery', style: TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: const Text('Bio, location, contact info, and portfolio photos'),
-                        trailing: const Icon(Icons.chevron_right),
+                      _MenuRow(
+                        icon: Icons.person_outline,
+                        color: const Color(0xFF2563EB),
+                        title: 'Edit Profile & Work Gallery',
+                        subtitle: 'Bio, location, contact info, and portfolio photos',
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => Scaffold(
                               appBar: AppBar(
-                                title: const Text('Profile & Gallery',
-                                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                                title: Text('Profile & Gallery',
+                                    style: TextStyle(
+                                        fontSize: 16, fontWeight: FontWeight.w700, color: s.textPrimary)),
                               ),
                               body: GalleryProfileScreen(state: state),
                             ),
                           ),
                         ),
                       ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: Icon(Icons.palette_outlined, color: cs.primary),
-                        title: const Text('Theme & Appearance', style: TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: const Text('Brand accent color and Light / Dark mode'),
-                        trailing: const Icon(Icons.chevron_right),
+                      Divider(height: 1, color: s.border),
+                      _MenuRow(
+                        icon: Icons.palette_outlined,
+                        color: const Color(0xFF8B5CF6),
+                        title: 'Theme, Region & Formats',
+                        subtitle: 'Brand color, dark mode, currency, time & date format',
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => StudioSettingsScreen(state: state),
-                          ),
+                          MaterialPageRoute(builder: (_) => StudioSettingsScreen(state: state)),
                         ),
                       ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: Icon(Icons.open_in_new, color: cs.primary),
-                        title: const Text('View Live Portfolio', style: TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Text(p != null ? '/@${p.slug}' : ''),
+                      Divider(height: 1, color: s.border),
+                      _MenuRow(
+                        icon: Icons.open_in_new,
+                        color: const Color(0xFF0D9488),
+                        title: 'View Live Portfolio',
+                        subtitle: p != null ? '/@${p.slug}' : '',
                         onTap: () => _openLivePortfolio(context),
+                      ),
+                      Divider(height: 1, color: s.border),
+                      _MenuRow(
+                        icon: Icons.workspace_premium_outlined,
+                        color: const Color(0xFFEC4899),
+                        title: 'Plan & Billing',
+                        subtitle: 'Current: ${(p?.plan ?? 'basic').toUpperCase()} • Manage or upgrade on web',
+                        onTap: () => _openWebPlan(context),
                       ),
                     ],
                   ),
@@ -185,55 +224,87 @@ class AccountHubScreen extends StatelessWidget {
               const SizedBox(height: 14),
               FadeSlideIn(
                 index: 2,
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Text('Notifications & Sound',
-                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                        const SizedBox(height: 6),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Chime Sound on New Booking'),
-                          subtitle: const Text('Plays chime & sends notification when a booking arrives.'),
-                          value: state.soundEnabled,
-                          onChanged: state.setSoundEnabled,
-                        ),
-                        const SizedBox(height: 6),
-                        OutlinedButton.icon(
-                          onPressed: () async {
-                            await NotificationService.instance.sendTestAlert();
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Test notification & chime triggered!')),
-                              );
-                            }
-                          },
-                          icon: const Icon(Icons.notifications_active_outlined, size: 18),
-                          label: const Text('Test Notification & Chime'),
-                        ),
-                      ],
-                    ),
+                child: ShadCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ShadSwitchRow(
+                        title: 'Sound on New Booking',
+                        subtitle: 'Plays selected alert tone when a booking arrives.',
+                        value: state.soundEnabled,
+                        onChanged: state.setSoundEnabled,
+                      ),
+                      const SizedBox(height: 14),
+                      ShadSelect<String>(
+                        label: 'Notification Alert Tone',
+                        value: state.alertTone,
+                        options: const [
+                          ShadSelectOption(
+                            value: 'native',
+                            label: 'Default Phone Tone',
+                            sublabel: 'Native device notification alert',
+                          ),
+                          ShadSelectOption(
+                            value: 'chime',
+                            label: 'Profilease Chime',
+                            sublabel: 'Soft 3-note harmonic chime',
+                          ),
+                          ShadSelectOption(
+                            value: 'bell',
+                            label: 'System Bell / Ping',
+                            sublabel: 'Crisp phone bell tone',
+                          ),
+                          ShadSelectOption(
+                            value: 'silent',
+                            label: 'Silent (Banner Only)',
+                            sublabel: 'Visual notification without audio',
+                          ),
+                        ],
+                        onChanged: (tone) async {
+                          await state.setAlertTone(tone);
+                          if (tone != 'silent') {
+                            await NotificationService.instance.playChime(tone: tone);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      ShadButton(
+                        label: 'Test Notification & Tone',
+                        icon: Icons.notifications_active_outlined,
+                        variant: ShadButtonVariant.outline,
+                        fullWidth: true,
+                        onPressed: () async {
+                          await NotificationService.instance.sendTestAlert(tone: state.alertTone);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Test notification & alert tone triggered!')),
+                            );
+                          }
+                        },
+                      ),
+                    ],
                   ),
                 ),
               ),
               const SizedBox(height: 14),
               FadeSlideIn(
                 index: 3,
-                child: Card(
+                child: ShadCard(
+                  padding: EdgeInsets.zero,
                   child: Column(
                     children: [
-                      ListTile(
-                        leading: const Icon(Icons.lock_reset_outlined),
-                        title: const Text('Change Password'),
+                      _MenuRow(
+                        icon: Icons.lock_reset_outlined,
+                        color: const Color(0xFFF59E0B),
+                        title: 'Change Password',
                         onTap: () => _changePassword(context),
                       ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: Icon(Icons.logout, color: cs.error),
-                        title: Text('Sign Out', style: TextStyle(color: cs.error, fontWeight: FontWeight.w600)),
+                      Divider(height: 1, color: s.border),
+                      _MenuRow(
+                        icon: Icons.logout,
+                        color: s.danger,
+                        title: 'Sign Out',
+                        isDestructive: true,
                         onTap: () async {
                           Navigator.of(context).pop();
                           await state.logout();
@@ -247,6 +318,55 @@ class AccountHubScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String? subtitle;
+  final bool isDestructive;
+  final VoidCallback onTap;
+
+  const _MenuRow({
+    required this.icon,
+    required this.color,
+    required this.title,
+    this.subtitle,
+    this.isDestructive = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ShadThemeData.of(context);
+    final fg = isDestructive ? s.danger : s.textPrimary;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        child: Row(
+          children: [
+            ShadIconBox(icon: icon, color: color, size: 36),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: fg)),
+                  if (subtitle != null && subtitle!.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(subtitle!, style: TextStyle(fontSize: 12, color: s.textMuted)),
+                  ],
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, size: 20, color: s.textMuted),
+          ],
+        ),
+      ),
     );
   }
 }

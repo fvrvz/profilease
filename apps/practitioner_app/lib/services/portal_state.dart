@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/practitioner_models.dart';
+import '../ui/format_helpers.dart';
 import 'api_client.dart';
 import 'notification_service.dart';
 
@@ -10,7 +11,11 @@ class PortalState extends ChangeNotifier {
   static const _kProfileIdKey = 'pf_profile_id';
   static const _kBaseUrlKey = 'pf_base_url';
   static const _kSoundEnabledKey = 'pf_sound_enabled';
+  static const _kAlertToneKey = 'pf_alert_tone';
   static const _kDarkModeKey = 'pf_dark_mode';
+  static const _kTimeFormatKey = 'pf_time_format';
+  static const _kDateFormatKey = 'pf_date_format';
+  static const _kDisplayCurrencyKey = 'pf_display_currency';
   static const _kSeenApptIdsKey = 'pf_seen_appt_ids';
 
   final ProfileaseApiClient api = ProfileaseApiClient();
@@ -21,7 +26,11 @@ class PortalState extends ChangeNotifier {
   bool isLoading = false;
   bool isBusy = false;
   bool soundEnabled = true;
+  String alertTone = 'native';
   bool darkMode = false;
+  String timeFormat = '12h';
+  String dateFormat = detectDeviceDateFormat();
+  String displayCurrency = detectDeviceCurrency();
   AppointmentItem? latestNewAppointment;
   String? errorMessage;
 
@@ -38,7 +47,11 @@ class PortalState extends ChangeNotifier {
       api.baseUrl = savedUrl;
     }
     soundEnabled = prefs.getBool(_kSoundEnabledKey) ?? true;
+    alertTone = prefs.getString(_kAlertToneKey) ?? 'native';
     darkMode = prefs.getBool(_kDarkModeKey) ?? false;
+    timeFormat = prefs.getString(_kTimeFormatKey) ?? '12h';
+    dateFormat = prefs.getString(_kDateFormatKey) ?? detectDeviceDateFormat();
+    displayCurrency = prefs.getString(_kDisplayCurrencyKey) ?? detectDeviceCurrency();
     final seen = prefs.getStringList(_kSeenApptIdsKey) ?? const [];
     _seenAppointmentIds.addAll(seen);
 
@@ -80,6 +93,34 @@ class PortalState extends ChangeNotifier {
     darkMode = enabled;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kDarkModeKey, enabled);
+    notifyListeners();
+  }
+
+  Future<void> setAlertTone(String tone) async {
+    alertTone = tone;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kAlertToneKey, tone);
+    notifyListeners();
+  }
+
+  Future<void> setTimeFormat(String fmt) async {
+    timeFormat = fmt;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kTimeFormatKey, fmt);
+    notifyListeners();
+  }
+
+  Future<void> setDateFormat(String fmt) async {
+    dateFormat = fmt;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kDateFormatKey, fmt);
+    notifyListeners();
+  }
+
+  Future<void> setDisplayCurrency(String code) async {
+    displayCurrency = code;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kDisplayCurrencyKey, code);
     notifyListeners();
   }
 
@@ -154,6 +195,7 @@ class PortalState extends ChangeNotifier {
             await NotificationService.instance.notifyNewAppointment(
               appt,
               playSound: soundEnabled,
+              tone: alertTone,
             );
           }
           await _persistSeenIds();

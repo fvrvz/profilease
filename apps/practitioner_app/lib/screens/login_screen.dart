@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/portal_state.dart';
 import '../ui/app_theme.dart';
+import '../ui/shadcn_ui.dart';
 
 class LoginScreen extends StatefulWidget {
   final PortalState state;
@@ -60,20 +61,24 @@ class _LoginScreenState extends State<LoginScreen> {
     final sent = await showDialog<String?>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reset Password'),
-        content: TextField(
+        title: const Text('Reset Password', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+        content: ShadInput(
+          label: 'Account Email',
           controller: ctrl,
+          hint: 'you@example.com',
           keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(
-            labelText: 'Account Email',
-            hintText: 'you@example.com',
-          ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(
+          ShadButton(
+            label: 'Cancel',
+            variant: ShadButtonVariant.outline,
+            compact: true,
+            onPressed: () => Navigator.pop(ctx),
+          ),
+          ShadButton(
+            label: 'Send Reset Link',
+            compact: true,
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Send Reset Link'),
           ),
         ],
       ),
@@ -95,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final s = ShadThemeData.of(context);
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -103,132 +108,159 @@ class _LoginScreenState extends State<LoginScreen> {
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Row(
+                      const BrandLogo(size: 40),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const BrandLogo(size: 46),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
+                          Text(
+                            'Profilease',
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.4,
+                              color: s.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            'Practitioner Portal',
+                            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: s.textMuted),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  ShadCard(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Welcome back',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.4,
+                            color: s.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Sign in to manage bookings, services, and client schedules.',
+                          style: TextStyle(fontSize: 12.5, color: s.textMuted, height: 1.4),
+                        ),
+                        const SizedBox(height: 20),
+                        if (_error != null) ...[
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: s.danger.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: s.danger.withValues(alpha: 0.25)),
+                            ),
+                            child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Profilease Portal',
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.3,
-                                    color: AppColors.textPrimary,
+                                Icon(Icons.error_outline, size: 17, color: s.danger),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _error!,
+                                    style: TextStyle(color: s.danger, fontSize: 12.5, fontWeight: FontWeight.w500),
                                   ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Practitioner & Business App',
-                                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                                 ),
                               ],
                             ),
                           ),
+                          const SizedBox(height: 16),
                         ],
-                      ),
-                      const SizedBox(height: 24),
-                      if (_error != null) ...[
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFEF2F2),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFFECACA)),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(Icons.error_outline, size: 18, color: Color(0xFFDC2626)),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  _error!,
-                                  style: const TextStyle(color: Color(0xFF991B1B), fontSize: 12.5),
-                                ),
-                              ),
-                            ],
-                          ),
+                        ShadInput(
+                          label: 'Email Address',
+                          controller: _emailCtrl,
+                          hint: 'you@clinic.com',
+                          keyboardType: TextInputType.emailAddress,
+                          prefix: Icon(Icons.email_outlined, size: 17, color: s.textMuted),
                         ),
-                        const SizedBox(height: 16),
-                      ],
-                      TextField(
-                        controller: _emailCtrl,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          labelText: 'Email Address',
-                          prefixIcon: Icon(Icons.email_outlined, size: 19),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      TextField(
-                        controller: _passCtrl,
-                        obscureText: _obscure,
-                        onSubmitted: (_) => _submit(),
-                        decoration: InputDecoration(
-                          labelText: 'Password',
-                          prefixIcon: const Icon(Icons.lock_outline, size: 19),
-                          suffixIcon: IconButton(
+                        const SizedBox(height: 14),
+                        ShadInput(
+                          label: 'Password',
+                          controller: _passCtrl,
+                          hint: '••••••••',
+                          obscureText: _obscure,
+                          onSubmitted: (_) => _submit(),
+                          prefix: Icon(Icons.lock_outline, size: 17, color: s.textMuted),
+                          suffix: IconButton(
                             onPressed: () => setState(() => _obscure = !_obscure),
                             icon: Icon(
                               _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                              size: 19,
+                              size: 17,
+                              color: s.textMuted,
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: _forgotPassword,
-                          child: const Text('Forgot password?', style: TextStyle(fontSize: 12.5)),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      FilledButton(
-                        onPressed: widget.state.isLoading ? null : _submit,
-                        child: widget.state.isLoading
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                              )
-                            : const Text('Sign In to Portal'),
-                      ),
-                      const SizedBox(height: 12),
-                      Center(
-                        child: TextButton.icon(
-                          onPressed: () => setState(() => _showServer = !_showServer),
-                          icon: const Icon(Icons.dns_outlined, size: 15),
-                          label: Text(
-                            _showServer ? 'Hide Server URL' : 'Server Settings',
-                            style: const TextStyle(fontSize: 12.5),
-                          ),
-                        ),
-                      ),
-                      if (_showServer) ...[
                         const SizedBox(height: 8),
-                        TextField(
-                          controller: _urlCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Portal Server URL',
-                            hintText: 'https://profilease.byfaraaz.com',
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: GestureDetector(
+                            onTap: _forgotPassword,
+                            child: Text(
+                              'Forgot password?',
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: s.accent),
+                            ),
                           ),
                         ),
+                        const SizedBox(height: 18),
+                        ShadButton(
+                          label: 'Sign In',
+                          icon: Icons.arrow_forward_rounded,
+                          loading: widget.state.isLoading,
+                          fullWidth: true,
+                          onPressed: _submit,
+                        ),
+                        const SizedBox(height: 10),
+                        Center(
+                          child: ShadButton(
+                            label: _showServer ? 'Hide Server URL' : 'Server Settings',
+                            icon: Icons.dns_outlined,
+                            variant: ShadButtonVariant.ghost,
+                            compact: true,
+                            onPressed: () => setState(() => _showServer = !_showServer),
+                          ),
+                        ),
+                        if (_showServer) ...[
+                          const SizedBox(height: 10),
+                          ShadInput(
+                            label: 'Portal Server URL',
+                            controller: _urlCtrl,
+                            hint: 'https://profilease.byfaraaz.com',
+                          ),
+                        ],
                       ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.verified_user_outlined, size: 14, color: s.textMuted),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Synced in real time with your live portfolio',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11.5, color: s.textMuted),
+                        ),
+                      ),
                     ],
                   ),
-                ),
+                ],
               ),
             ),
           ),

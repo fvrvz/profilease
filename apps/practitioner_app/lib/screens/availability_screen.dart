@@ -2,19 +2,21 @@ import 'package:flutter/material.dart';
 import '../models/practitioner_models.dart';
 import '../services/portal_state.dart';
 import '../ui/app_theme.dart';
+import '../ui/format_helpers.dart';
+import '../ui/shadcn_ui.dart';
 
-const _timezoneOptions = <(String, String)>[
-  ('America/New_York', '(UTC-05:00) Eastern Time (US & Canada)'),
-  ('America/Chicago', '(UTC-06:00) Central Time (US & Canada)'),
-  ('America/Denver', '(UTC-07:00) Mountain Time (US & Canada)'),
-  ('America/Los_Angeles', '(UTC-08:00) Pacific Time (US & Canada)'),
-  ('Europe/London', '(UTC+00:00) London / GMT'),
-  ('Europe/Paris', '(UTC+01:00) Central European Time'),
-  ('Asia/Dubai', '(UTC+04:00) Dubai / Gulf Standard Time'),
-  ('Asia/Kolkata', '(UTC+05:30) India Standard Time'),
-  ('Asia/Singapore', '(UTC+08:00) Singapore Time'),
-  ('Asia/Tokyo', '(UTC+09:00) Tokyo / Japan Time'),
-  ('Australia/Sydney', '(UTC+10:00) Sydney Time'),
+const _timezoneOptions = <ShadSelectOption<String>>[
+  ShadSelectOption(value: 'America/New_York', label: '(UTC-05:00) Eastern Time', sublabel: 'New York, Toronto'),
+  ShadSelectOption(value: 'America/Chicago', label: '(UTC-06:00) Central Time', sublabel: 'Chicago, Dallas'),
+  ShadSelectOption(value: 'America/Denver', label: '(UTC-07:00) Mountain Time', sublabel: 'Denver, Phoenix'),
+  ShadSelectOption(value: 'America/Los_Angeles', label: '(UTC-08:00) Pacific Time', sublabel: 'Los Angeles, Seattle'),
+  ShadSelectOption(value: 'Europe/London', label: '(UTC+00:00) London / GMT', sublabel: 'London, Dublin'),
+  ShadSelectOption(value: 'Europe/Paris', label: '(UTC+01:00) Central European Time', sublabel: 'Paris, Berlin'),
+  ShadSelectOption(value: 'Asia/Dubai', label: '(UTC+04:00) Gulf Standard Time', sublabel: 'Dubai, Abu Dhabi'),
+  ShadSelectOption(value: 'Asia/Kolkata', label: '(UTC+05:30) India Standard Time', sublabel: 'Mumbai, New Delhi'),
+  ShadSelectOption(value: 'Asia/Singapore', label: '(UTC+08:00) Singapore Time', sublabel: 'Singapore, Kuala Lumpur'),
+  ShadSelectOption(value: 'Asia/Tokyo', label: '(UTC+09:00) Japan Standard Time', sublabel: 'Tokyo, Osaka'),
+  ShadSelectOption(value: 'Australia/Sydney', label: '(UTC+10:00) Sydney Time', sublabel: 'Sydney, Melbourne'),
 ];
 
 class AvailabilityScreen extends StatefulWidget {
@@ -28,8 +30,8 @@ class AvailabilityScreen extends StatefulWidget {
 
 class _AvailabilityScreenState extends State<AvailabilityScreen> {
   late TextEditingController _countryCtrl;
-  late TextEditingController _currencyCtrl;
   late TextEditingController _noteCtrl;
+  late String _currency;
   late String _timezone;
   late List<DayAvailability> _schedule;
   late List<String> _blockedDates;
@@ -39,7 +41,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
     super.initState();
     final p = widget.state.profile;
     _countryCtrl = TextEditingController(text: p?.country ?? 'United States');
-    _currencyCtrl = TextEditingController(text: p?.currency ?? 'USD');
+    _currency = p?.currency ?? widget.state.displayCurrency;
     _noteCtrl = TextEditingController(text: p?.timingsNote ?? '');
     _timezone = p?.timezone ?? 'America/New_York';
     _schedule = (p?.availability.isNotEmpty ?? false)
@@ -59,7 +61,6 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
   @override
   void dispose() {
     _countryCtrl.dispose();
-    _currencyCtrl.dispose();
     _noteCtrl.dispose();
     super.dispose();
   }
@@ -100,7 +101,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
     try {
       await widget.state.updateProfile({
         'country': _countryCtrl.text.trim(),
-        'currency': _currencyCtrl.text.trim().toUpperCase(),
+        'currency': _currency,
         'timezone': _timezone,
         'timingsNote': _noteCtrl.text.trim(),
         'availability': _schedule.map((e) => e.toJson()).toList(),
@@ -120,107 +121,134 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tzValues = _timezoneOptions.map((e) => e.$1).toList();
+    final s = ShadThemeData.of(context);
+    final tzValues = _timezoneOptions.map((e) => e.value).toList();
     final dropdownValue = tzValues.contains(_timezone) ? _timezone : tzValues.first;
 
     return AppPageContainer(
       children: [
-        Card(
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: cs.outlineVariant),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
+        FadeSlideIn(
+          index: 0,
+          child: ShadCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Regional & Currency', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _countryCtrl,
-                        decoration: const InputDecoration(labelText: 'Country'),
-                      ),
-                    ),
+                    const ShadIconBox(icon: Icons.public_rounded, color: Color(0xFF2563EB)),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: TextField(
-                        controller: _currencyCtrl,
-                        decoration: const InputDecoration(labelText: 'Currency (USD, INR...)'),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Regional & Currency',
+                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5, color: s.textPrimary)),
+                          Text('Country, billing currency, and timezone',
+                              style: TextStyle(fontSize: 12, color: s.textMuted)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(child: ShadInput(label: 'Country', controller: _countryCtrl)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ShadSelect<String>(
+                        label: 'Currency',
+                        value: currencyOptions.any((c) => c.value == _currency) ? _currency : 'USD',
+                        options: currencyOptions,
+                        searchable: true,
+                        onChanged: (v) => setState(() => _currency = v),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: dropdownValue,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Operating Timezone'),
-                  items: [
-                    for (final tz in _timezoneOptions)
-                      DropdownMenuItem(value: tz.$1, child: Text(tz.$2, overflow: TextOverflow.ellipsis)),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) setState(() => _timezone = v);
-                  },
+                ShadSelect<String>(
+                  label: 'Operating Timezone',
+                  value: dropdownValue,
+                  options: _timezoneOptions,
+                  searchable: true,
+                  onChanged: (v) => setState(() => _timezone = v),
                 ),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: _noteCtrl,
-                  decoration: const InputDecoration(labelText: 'General Timings Notice'),
-                ),
+                ShadInput(label: 'General Timings Notice', controller: _noteCtrl),
               ],
             ),
           ),
         ),
         const SizedBox(height: 14),
-        Card(
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: cs.outlineVariant),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
+        FadeSlideIn(
+          index: 1,
+          child: ShadCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Weekly Hours', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const ShadIconBox(icon: Icons.schedule_rounded, color: Color(0xFF0D9488)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Weekly Practice Hours',
+                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5, color: s.textPrimary)),
+                          Text('Toggle active days and tap times to edit',
+                              style: TextStyle(fontSize: 12, color: s.textMuted)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 for (var i = 0; i < _schedule.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    decoration: BoxDecoration(
+                      border: i < _schedule.length - 1 ? Border(bottom: BorderSide(color: s.border)) : null,
+                    ),
                     child: Row(
                       children: [
-                        Checkbox(
+                        ShadMiniSwitch(
                           value: _schedule[i].enabled,
                           onChanged: (v) => setState(() {
-                            _schedule[i] = _schedule[i].copyWith(enabled: v ?? false);
+                            _schedule[i] = _schedule[i].copyWith(enabled: v);
                           }),
                         ),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             _schedule[i].day,
                             style: TextStyle(
+                              fontSize: 13.5,
                               fontWeight: FontWeight.w600,
-                              color: _schedule[i].enabled ? null : cs.outline,
+                              color: _schedule[i].enabled ? s.textPrimary : s.textMuted,
                             ),
                           ),
                         ),
-                        TextButton(
-                          onPressed: _schedule[i].enabled ? () => _pickTime(i, true) : null,
-                          child: Text(_schedule[i].startTime),
-                        ),
-                        const Text('–'),
-                        TextButton(
-                          onPressed: _schedule[i].enabled ? () => _pickTime(i, false) : null,
-                          child: Text(_schedule[i].endTime),
-                        ),
+                        if (_schedule[i].enabled) ...[
+                          ShadButton(
+                            label: formatDisplayTime(_schedule[i].startTime, widget.state.timeFormat),
+                            variant: ShadButtonVariant.outline,
+                            compact: true,
+                            onPressed: () => _pickTime(i, true),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 5),
+                            child: Text('–', style: TextStyle(fontSize: 12, color: s.textMuted)),
+                          ),
+                          ShadButton(
+                            label: formatDisplayTime(_schedule[i].endTime, widget.state.timeFormat),
+                            variant: ShadButtonVariant.outline,
+                            compact: true,
+                            onPressed: () => _pickTime(i, false),
+                          ),
+                        ] else
+                          const ShadBadge(text: 'Closed'),
                       ],
                     ),
                   ),
@@ -229,41 +257,65 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        Card(
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: cs.outlineVariant),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
+        FadeSlideIn(
+          index: 2,
+          child: ShadCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
-                    const Expanded(
-                      child: Text('Holidays & Blocked Dates', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    const ShadIconBox(icon: Icons.event_busy_rounded, color: Color(0xFFF59E0B)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Holidays & Blocked Dates',
+                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5, color: s.textPrimary)),
+                          Text('Days off when no slots can be booked',
+                              style: TextStyle(fontSize: 12, color: s.textMuted)),
+                        ],
+                      ),
                     ),
-                    TextButton.icon(
+                    ShadButton(
+                      label: 'Block',
+                      icon: Icons.add,
+                      variant: ShadButtonVariant.outline,
+                      compact: true,
                       onPressed: _addBlockedDate,
-                      icon: const Icon(Icons.add),
-                      label: const Text('Block Date'),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 if (_blockedDates.isEmpty)
-                  Text('No blocked dates configured.', style: TextStyle(color: cs.onSurfaceVariant))
+                  Text('No blocked dates configured.', style: TextStyle(fontSize: 12.5, color: s.textMuted))
                 else
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
                       for (final d in _blockedDates)
-                        Chip(
-                          label: Text(d),
-                          onDeleted: () => setState(() => _blockedDates.remove(d)),
+                        GestureDetector(
+                          onTap: () => setState(() => _blockedDates.remove(d)),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: s.muted,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: s.border),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(formatDisplayDate(d, widget.state.dateFormat),
+                                    style: TextStyle(
+                                        fontSize: 12, fontWeight: FontWeight.w500, color: s.textPrimary)),
+                                const SizedBox(width: 6),
+                                Icon(Icons.close, size: 13, color: s.textMuted),
+                              ],
+                            ),
+                          ),
                         ),
                     ],
                   ),
@@ -272,10 +324,12 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
           ),
         ),
         const SizedBox(height: 18),
-        FilledButton.icon(
-          onPressed: widget.state.isBusy ? null : _saveAll,
-          icon: const Icon(Icons.save_outlined),
-          label: const Text('Save Availability & Settings'),
+        ShadButton(
+          label: 'Save Availability & Settings',
+          icon: Icons.save_outlined,
+          fullWidth: true,
+          loading: widget.state.isBusy,
+          onPressed: _saveAll,
         ),
       ],
     );

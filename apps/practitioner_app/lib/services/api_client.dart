@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../models/practitioner_models.dart';
 
@@ -127,17 +128,29 @@ class ProfileaseApiClient {
     return UserProfile.fromJson(data);
   }
 
-  Future<String> uploadMedia(String filePath, String profileId) async {
-    final req = http.MultipartRequest('POST', _uri('/api/media/upload'));
-    if (token != null && token!.isNotEmpty) {
-      req.headers['Authorization'] = 'Bearer $token';
-    }
-    req.fields['profileId'] = profileId;
-    req.files.add(await http.MultipartFile.fromPath('file', filePath));
-    final streamed = await req.send();
-    final res = await http.Response.fromStream(streamed);
+  Future<String> uploadMedia(String filePath, String profileId, {String folder = 'gallery'}) async {
+    final bytes = await File(filePath).readAsBytes();
+    final lower = filePath.toLowerCase();
+    final mimeType = lower.endsWith('.png')
+        ? 'image/png'
+        : lower.endsWith('.webp')
+            ? 'image/webp'
+            : 'image/jpeg';
+    final b64 = 'data:$mimeType;base64,${base64Encode(bytes)}';
+    final filename = filePath.split(Platform.pathSeparator).last;
+
+    final res = await http.post(
+      _uri('/api/upload'),
+      headers: _headers(),
+      body: jsonEncode({
+        'imageBase64': b64,
+        'filename': filename,
+        'mimeType': mimeType,
+        'folder': folder,
+      }),
+    );
     final data = _decodeResponse(res) as Map<String, dynamic>;
-    return (data['url'] ?? '').toString();
+    return (data['url'] ?? data['imageUrl'] ?? '').toString();
   }
 
   Future<void> changePassword({
