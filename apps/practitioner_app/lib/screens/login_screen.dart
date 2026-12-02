@@ -120,7 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Profilease',
+                            'ProfilEase Desk',
                             style: TextStyle(
                               fontSize: 19,
                               fontWeight: FontWeight.w800,
@@ -129,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                           Text(
-                            'Practitioner Portal',
+                            'Practitioner Workspace',
                             style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: s.textMuted),
                           ),
                         ],

@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.profilease" "\0"
-            VALUE "FileDescription", "practitioner_app" "\0"
+            VALUE "FileDescription", "ProfilEase Desk" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "practitioner_app" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.profilease. All rights reserved." "\0"
             VALUE "OriginalFilename", "practitioner_app.exe" "\0"
-            VALUE "ProductName", "practitioner_app" "\0"
+            VALUE "ProductName", "ProfilEase Desk" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
