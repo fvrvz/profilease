@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../services/background_monitor_service.dart';
 import '../services/notification_service.dart';
 import '../services/portal_state.dart';
 import '../ui/app_theme.dart';
@@ -198,6 +199,8 @@ class AccountHubScreen extends StatelessWidget {
                           }
                         },
                       ),
+                      const SizedBox(height: 12),
+                      _BackgroundPermissionTile(),
                     ],
                   ),
                 ),
@@ -287,6 +290,76 @@ class _MenuRow extends StatelessWidget {
               ),
             ),
             Icon(Icons.chevron_right_rounded, size: 20, color: s.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BackgroundPermissionTile extends StatefulWidget {
+  @override
+  State<_BackgroundPermissionTile> createState() => _BackgroundPermissionTileState();
+}
+
+class _BackgroundPermissionTileState extends State<_BackgroundPermissionTile> {
+  bool? _unrestricted;
+
+  @override
+  void initState() {
+    super.initState();
+    _check();
+  }
+
+  Future<void> _check() async {
+    final ok = await BackgroundMonitorService.isIgnoringBatteryOptimizations();
+    if (mounted) setState(() => _unrestricted = ok);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ShadThemeData.of(context);
+    final isOk = _unrestricted ?? true;
+    return InkWell(
+      onTap: () async {
+        await BackgroundMonitorService.requestIgnoreBatteryOptimizations();
+        await Future.delayed(const Duration(milliseconds: 600));
+        await _check();
+      },
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: isOk ? s.success.withValues(alpha: 0.08) : s.warning.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: isOk ? s.success.withValues(alpha: 0.25) : s.warning.withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              isOk ? Icons.verified_user_outlined : Icons.battery_alert_outlined,
+              size: 18,
+              color: isOk ? s.success : s.warning,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isOk ? 'Background Running Allowed' : 'Allow Background Running',
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: s.textPrimary),
+                  ),
+                  Text(
+                    isOk
+                        ? 'Live booking alerts stay active even when minimized.'
+                        : 'Tap to disable battery restrictions for instant alerts.',
+                    style: TextStyle(fontSize: 11, color: s.textMuted),
+                  ),
+                ],
+              ),
+            ),
+            if (!isOk) Icon(Icons.chevron_right_rounded, size: 18, color: s.warning),
           ],
         ),
       ),
