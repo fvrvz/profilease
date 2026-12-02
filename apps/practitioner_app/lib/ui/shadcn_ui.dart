@@ -31,6 +31,7 @@ class ShadCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry? margin;
   final VoidCallback? onTap;
+  final bool gradientTint;
 
   const ShadCard({
     super.key,
@@ -38,6 +39,7 @@ class ShadCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(18),
     this.margin,
     this.onTap,
+    this.gradientTint = false,
   });
 
   @override
@@ -46,7 +48,14 @@ class ShadCard extends StatelessWidget {
     final box = Container(
       margin: margin,
       decoration: BoxDecoration(
-        color: s.card,
+        color: gradientTint ? null : s.card,
+        gradient: gradientTint
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [s.accent.withValues(alpha: s.isDark ? 0.10 : 0.05), s.card],
+              )
+            : null,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: s.border),
         boxShadow: s.isDark
@@ -154,10 +163,11 @@ class ShadButton extends StatelessWidget {
       ],
     );
 
+    final isPrimary = variant == ShadButtonVariant.primary;
     return Opacity(
       opacity: disabled ? 0.55 : 1.0,
       child: Material(
-        color: bg,
+        color: isPrimary ? Colors.transparent : bg,
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
@@ -166,8 +176,24 @@ class ShadButton extends StatelessWidget {
             width: fullWidth ? double.infinity : null,
             padding: pad,
             decoration: BoxDecoration(
+              gradient: isPrimary
+                  ? LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [s.accent, Color.lerp(s.accent, Colors.black, 0.14)!],
+                    )
+                  : null,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: borderColor),
+              boxShadow: isPrimary && !disabled
+                  ? [
+                      BoxShadow(
+                        color: s.accent.withValues(alpha: 0.22),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                  : null,
             ),
             child: content,
           ),
