@@ -18,12 +18,25 @@ Live instance: [profilease.byfaraaz.com](https://profilease.byfaraaz.com)
 ```text
 apps/
   web/                Angular app + Cloudflare Worker API (src/worker/)
+  practitioner_app/   Flutter practitioner portal app (iOS, Android, macOS, Windows)
   notifications/      NestJS notification worker
 libs/
   shared/types/       Shared TypeScript types & plan capabilities (@profilease/types)
 migrations/           D1 SQL migrations (0001 .. 0010)
 wrangler.jsonc        Cloudflare Worker & D1 configuration
 ```
+
+## Practitioner Mobile App (Flutter)
+
+Practitioners can manage appointments, services, availability, gallery photos, profile details, and themes from the Flutter app in `apps/practitioner_app/`, with live booking polling, OS notifications, and chime alerts:
+
+```bash
+cd apps/practitioner_app
+flutter pub get
+flutter run
+```
+
+When a GitHub Release is published, `.github/workflows/release-practitioner-app.yml` automatically runs `flutter analyze`, `flutter test`, builds the release Android APK and Windows bundle, and attaches `profilease-practitioner-<tag>.apk` and `profilease-practitioner-windows-<tag>.zip` to the release.
 
 ## Local Development
 

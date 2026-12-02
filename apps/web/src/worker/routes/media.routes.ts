@@ -21,9 +21,17 @@ mediaRoutes.post('/upload', async (c) => {
   const raw = body.imageBase64;
   const matches = raw.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
   const mimeType = matches ? matches[1] : body.mimeType || 'image/webp';
+  const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+  if (!allowedMimes.includes(mimeType.toLowerCase())) {
+    return c.json({ error: 'Unsupported image format. Use JPEG, PNG, WebP, or GIF.' }, 400);
+  }
   const base64Data = matches ? matches[2] : raw;
 
   const binaryString = atob(base64Data);
+  const maxBytes = 4 * 1024 * 1024;
+  if (binaryString.length > maxBytes) {
+    return c.json({ error: 'Image exceeds 4 MB limit. Please compress before uploading.' }, 413);
+  }
   const buffer = new Uint8Array(binaryString.length);
   for (let i = 0; i < binaryString.length; i++) {
     buffer[i] = binaryString.charCodeAt(i);

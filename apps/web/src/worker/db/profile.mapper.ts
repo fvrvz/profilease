@@ -1,5 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm';
 import type { DrizzleD1Database } from 'drizzle-orm/d1';
+import { getPlanCapabilities } from '@profilease/types';
 import { availabilities, galleryItems, services, type ProfileRecord } from './schema';
 import type * as schema from './schema';
 import type { SocialLinkItem, TestimonialItem } from '../types';
@@ -77,6 +78,7 @@ export async function formatProfileWithRelations(
       row.subscriptionPlan === 'mid' || row.subscriptionPlan === 'pro'
         ? row.subscriptionPlan
         : 'basic',
+    capabilities: getPlanCapabilities(row.subscriptionPlan),
     subscriptionStatus: row.subscriptionStatus || 'active',
     layoutVariant: row.layoutVariant || 'classic',
     viewMode: row.viewMode || 'portfolio',
