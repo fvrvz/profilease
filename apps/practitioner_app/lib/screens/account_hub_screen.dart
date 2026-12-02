@@ -314,6 +314,13 @@ class AccountHubScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 18),
+              Center(
+                child: Text(
+                  'ProfilEase Desk • v1.7.2',
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: s.textMuted),
+                ),
+              ),
             ],
           ),
         );
