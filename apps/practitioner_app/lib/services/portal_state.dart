@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/practitioner_models.dart';
 import '../ui/format_helpers.dart';
 import 'api_client.dart';
+import 'background_monitor_service.dart';
 import 'notification_service.dart';
 
 class PortalState extends ChangeNotifier {
@@ -96,8 +97,11 @@ class PortalState extends ChangeNotifier {
       initialized = true;
       notifyListeners();
 
-      // Background refresh (stale-while-revalidate)
+      // Start foreground polling & background monitor immediately
+      _startPolling();
+      unawaited(NotificationService.instance.init());
       unawaited(NotificationService.instance.listAvailableTones());
+      unawaited(BackgroundMonitorService.start());
       unawaited(_syncSessionInBackground(profileId));
       return;
     }
@@ -111,7 +115,7 @@ class PortalState extends ChangeNotifier {
       final fresh = await api.getMe(profileId);
       profile = fresh;
       await _cacheProfile(fresh);
-      await refreshAppointments(notifyNew: false);
+      await refreshAppointments(notifyNew: _seenAppointmentIds.isNotEmpty);
       _startPolling();
       notifyListeners();
     } catch (e) {
@@ -217,6 +221,7 @@ class PortalState extends ChangeNotifier {
       await refreshAppointments(notifyNew: false);
       await NotificationService.instance.init();
       unawaited(NotificationService.instance.listAvailableTones());
+      unawaited(BackgroundMonitorService.start());
       _startPolling();
     } catch (e) {
       errorMessage = e.toString();
@@ -230,6 +235,7 @@ class PortalState extends ChangeNotifier {
   Future<void> logout() async {
     _pollTimer?.cancel();
     _pollTimer = null;
+    unawaited(BackgroundMonitorService.stop());
     api.token = null;
     profile = null;
     appointments = const [];
@@ -262,27 +268,39 @@ class PortalState extends ChangeNotifier {
     if (p == null) return;
     try {
       final list = await api.getAppointments(p.id);
+      List<AppointmentItem> incoming = const [];
+
       if (_seenAppointmentIds.isEmpty && !notifyNew) {
         _seenAppointmentIds.addAll(list.map((a) => a.id));
         await _persistSeenIds();
       } else if (notifyNew) {
-        final incoming = list.where((a) => !_seenAppointmentIds.contains(a.id)).toList();
+        final prefs = await SharedPreferences.getInstance();
+        final persistedSeen = prefs.getStringList(_kSeenApptIdsKey);
+        if (persistedSeen != null) {
+          _seenAppointmentIds.addAll(persistedSeen);
+        }
+        incoming = list.where((a) => !_seenAppointmentIds.contains(a.id)).toList();
         if (incoming.isNotEmpty) {
           for (final appt in incoming) {
             _seenAppointmentIds.add(appt.id);
             latestNewAppointment = appt;
-            await NotificationService.instance.notifyNewAppointment(
-              appt,
-              playSound: soundEnabled,
-              tone: alertTone,
-            );
           }
           await _persistSeenIds();
         }
       }
+
+      // Always update appointments & UI state first before firing notifications
       appointments = list;
       await _cacheAppointments(list);
       notifyListeners();
+
+      for (final appt in incoming) {
+        await NotificationService.instance.notifyNewAppointment(
+          appt,
+          playSound: soundEnabled,
+          tone: alertTone,
+        );
+      }
     } catch (e) {
       debugPrint('Appointment poll error: $e');
     }

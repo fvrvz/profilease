@@ -22,6 +22,10 @@ class NotificationService {
   static const String _channelId = 'profilease_appointments';
   static const String _channelName = 'New Appointments';
   static const String _channelDescription = 'Alerts and sound chime when a client books a slot.';
+  static const String _silentChannelId = 'profilease_appointments_custom';
+  static const String _silentChannelName = 'New Appointments (Custom Tone)';
+  static const String bgChannelId = 'profilease_background_sync';
+  static const String bgChannelName = 'Live Booking Alerts';
 
   Future<void> init() async {
     if (_initialized) return;
@@ -53,6 +57,27 @@ class NotificationService {
           playSound: true,
           sound: RawResourceAndroidNotificationSound('appointment_chime'),
           enableVibration: true,
+        ),
+      );
+      await androidImpl.createNotificationChannel(
+        const AndroidNotificationChannel(
+          _silentChannelId,
+          _silentChannelName,
+          description: 'Visual alerts when using custom or system notification tones.',
+          importance: Importance.max,
+          playSound: false,
+          enableVibration: true,
+        ),
+      );
+      await androidImpl.createNotificationChannel(
+        const AndroidNotificationChannel(
+          bgChannelId,
+          bgChannelName,
+          description: 'Keeps live booking notifications active in the background.',
+          importance: Importance.low,
+          playSound: false,
+          enableVibration: false,
+          showBadge: false,
         ),
       );
     }
@@ -126,26 +151,27 @@ class NotificationService {
     bool playSound = true,
     String tone = 'chime',
   }) async {
-    await init();
+    try {
+      await init();
+    } catch (_) {}
 
     final shouldPlay = playSound && tone != 'silent';
     if (shouldPlay) {
-      await playChime(tone: tone);
+      try {
+        await playChime(tone: tone);
+      } catch (_) {}
     }
 
+    final useBuiltInChimeChannel = shouldPlay && tone == 'chime';
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
-        _channelId,
-        _channelName,
+        useBuiltInChimeChannel ? _channelId : _silentChannelId,
+        useBuiltInChimeChannel ? _channelName : _silentChannelName,
         channelDescription: _channelDescription,
         importance: Importance.max,
         priority: Priority.high,
-        playSound: shouldPlay,
-        sound: shouldPlay && tone == 'chime'
-            ? const RawResourceAndroidNotificationSound('appointment_chime')
-            : (shouldPlay && tone.startsWith('content://')
-                ? UriAndroidNotificationSound(tone)
-                : null),
+        playSound: useBuiltInChimeChannel,
+        sound: useBuiltInChimeChannel ? const RawResourceAndroidNotificationSound('appointment_chime') : null,
         enableVibration: true,
       ),
       iOS: DarwinNotificationDetails(
@@ -160,12 +186,14 @@ class NotificationService {
       ),
     );
 
-    await _plugin.show(
-      id: appt.id.hashCode & 0x7fffffff,
-      title: 'New Appointment: ${appt.clientName}',
-      body: '${appt.serviceTitle} • ${appt.appointmentDate} at ${appt.appointmentTime}',
-      notificationDetails: details,
-    );
+    try {
+      await _plugin.show(
+        id: appt.id.hashCode & 0x7fffffff,
+        title: 'New Appointment: ${appt.clientName}',
+        body: '${appt.serviceTitle} • ${appt.appointmentDate} at ${appt.appointmentTime}',
+        notificationDetails: details,
+      );
+    } catch (_) {}
   }
 
   Future<void> sendTestAlert({String tone = 'chime'}) async {

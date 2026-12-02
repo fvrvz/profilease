@@ -5,6 +5,7 @@ import 'screens/appointments_screen.dart';
 import 'screens/availability_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/services_screen.dart';
+import 'services/background_monitor_service.dart';
 import 'services/notification_service.dart';
 import 'services/portal_state.dart';
 import 'ui/app_theme.dart';
@@ -13,6 +14,7 @@ import 'ui/shadcn_ui.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await NotificationService.instance.init();
+  await BackgroundMonitorService.init();
   final state = PortalState();
   await state.restoreSession();
   runApp(PractitionerApp(state: state));
@@ -70,8 +72,27 @@ class PortalShell extends StatefulWidget {
   State<PortalShell> createState() => _PortalShellState();
 }
 
-class _PortalShellState extends State<PortalShell> {
+class _PortalShellState extends State<PortalShell> with WidgetsBindingObserver {
   int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      widget.state.refreshAppointments(notifyNew: true);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
