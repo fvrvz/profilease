@@ -2,6 +2,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../models/practitioner_models.dart';
 
+class AlertToneOption {
+  final String id;
+  final String label;
+  final String sublabel;
+
+  const AlertToneOption({required this.id, required this.label, required this.sublabel});
+}
+
 class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
@@ -57,6 +65,48 @@ class NotificationService {
     _initialized = true;
   }
 
+  Future<List<AlertToneOption>> listAvailableTones() async {
+    final defaults = <AlertToneOption>[
+      const AlertToneOption(
+        id: 'native',
+        label: 'Default Phone Notification',
+        sublabel: 'System default alert tone',
+      ),
+      const AlertToneOption(
+        id: 'chime',
+        label: 'ProfilEase Chime',
+        sublabel: 'Built-in 3-note harmonic chime',
+      ),
+    ];
+
+    try {
+      final raw = await _soundChannel.invokeListMethod<dynamic>('listNotificationTones');
+      if (raw != null) {
+        for (final entry in raw) {
+          if (entry is Map) {
+            final id = (entry['id'] ?? '').toString();
+            final label = (entry['label'] ?? '').toString();
+            final sub = (entry['sublabel'] ?? 'Phone notification tone').toString();
+            if (id.isNotEmpty && label.isNotEmpty) {
+              defaults.add(AlertToneOption(id: id, label: label, sublabel: sub));
+            }
+          }
+        }
+      }
+    } catch (_) {
+      // Non-mobile / unsupported fallback
+    }
+
+    defaults.add(
+      const AlertToneOption(
+        id: 'silent',
+        label: 'Silent (Banner Only)',
+        sublabel: 'Visual notification without audio',
+      ),
+    );
+    return defaults;
+  }
+
   Future<void> playChime({String tone = 'chime'}) async {
     if (tone == 'silent') return;
     try {
@@ -88,7 +138,9 @@ class NotificationService {
         playSound: shouldPlay,
         sound: shouldPlay && tone == 'chime'
             ? const RawResourceAndroidNotificationSound('appointment_chime')
-            : null,
+            : (shouldPlay && tone.startsWith('content://')
+                ? UriAndroidNotificationSound(tone)
+                : null),
         enableVibration: true,
       ),
       iOS: DarwinNotificationDetails(

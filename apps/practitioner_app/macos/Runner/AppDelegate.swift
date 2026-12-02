@@ -13,7 +13,10 @@ class AppDelegate: FlutterAppDelegate {
         binaryMessenger: controller.engine.binaryMessenger
       )
       channel.setMethodCallHandler { [weak self] call, result in
-        if call.method == "playChime" {
+        if call.method == "getAppVersion" {
+          let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.7.2"
+          result(ver)
+        } else if call.method == "playChime" {
           let args = call.arguments as? [String: Any]
           let tone = args?["tone"] as? String ?? "chime"
           self?.playTone(tone)

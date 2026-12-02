@@ -361,6 +361,7 @@ class _KpiTile extends StatelessWidget {
     final s = ShadThemeData.of(context);
     return ShadCard(
       padding: const EdgeInsets.all(14),
+      gradientTint: true,
       child: Row(
         children: [
           ShadIconBox(icon: icon, color: color, size: 38),
