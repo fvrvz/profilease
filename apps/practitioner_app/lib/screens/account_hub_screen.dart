@@ -111,7 +111,7 @@ class AccountHubScreen extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [s.accent, s.accent.withValues(alpha: 0.82)],
+                      colors: [s.accent, Color.lerp(s.accent, Colors.black, 0.18)!],
                     ),
                     borderRadius: BorderRadius.circular(16),
                   ),

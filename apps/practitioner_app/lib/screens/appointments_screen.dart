@@ -132,83 +132,105 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           // Hero Summary Banner
           FadeSlideIn(
             index: 0,
-            child: Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [s.accent, s.accent.withValues(alpha: 0.82)],
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [s.accent, Color.lerp(s.accent, Colors.black, 0.18)!],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: s.accent.withValues(alpha: 0.22),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
                 ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: s.accent.withValues(alpha: 0.22),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Overview • ${p?.name.split(' ').first ?? 'Schedule'}',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white.withValues(alpha: 0.85),
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              pendingCount > 0
-                                  ? '$pendingCount pending request${pendingCount > 1 ? 's' : ''} to review'
-                                  : 'All caught up on requests',
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.3,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      right: -28,
+                      top: -28,
+                      child: Container(
+                        width: 110,
+                        height: 110,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.circle, size: 7, color: Color(0xFF6EE7B7)),
-                            SizedBox(width: 5),
-                            Text('Live', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
-                          ],
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.12),
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      _HeroMetric(label: 'Pending', value: '$pendingCount'),
-                      const SizedBox(width: 8),
-                      _HeroMetric(label: 'Confirmed', value: '$confirmedCount'),
-                      const SizedBox(width: 8),
-                      _HeroMetric(label: 'Completed', value: '$completedCount'),
-                    ],
-                  ),
-                ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Overview • ${p?.name.split(' ').first ?? 'Schedule'}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white.withValues(alpha: 0.85),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      pendingCount > 0
+                                          ? '$pendingCount pending request${pendingCount > 1 ? 's' : ''} to review'
+                                          : 'All caught up on requests',
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: -0.3,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.18),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.circle, size: 7, color: Color(0xFF6EE7B7)),
+                                    SizedBox(width: 5),
+                                    Text('Live',
+                                        style: TextStyle(
+                                            fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              _HeroMetric(label: 'Pending', value: '$pendingCount'),
+                              const SizedBox(width: 8),
+                              _HeroMetric(label: 'Confirmed', value: '$confirmedCount'),
+                              const SizedBox(width: 8),
+                              _HeroMetric(label: 'Completed', value: '$completedCount'),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
