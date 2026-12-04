@@ -249,6 +249,12 @@ profilesRoutes.put('/profiles/:id', async (c) => {
     credentials?: string[];
     socialLinks?: SocialLinkItem[];
     subscriptionPlan?: string;
+    subscriptionStatus?: string;
+    subscriptionEndsAt?: string | null;
+    billingNotes?: string | null;
+    lastPaymentAt?: string | null;
+    lastPaymentAmount?: number;
+    hidePlatformBranding?: boolean;
     customDomainAddon?: boolean;
     extraServiceSlots?: number;
   }>(c.req.raw);
@@ -276,6 +282,17 @@ profilesRoutes.put('/profiles/:id', async (c) => {
       credentials: body.credentials !== undefined ? JSON.stringify(body.credentials) : current.credentials,
       socialLinks: body.socialLinks !== undefined ? JSON.stringify(body.socialLinks) : current.socialLinks,
       subscriptionPlan: body.subscriptionPlan ?? (current.subscriptionPlan || 'basic'),
+      subscriptionStatus: body.subscriptionStatus ?? (current.subscriptionStatus || 'active'),
+      subscriptionEndsAt:
+        body.subscriptionEndsAt !== undefined ? body.subscriptionEndsAt : current.subscriptionEndsAt,
+      billingNotes: body.billingNotes !== undefined ? body.billingNotes : current.billingNotes,
+      lastPaymentAt: body.lastPaymentAt !== undefined ? body.lastPaymentAt : current.lastPaymentAt,
+      lastPaymentAmount:
+        body.lastPaymentAmount !== undefined ? body.lastPaymentAmount : (current.lastPaymentAmount || 0),
+      hidePlatformBranding:
+        body.hidePlatformBranding !== undefined
+          ? (body.hidePlatformBranding ? 1 : 0)
+          : (current.hidePlatformBranding || 0),
       customDomainAddon:
         body.customDomainAddon !== undefined ? (body.customDomainAddon ? 1 : 0) : (current.customDomainAddon || 0),
       extraServiceSlots:

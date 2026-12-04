@@ -16,6 +16,9 @@ export interface Env {
   UPI_ID?: string;
   UPI_NAME?: string;
   USD_TO_INR_RATE?: string;
+  PAY_API_URL?: string;
+  PAY_APP_URL?: string;
+  BILLING_WEBHOOK_SECRET?: string;
   NODE_ENV?: string;
   PLATFORM_HOSTS?: string;
   PLATFORM_URL?: string;
