@@ -1,6 +1,7 @@
-import { Component, inject, OnInit, computed } from '@angular/core';
+import { Component, inject, OnInit, computed, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { SubscriptionPlan } from '@profilease/types';
+import { SubscriptionPlan, UserProfile } from '@profilease/types';
 import { ProfileService } from '@service/profile.service';
 import { SharpBadgeComponent, BadgeVariant } from '@shared/components/sharp-badge.component';
 import { SharpIconComponent } from '@shared/components/sharp-icon.component';
@@ -10,6 +11,7 @@ import { ChartCardComponent, ChartDatasetInput } from '@shared/components/chart-
 @Component({
   selector: 'app-admin-dashboard',
   imports: [
+    FormsModule,
     RouterLink,
     SharpBadgeComponent,
     SharpIconComponent,
@@ -20,6 +22,44 @@ import { ChartCardComponent, ChartDatasetInput } from '@shared/components/chart-
 })
 export class AdminDashboardComponent implements OnInit {
   readonly profileService = inject(ProfileService);
+
+  readonly searchQuery = signal('');
+  readonly statusFilter = signal<'all' | 'active' | 'suspended' | 'expired'>('all');
+  readonly planFilter = signal<'all' | 'basic' | 'mid' | 'pro'>('all');
+
+  readonly managedClient = signal<UserProfile | null>(null);
+  readonly managePlan = signal<SubscriptionPlan>('basic');
+  readonly manageStatus = signal<string>('active');
+  readonly manageDomainAddon = signal(false);
+  readonly manageHideBranding = signal(false);
+  readonly renewDays = signal(365);
+  readonly feeAmount = signal(0);
+  readonly billingNotes = signal('');
+  readonly savingClient = signal(false);
+
+  readonly filteredProfiles = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const st = this.statusFilter();
+    const pl = this.planFilter();
+    return this.profileService.profiles().filter((p) => {
+      const matchesQ =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.email.toLowerCase().includes(q) ||
+        p.slug.toLowerCase().includes(q) ||
+        (p.customDomain || '').toLowerCase().includes(q);
+      if (!matchesQ) return false;
+      const pStatus = p.subscriptionStatus || 'active';
+      if (st !== 'all' && pStatus !== st) return false;
+      const pPlan = p.subscriptionPlan || 'basic';
+      if (pl !== 'all' && pPlan !== pl) return false;
+      return true;
+    });
+  });
+
+  readonly activeClientsCount = computed(() => {
+    return this.profileService.profiles().filter((p) => (p.subscriptionStatus || 'active') === 'active').length;
+  });
 
   readonly customDomainsCount = computed(() => {
     return this.profileService.profiles().filter((p) => !!p.customDomain).length;
@@ -101,6 +141,75 @@ export class AdminDashboardComponent implements OnInit {
 
   updatePlanValue(id: string, plan: string): void {
     this.profileService.update({ id, subscriptionPlan: plan as SubscriptionPlan }).subscribe();
+  }
+
+  openManageModal(prof: UserProfile): void {
+    this.managedClient.set(prof);
+    this.managePlan.set(prof.subscriptionPlan || 'basic');
+    this.manageStatus.set(prof.subscriptionStatus || 'active');
+    this.manageDomainAddon.set(Boolean(prof.customDomainAddon));
+    this.manageHideBranding.set(Boolean(prof.hidePlatformBranding));
+    this.renewDays.set(365);
+    this.feeAmount.set(prof.subscriptionPlan === 'pro' ? 99 : prof.subscriptionPlan === 'mid' ? 49 : 20);
+    this.billingNotes.set(prof.billingNotes || '');
+  }
+
+  closeManageModal(): void {
+    this.managedClient.set(null);
+  }
+
+  saveManagedClient(renewSubscription = false): void {
+    const client = this.managedClient();
+    if (!client || this.savingClient()) return;
+
+    this.savingClient.set(true);
+    let nextEndsAt = client.subscriptionEndsAt;
+    let nextLastPayAt = client.lastPaymentAt;
+    let nextLastPayAmt = client.lastPaymentAmount;
+    let nextStatus = this.manageStatus();
+
+    if (renewSubscription) {
+      const now = Date.now();
+      const existingEnd = client.subscriptionEndsAt ? Date.parse(client.subscriptionEndsAt) : 0;
+      const baseMs = Number.isFinite(existingEnd) && existingEnd > now ? existingEnd : now;
+      nextEndsAt = new Date(baseMs + this.renewDays() * 86_400_000).toISOString();
+      nextLastPayAt = new Date().toISOString();
+      nextLastPayAmt = Number(this.feeAmount()) || 0;
+      nextStatus = 'active';
+      this.manageStatus.set('active');
+    }
+
+    this.profileService
+      .update({
+        id: client.id,
+        subscriptionPlan: this.managePlan(),
+        subscriptionStatus: nextStatus,
+        subscriptionEndsAt: nextEndsAt,
+        lastPaymentAt: nextLastPayAt,
+        lastPaymentAmount: nextLastPayAmt,
+        billingNotes: this.billingNotes().trim() || undefined,
+        customDomainAddon: this.manageDomainAddon(),
+        hidePlatformBranding: this.manageHideBranding(),
+      })
+      .subscribe({
+        next: (updated) => {
+          this.savingClient.set(false);
+          this.managedClient.set(updated);
+        },
+        error: () => {
+          this.savingClient.set(false);
+        },
+      });
+  }
+
+  toggleClientStatus(prof: UserProfile): void {
+    const nextStatus = (prof.subscriptionStatus || 'active') === 'active' ? 'suspended' : 'active';
+    this.profileService.update({ id: prof.id, subscriptionStatus: nextStatus }).subscribe((updated) => {
+      if (this.managedClient()?.id === prof.id) {
+        this.managedClient.set(updated);
+        this.manageStatus.set(nextStatus);
+      }
+    });
   }
 
   deleteProfile(id: string): void {
