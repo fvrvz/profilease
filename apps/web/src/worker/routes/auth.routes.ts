@@ -148,6 +148,12 @@ authRoutes.post('/client/login', async (c) => {
   if (!row) {
     return c.json({ error: 'Invalid client credentials or unauthorized profile.' }, 401);
   }
+  if (row.subscriptionStatus === 'suspended' || row.subscriptionStatus === 'expired') {
+    return c.json(
+      { error: 'Your workspace subscription is suspended or expired. Please contact support to renew.' },
+      403
+    );
+  }
 
   const isLegacyDemoAlias =
     (cleanEmail === 'contact@drelenavance.com' && (key === 'vance2026' || key === 'elena2026')) ||

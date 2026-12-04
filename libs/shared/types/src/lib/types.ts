@@ -231,6 +231,10 @@ export interface UserProfile {
   readonly theme: ThemeVariant;
   readonly subscriptionPlan?: SubscriptionPlan;
   readonly subscriptionStatus?: string;
+  readonly subscriptionEndsAt?: string;
+  readonly billingNotes?: string;
+  readonly lastPaymentAt?: string;
+  readonly lastPaymentAmount?: number;
   readonly layoutVariant?: LayoutVariant;
   readonly viewMode?: PortfolioViewMode;
   readonly borderStyle?: BorderStyle;
@@ -299,6 +303,10 @@ export interface CreateProfileDto {
   readonly theme: ThemeVariant;
   readonly subscriptionPlan?: SubscriptionPlan;
   readonly subscriptionStatus?: string;
+  readonly subscriptionEndsAt?: string;
+  readonly billingNotes?: string;
+  readonly lastPaymentAt?: string;
+  readonly lastPaymentAmount?: number;
   readonly layoutVariant?: LayoutVariant;
   readonly viewMode?: PortfolioViewMode;
   readonly borderStyle?: BorderStyle;

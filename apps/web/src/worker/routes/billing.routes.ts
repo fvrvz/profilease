@@ -5,6 +5,12 @@ import * as schema from '../db/schema';
 import { profiles } from '../db/schema';
 import { capturePayPalOrder, createPayPalCheckoutOrder } from '../services/paypal.service';
 import { dispatchUpiSubmissionEmail } from '../services/email.service';
+import {
+  fetchLiveProfileasePlans,
+  getProfileaseHostedCheckoutUrl,
+  verifyBillingWebhookSignature,
+  type ProfileaseBillingWebhookPayload,
+} from '../services/billing-sdk';
 import { parseJson, type AppContext } from '../types';
 
 export const billingRoutes = new Hono<AppContext>();
@@ -171,4 +177,72 @@ billingRoutes.post('/upi/submit-utr', async (c) => {
     success: true,
     message: `UTR ${utr} submitted! Your payment is queued for instant verification with 0% gateway fee.`,
   });
+});
+
+billingRoutes.get('/plans', async (c) => {
+  try {
+    const data = await fetchLiveProfileasePlans(c.env.PAY_API_URL);
+    return c.json(data);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Unable to fetch live plans';
+    return c.json({ error: message }, 502);
+  }
+});
+
+billingRoutes.get('/hosted-url/:profileId', (c) => {
+  const profileId = c.req.param('profileId');
+  return c.json({
+    url: getProfileaseHostedCheckoutUrl(profileId, c.env.PAY_APP_URL),
+  });
+});
+
+billingRoutes.post('/webhook', async (c) => {
+  const rawBody = await c.req.text();
+  if (c.env.BILLING_WEBHOOK_SECRET) {
+    const valid = await verifyBillingWebhookSignature(
+      rawBody,
+      c.req.header('X-Billing-Signature'),
+      c.env.BILLING_WEBHOOK_SECRET,
+    );
+    if (!valid) {
+      return c.json({ error: 'Invalid webhook signature' }, 401);
+    }
+  }
+
+  let payload: ProfileaseBillingWebhookPayload;
+  try {
+    payload = JSON.parse(rawBody) as ProfileaseBillingWebhookPayload;
+  } catch {
+    return c.json({ error: 'Invalid JSON payload' }, 400);
+  }
+
+  if (payload.appId !== 'profilease' || !payload.tenantId) {
+    return c.json({ ok: true, ignored: true });
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  if (
+    payload.event === 'payment.completed' ||
+    payload.event === 'subscription.renewed' ||
+    payload.event === 'subscription.updated'
+  ) {
+    await db
+      .update(profiles)
+      .set({
+        subscriptionStatus: payload.status === 'suspended' ? 'suspended' : 'active',
+        ...(payload.planCode ? { subscriptionPlan: payload.planCode } : {}),
+        ...(payload.endsAt ? { subscriptionEndsAt: payload.endsAt } : {}),
+        ...(payload.event === 'payment.completed' ? { lastPaymentAt: new Date().toISOString() } : {}),
+      })
+      .where(eq(profiles.id, payload.tenantId))
+      .run();
+  } else if (payload.event === 'subscription.expired') {
+    await db
+      .update(profiles)
+      .set({ subscriptionStatus: 'expired' })
+      .where(eq(profiles.id, payload.tenantId))
+      .run();
+  }
+
+  return c.json({ ok: true });
 });
