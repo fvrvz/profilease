@@ -35,6 +35,18 @@ function getPlatformHosts(env: Env): Set<string> {
   return new Set<string>([...DEFAULT_LOCAL_HOSTS, ...configured]);
 }
 
+async function fetchAssetFollowRedirect(env: Env, assetUrl: string, request: Request): Promise<Response> {
+  let res = await env.ASSETS.fetch(new Request(assetUrl, request));
+  if (res.status >= 300 && res.status < 400) {
+    const location = res.headers.get('location');
+    if (location) {
+      const nextUrl = new URL(location, assetUrl).toString();
+      res = await env.ASSETS.fetch(new Request(nextUrl, request));
+    }
+  }
+  return res;
+}
+
 async function serveSpaIndex(
   env: Env,
   url: URL,
@@ -43,14 +55,14 @@ async function serveSpaIndex(
 ): Promise<Response> {
   let response: Response;
   try {
-    const spaIndex = await env.ASSETS.fetch(new Request(new URL('/', url.origin).toString(), request));
+    const spaIndex = await fetchAssetFollowRedirect(env, new URL('/', url.origin).toString(), request);
     if (spaIndex.status === 200) {
       response = spaIndex;
     } else {
-      response = await env.ASSETS.fetch(new Request(new URL('/index.csr.html', url.origin).toString(), request));
+      response = await fetchAssetFollowRedirect(env, new URL('/index.csr.html', url.origin).toString(), request);
     }
   } catch {
-    response = await env.ASSETS.fetch(new Request(new URL('/index.csr.html', url.origin).toString(), request));
+    response = await fetchAssetFollowRedirect(env, new URL('/index.csr.html', url.origin).toString(), request);
   }
 
   const platformUrl = env.PLATFORM_URL || 'https://profilease.byfaraaz.com';
