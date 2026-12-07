@@ -7,6 +7,7 @@ import { CurrencyService } from '@service/currency.service';
 import { getProfessionMeta } from '../../core/utils/profession-presets';
 import { SharpBadgeComponent, BadgeVariant } from '@shared/components/sharp-badge.component';
 import { SharpIconComponent } from '@shared/components/sharp-icon.component';
+import { formatTime24To12 } from '@shared/utils/time-format';
 import { ChartCardComponent, ChartDatasetInput } from '@shared/components/chart-card.component';
 
 @Component({
@@ -171,6 +172,10 @@ export class PortalAppointmentsComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       window.print();
     }
+  }
+
+  formatTime(hhmm: string | null | undefined): string {
+    return formatTime24To12(hhmm);
   }
 
   getStatusBadge(status: AppointmentStatus): BadgeVariant {

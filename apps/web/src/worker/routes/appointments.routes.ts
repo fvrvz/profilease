@@ -5,6 +5,7 @@ import * as schema from '../db/schema';
 import { appointments, profiles, services } from '../db/schema';
 import { dispatchBookingEmails } from '../services/email.service';
 import { resolveWhatsAppTarget, sendWhatsAppNotification } from '../services/whatsapp.service';
+import { formatTime24To12 } from '../lib/time-format';
 import { parseJson, type AppContext } from '../types';
 
 export const appointmentsRoutes = new Hono<AppContext>();
@@ -135,11 +136,11 @@ appointmentsRoutes.post('/', async (c) => {
         ? sendWhatsAppNotification({
             target: waTarget,
             toPhone: profile.phone,
-            textBody: `New Booking: ${body.clientName} booked ${serviceTitle} on ${body.appointmentDate} at ${body.appointmentTime}. Accept: ${origin}/api/appointments/action?token=${actionToken}&action=confirm`,
+            textBody: `New Booking: ${body.clientName} booked ${serviceTitle} on ${body.appointmentDate} at ${formatTime24To12(body.appointmentTime)}. Accept: ${origin}/api/appointments/action?token=${actionToken}&action=confirm`,
             templateParams: [
               body.clientName,
               serviceTitle,
-              `${body.appointmentDate} ${body.appointmentTime}`,
+              `${body.appointmentDate} ${formatTime24To12(body.appointmentTime)}`,
             ],
           })
         : Promise.resolve({ ok: true }),
@@ -210,7 +211,7 @@ appointmentsRoutes.get('/action', async (c) => {
     <h1>${statusHeading}</h1>
     <div class="badge">${appointment.serviceTitle}</div>
     <p>Client: <strong>${appointment.clientName}</strong> (${appointment.clientEmail})</p>
-    <p>Scheduled: <strong>${appointment.appointmentDate}</strong> at <strong>${appointment.appointmentTime}</strong></p>
+    <p>Scheduled: <strong>${appointment.appointmentDate}</strong> at <strong>${formatTime24To12(appointment.appointmentTime)}</strong></p>
     <p style="margin-top: 24px; font-size: 11px; color: #737373;">Processed instantly at Cloudflare Global Edge.</p>
   </div>
 </body>

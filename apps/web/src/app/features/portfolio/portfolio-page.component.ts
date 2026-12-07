@@ -9,6 +9,7 @@ import { CurrencyService } from '@service/currency.service';
 import { TenantContextService } from '@service/tenant-context.service';
 import { SharpBadgeComponent } from '@shared/components/sharp-badge.component';
 import { SharpIconComponent } from '@shared/components/sharp-icon.component';
+import { formatTime24To12 } from '@shared/utils/time-format';
 import { BookingWidgetComponent } from './components/booking-widget.component';
 
 @Component({
@@ -210,6 +211,10 @@ export class PortfolioPageComponent implements OnInit, OnDestroy {
       default:
         return null;
     }
+  }
+
+  formatTime(hhmm: string | null | undefined): string {
+    return formatTime24To12(hhmm);
   }
 
   themeClass(): string {
