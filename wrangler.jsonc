@@ -30,5 +30,12 @@
     "TIGRIS_ENDPOINT": "https://t3.storage.dev",
     "TIGRIS_BUCKET": "profilease-media",
     "TIGRIS_REGION": "auto"
-  }
+  },
+  "secrets_store_secrets": [
+    {
+      "binding": "BILLING_ADMIN_KEY",
+      "store_id": "8f5b2301a3844c98a2c5ec17c179b5c4",
+      "secret_name": "BILLING_ADMIN_KEY"
+    }
+  ]
 }
