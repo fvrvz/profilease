@@ -1,5 +1,9 @@
 /// <reference types="@cloudflare/workers-types" />
 
+export interface BillingSecretBinding {
+  get(): Promise<string>;
+}
+
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
@@ -19,6 +23,7 @@ export interface Env {
   PAY_API_URL?: string;
   PAY_APP_URL?: string;
   BILLING_WEBHOOK_SECRET?: string;
+  BILLING_ADMIN_KEY?: string | BillingSecretBinding;
   NODE_ENV?: string;
   PLATFORM_HOSTS?: string;
   PLATFORM_URL?: string;
