@@ -3,11 +3,11 @@ import { eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import * as schema from '../db/schema';
 import { profiles } from '../db/schema';
-import { capturePayPalOrder, createPayPalCheckoutOrder } from '../services/paypal.service';
 import { dispatchUpiSubmissionEmail } from '../services/email.service';
 import {
   fetchLiveProfileasePlans,
   getProfileaseHostedCheckoutUrl,
+  ProfileaseBillingClient,
   verifyBillingWebhookSignature,
   type ProfileaseBillingWebhookPayload,
 } from '../services/billing-sdk';
@@ -17,6 +17,7 @@ export const billingRoutes = new Hono<AppContext>();
 
 billingRoutes.post('/paypal/create-order', async (c) => {
   const body = await parseJson<{
+    profileId?: string;
     planId?: string;
     addon?: 'custom_domain';
     billingCycle?: 'yearly' | 'half_yearly';
@@ -25,14 +26,17 @@ billingRoutes.post('/paypal/create-order', async (c) => {
   }>(c.req.raw);
 
   try {
-    const result = await createPayPalCheckoutOrder({
-      env: c.env,
-      origin: new URL(c.req.url).origin,
-      planId: body.planId,
-      addon: body.addon,
-      billingCycle: body.billingCycle,
+    const sdk = new ProfileaseBillingClient({ baseUrl: c.env.PAY_API_URL });
+    const planCode =
+      body.addon === 'custom_domain'
+        ? 'custom_domain'
+        : `${body.planId || 'basic'}_${body.billingCycle || 'yearly'}`;
+    const result = await sdk.createPayPalCheckout({
+      tenantId: body.profileId || 'pending',
+      planCode,
       amountUsd: Number(body.amountUsd || 20),
-      cancelPath: body.cancelPath,
+      durationDays: body.billingCycle === 'half_yearly' ? 180 : 365,
+      redirectUrl: `${new URL(c.req.url).origin}/billing/paypal/return`,
     });
 
     return c.json(result);
@@ -57,14 +61,12 @@ billingRoutes.post('/paypal/capture-order', async (c) => {
   }
 
   try {
-    const capture = await capturePayPalOrder({
-      env: c.env,
-      orderId: body.orderId.trim(),
-    });
+    const sdk = new ProfileaseBillingClient({ baseUrl: c.env.PAY_API_URL });
+    const capture = await sdk.capturePayPalOrder(body.orderId.trim());
 
-    if (!capture.captured) {
+    if (!capture.ok) {
       return c.json(
-        { success: false, status: capture.status, orderId: capture.orderId, error: 'Payment not completed.' },
+        { success: false, status: capture.status, orderId: body.orderId, error: 'Payment not completed.' },
         402
       );
     }
@@ -91,8 +93,9 @@ billingRoutes.post('/paypal/capture-order', async (c) => {
 
     return c.json({
       success: true,
-      orderId: capture.orderId,
+      orderId: body.orderId.trim(),
       status: capture.status,
+      invoiceNumber: capture.invoiceNumber,
       plan,
       addon: isAddon ? 'custom_domain' : undefined,
     });
@@ -104,42 +107,33 @@ billingRoutes.post('/paypal/capture-order', async (c) => {
 
 billingRoutes.post('/upi/create-intent', async (c) => {
   const body = await parseJson<{
+    profileId?: string;
     planId?: string;
     addon?: 'custom_domain';
     billingCycle?: 'yearly' | 'half_yearly';
     amountUsd?: number;
   }>(c.req.raw);
 
-  const upiId = c.env.UPI_ID?.trim();
-  if (!upiId) {
-    return c.json(
-      { configured: false, error: 'Direct UPI is not configured on this server yet. Please use PayPal or contact support.' },
-      503
-    );
+  try {
+    const sdk = new ProfileaseBillingClient({ baseUrl: c.env.PAY_API_URL });
+    const planCode =
+      body.addon === 'custom_domain'
+        ? 'custom_domain'
+        : `${body.planId || 'basic'}_${body.billingCycle || 'yearly'}`;
+    const result = await sdk.createUpiIntent({
+      tenantId: body.profileId || 'pending',
+      planCode,
+      amountUsd: Number(body.amountUsd || 10),
+      durationDays: body.billingCycle === 'half_yearly' ? 180 : 365,
+    });
+    return c.json(result);
+  } catch (err) {
+    const message =
+      err instanceof Error
+        ? err.message
+        : 'Direct UPI is not configured on this server yet. Please use PayPal or contact support.';
+    return c.json({ configured: false, error: message }, message.includes('not configured') ? 503 : 502);
   }
-
-  const upiName = c.env.UPI_NAME?.trim() || 'Profilease';
-  const rate = Math.max(1, Number(c.env.USD_TO_INR_RATE || 85));
-  const amountUsd = Math.max(1, Number(body.amountUsd || 10));
-  const amountInr = Math.round(amountUsd * rate);
-  const referenceId = `PRF${Date.now().toString(36).toUpperCase()}`;
-  const label =
-    body.addon === 'custom_domain'
-      ? 'Custom Domain Add-on'
-      : `${(body.planId || 'basic').toUpperCase()} Plan (${body.billingCycle || 'yearly'})`;
-  const note = `${label} [${referenceId}]`;
-
-  const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName)}&am=${amountInr.toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}&tr=${encodeURIComponent(referenceId)}`;
-
-  return c.json({
-    configured: true,
-    referenceId,
-    upiId,
-    upiName,
-    amountInr,
-    amountUsd,
-    upiUri,
-  });
 });
 
 billingRoutes.post('/upi/submit-utr', async (c) => {
@@ -161,6 +155,9 @@ billingRoutes.post('/upi/submit-utr', async (c) => {
   if (!profile) {
     return c.json({ error: 'Profile not found.' }, 404);
   }
+
+  const sdk = new ProfileaseBillingClient({ baseUrl: c.env.PAY_API_URL });
+  await sdk.submitUpiUtr(body.referenceId.trim(), utr).catch(() => {});
 
   await dispatchUpiSubmissionEmail({
     env: c.env,

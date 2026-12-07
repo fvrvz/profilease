@@ -6,6 +6,7 @@ import { availabilities, profiles, services } from '../db/schema';
 import { formatProfileWithRelations } from '../db/profile.mapper';
 import { hashPassword } from '../lib/crypto';
 import { dispatchOnboardingNotifications } from '../services/email.service';
+import { ProfileaseBillingClient, readBillingSecret } from '../services/billing-sdk';
 import { parseJson, type AppContext, type SocialLinkItem, type TestimonialItem } from '../types';
 
 export const profilesRoutes = new Hono<AppContext>();
@@ -304,6 +305,27 @@ profilesRoutes.put('/profiles/:id', async (c) => {
   if (!updatedRow) {
     return c.json({ error: 'Profile not found after update.' }, 404);
   }
+
+  if (
+    body.subscriptionPlan !== undefined ||
+    body.subscriptionStatus !== undefined ||
+    body.subscriptionEndsAt !== undefined
+  ) {
+    const adminKey = await readBillingSecret(c.env.BILLING_ADMIN_KEY);
+    if (adminKey) {
+      const sdk = new ProfileaseBillingClient({ baseUrl: c.env.PAY_API_URL, adminKey });
+      await sdk
+        .adminRenewSubscription({
+          tenantId: id,
+          planCode: updatedRow.subscriptionPlan || 'basic',
+          status: updatedRow.subscriptionStatus === 'suspended' ? 'suspended' : 'active',
+          amountUsd: body.lastPaymentAmount,
+          notes: body.billingNotes || 'Synced from ProfilEase admin dashboard',
+        })
+        .catch(() => {});
+    }
+  }
+
   return c.json(await formatProfileWithRelations(updatedRow, db));
 });
 
