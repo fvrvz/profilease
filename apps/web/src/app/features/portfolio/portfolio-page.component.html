@@ -537,7 +537,7 @@
                     <div class="px-4 py-2.5 flex items-center justify-between">
                       <span class="font-semibold text-slate-800">{{ av.day }}</span>
                       @if (av.enabled) {
-                        <span class="text-slate-900">{{ av.startTime }} – {{ av.endTime }}</span>
+                        <span class="text-slate-900">{{ formatTime(av.startTime) }} – {{ formatTime(av.endTime) }}</span>
                       } @else {
                         <span class="text-neutral-400 uppercase text-[11px]">Closed</span>
                       }

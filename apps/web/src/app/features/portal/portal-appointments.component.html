@@ -174,7 +174,7 @@
                 </td>
                 <td class="py-3.5 px-4">
                   <span class="font-medium text-zinc-900">{{ apt.appointmentDate }}</span>
-                  <span class="text-zinc-500 block text-[11px]">{{ apt.appointmentTime }}</span>
+                  <span class="text-zinc-500 block text-[11px]">{{ formatTime(apt.appointmentTime) }}</span>
                 </td>
                 <td class="py-3.5 px-4">
                   <app-sharp-badge [variant]="getStatusBadge(apt.status)">

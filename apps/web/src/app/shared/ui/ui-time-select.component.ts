@@ -1,15 +1,7 @@
 import { Component, computed, input, model, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SharpSelectComponent, SharpSelectOption } from '../components/sharp-select.component';
-
-function formatTime24To12(hhmm: string): string {
-  const [hStr, mStr] = hhmm.split(':');
-  const h = Number(hStr);
-  if (Number.isNaN(h) || !mStr) return hhmm;
-  const period = h >= 12 ? 'PM' : 'AM';
-  const hour12 = h % 12 === 0 ? 12 : h % 12;
-  return `${hour12.toString().padStart(2, '0')}:${mStr} ${period}`;
-}
+import { formatTime24To12 } from '../utils/time-format';
 
 const TIME_SLOTS: readonly SharpSelectOption[] = Array.from({ length: 48 }, (_, i) => {
   const totalMinutes = i * 30;
