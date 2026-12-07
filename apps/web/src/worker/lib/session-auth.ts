@@ -149,14 +149,27 @@ export async function verifySessionToken(
   return verifyRawToken(trimmed.slice(7), env);
 }
 
+export async function getCloudflareAccessAdmin(
+  c: Context<AppContext>
+): Promise<{ email: string } | null> {
+  if (!c.env.CF_ACCESS_TEAM_DOMAIN || !c.env.CF_ACCESS_AUD) {
+    return null;
+  }
+  const cfAccess = await verifyCloudflareAccessJwt(
+    c.req.header('Cf-Access-Jwt-Assertion'),
+    c.env.CF_ACCESS_TEAM_DOMAIN,
+    c.env.CF_ACCESS_AUD
+  );
+  if (!cfAccess) return null;
+  return { email: cfAccess.email || 'admin' };
+}
+
 export async function isAuthorizedAdminRequest(c: Context<AppContext>): Promise<boolean> {
-  if (c.req.path.startsWith('/api/admin')) {
-    const cfAccess = await verifyCloudflareAccessJwt(
-      c.req.header('Cf-Access-Jwt-Assertion'),
-      c.env.CF_ACCESS_TEAM_DOMAIN,
-      c.env.CF_ACCESS_AUD
-    );
+  if (c.req.path.startsWith('/api/admin') && c.env.CF_ACCESS_TEAM_DOMAIN && c.env.CF_ACCESS_AUD) {
+    const cfAccess = await getCloudflareAccessAdmin(c);
     if (!cfAccess) return false;
+    // Valid Cloudflare Access JWT on /api/admin/* is sufficient for admin session bootstrap
+    if (c.req.path === '/api/admin/session') return true;
   }
 
   const cookieToken = readCookie(c.req.header('Cookie'), ADMIN_COOKIE_NAME);

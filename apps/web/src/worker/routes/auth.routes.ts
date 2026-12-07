@@ -10,6 +10,7 @@ import {
   ADMIN_COOKIE_NAME,
   buildSessionCookie,
   CLIENT_COOKIE_NAME,
+  getCloudflareAccessAdmin,
   isAuthorizedAdminRequest,
   signSessionToken,
   verifyClientAccess,
@@ -44,12 +45,28 @@ authRoutes.post('/admin/login', async (c) => {
 });
 
 authRoutes.get('/admin/session', async (c) => {
+  const cfAdmin = await getCloudflareAccessAdmin(c);
+  if (cfAdmin) {
+    const db = drizzle(c.env.DB, { schema });
+    const cfg = await getAdminConfig(db, c.env);
+    const username = cfAdmin.email || cfg.adminEmail;
+    const token = await signSessionToken({ sub: username, role: 'admin' }, c.env);
+    const isHttps = c.req.url.startsWith('https://');
+    c.header('Set-Cookie', buildSessionCookie(ADMIN_COOKIE_NAME, token, isHttps));
+    return c.json({
+      authenticated: true,
+      username,
+      token,
+      authMode: 'cloudflare-access',
+    });
+  }
+
   if (!(await isAuthorizedAdminRequest(c))) {
     return c.json({ authenticated: false }, 401);
   }
   const db = drizzle(c.env.DB, { schema });
   const cfg = await getAdminConfig(db, c.env);
-  return c.json({ authenticated: true, username: cfg.adminEmail });
+  return c.json({ authenticated: true, username: cfg.adminEmail, authMode: 'session' });
 });
 
 authRoutes.post('/admin/logout', (c) => {
