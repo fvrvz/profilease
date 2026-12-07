@@ -6,6 +6,10 @@
           <h2 class="text-xl md:text-2xl font-bold tracking-tight text-slate-900">
             Book an Appointment
           </h2>
+          <p class="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span>Live: {{ liveLocalTime() }}</span>
+          </p>
         </div>
 
         <!-- Step Indicator -->
@@ -76,7 +80,7 @@
                   ? 'p-3 text-center rounded-xl border pf-accent-bg shadow-xs transition-all cursor-pointer select-none'
                   : 'p-3 text-center rounded-xl border border-slate-200 bg-white text-slate-900 hover:border-slate-300 transition-all cursor-pointer select-none disabled:opacity-35 disabled:cursor-not-allowed'"
               >
-                <div class="text-[11px] font-medium opacity-75">{{ (opt.dayName || '').slice(0, 3) }}</div>
+                <div class="text-[11px] font-medium opacity-75">{{ opt.shortDayName }}</div>
                 <div class="text-xs font-semibold mt-0.5">{{ opt.displayMonthDay }}</div>
               </button>
             }
@@ -111,21 +115,32 @@
             </button>
           </div>
 
-          @if (availableTimeSlots().length === 0) {
+          @if (loadingSlots()) {
+            <div class="p-8 text-center rounded-xl border border-slate-200 text-slate-500 text-xs">
+              Checking live slot availability...
+            </div>
+          } @else if (availableTimeSlots().length === 0) {
             <div class="p-8 text-center rounded-xl border border-dashed border-slate-300 text-slate-500 text-xs">
               No available appointment slots on this date. Please pick another date.
             </div>
           } @else {
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 mb-6">
               @for (slot of availableTimeSlots(); track slot) {
+                @let booked = isSlotBooked(slot);
                 <button
                   type="button"
+                  [disabled]="booked"
                   (click)="selectedTimeSlot.set(slot)"
-                  [class]="selectedTimeSlot() === slot
-                    ? 'p-3 text-center rounded-xl border pf-accent-bg text-xs font-semibold shadow-xs transition-all cursor-pointer select-none'
-                    : 'p-3 text-center rounded-xl border border-slate-200 bg-white text-slate-800 hover:border-slate-300 text-xs font-medium transition-all cursor-pointer select-none'"
+                  [class]="booked
+                    ? 'p-3 text-center rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs font-medium cursor-not-allowed line-through'
+                    : selectedTimeSlot() === slot
+                      ? 'p-3 text-center rounded-xl border pf-accent-bg text-xs font-semibold shadow-xs transition-all cursor-pointer select-none'
+                      : 'p-3 text-center rounded-xl border border-slate-200 bg-white text-slate-800 hover:border-slate-300 text-xs font-medium transition-all cursor-pointer select-none'"
                 >
-                  {{ slot }}
+                  <span>{{ formatTimeSlot(slot) }}</span>
+                  @if (booked) {
+                    <span class="block text-[10px] no-underline text-rose-500 font-semibold mt-0.5">Booked</span>
+                  }
                 </button>
               }
             </div>
@@ -157,7 +172,7 @@
             </div>
             <div>
               <span class="text-slate-500 uppercase">Date & Time:</span>
-              <strong class="ml-1 text-slate-900">{{ selectedDate() }} at {{ selectedTimeSlot() }}</strong>
+              <strong class="ml-1 text-slate-900">{{ selectedDateDisplay() }} at {{ formatTimeSlot(selectedTimeSlot()) }}</strong>
             </div>
             <div>
               <span class="text-slate-500 uppercase">Fee:</span>

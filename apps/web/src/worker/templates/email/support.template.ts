@@ -10,24 +10,52 @@ export function renderContactAdminEmail(params: {
   readonly message?: string;
 }): { subject: string; html: string } {
   const domainRow = params.domainIdeas
-    ? `<p><strong>Requested Domain(s):</strong> ${escapeHtml(params.domainIdeas)}</p>`
+    ? `<tr><td style="padding: 5px 0; color: #64748b;">Requested Domain(s)</td><td style="padding: 5px 0; font-weight: 600; color: #0f172a;">${escapeHtml(params.domainIdeas)}</td></tr>`
     : '';
-  const messageRow = params.message
-    ? `<div style="background: #f4f4f5; border: 1px solid #d4d4d8; padding: 12px; margin-top: 12px;"><strong>Message:</strong><br/>${escapeHtml(params.message)}</div>`
+  const messageBlock = params.message
+    ? `<div style="background-color: #f8fafc; border-left: 3px solid #0d9488; border-radius: 8px; padding: 14px 16px; margin-top: 16px; font-size: 13px; color: #334155;">
+         <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 6px;">Message</div>
+         ${escapeHtml(params.message)}
+       </div>`
     : '';
 
   return {
     subject: `[Profilease Inquiry] ${params.topic} — ${params.profileName}`,
     html: renderEmailLayout({
-      title: 'Practitioner Support / Domain Request',
+      title: 'Support & Domain Request',
+      badge: 'SUPPORT',
+      subtitle: `New inquiry from ${params.profileName}`,
       bodyHtml: `
-        <p><strong>Practitioner:</strong> ${escapeHtml(params.profileName)}</p>
-        <p><strong>Email:</strong> ${escapeHtml(params.profileEmail)}</p>
-        <p><strong>Phone:</strong> ${escapeHtml(params.profilePhone || 'Not provided')}</p>
-        <p><strong>Topic:</strong> ${escapeHtml(params.topic)}</p>
-        <p><strong>Preferred Callback:</strong> ${escapeHtml(params.preferredContact.toUpperCase())}</p>
-        ${domainRow}
-        ${messageRow}
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
+          <tr>
+            <td style="padding: 16px 18px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="font-size: 13px;">
+                <tr>
+                  <td style="padding: 5px 0; color: #64748b; width: 150px;">Practitioner</td>
+                  <td style="padding: 5px 0; font-weight: 700; color: #0f172a;">${escapeHtml(params.profileName)}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 5px 0; color: #64748b;">Email</td>
+                  <td style="padding: 5px 0;"><a href="mailto:${escapeHtml(params.profileEmail)}" style="color: #0d9488; text-decoration: none; font-weight: 600;">${escapeHtml(params.profileEmail)}</a></td>
+                </tr>
+                <tr>
+                  <td style="padding: 5px 0; color: #64748b;">Phone</td>
+                  <td style="padding: 5px 0; color: #0f172a;">${escapeHtml(params.profilePhone || 'Not provided')}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 5px 0; color: #64748b;">Topic</td>
+                  <td style="padding: 5px 0; font-weight: 600; color: #0f172a;">${escapeHtml(params.topic)}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 5px 0; color: #64748b;">Preferred Callback</td>
+                  <td style="padding: 5px 0; font-weight: 700; color: #0d9488;">${escapeHtml(params.preferredContact.toUpperCase())}</td>
+                </tr>
+                ${domainRow}
+              </table>
+            </td>
+          </tr>
+        </table>
+        ${messageBlock}
       `,
       footerNote: 'Reply directly to this email or call the practitioner, then update status in /admin/settings.',
     }),
