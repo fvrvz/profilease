@@ -29,7 +29,9 @@
     "RESEND_SUPPORT_EMAIL": "contact@profilease.byfaraaz.com",
     "TIGRIS_ENDPOINT": "https://t3.storage.dev",
     "TIGRIS_BUCKET": "profilease-media",
-    "TIGRIS_REGION": "auto"
+    "TIGRIS_REGION": "auto",
+    "CF_ACCESS_TEAM_DOMAIN": "fayso.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "6fb4dd650ac2aa553dbee64714c96369c1bb2d47e888726ed5744ae4d6a27f22"
   },
   "secrets_store_secrets": [
     {

@@ -150,12 +150,14 @@ export async function verifySessionToken(
 }
 
 export async function isAuthorizedAdminRequest(c: Context<AppContext>): Promise<boolean> {
-  const cfAccess = await verifyCloudflareAccessJwt(
-    c.req.header('Cf-Access-Jwt-Assertion'),
-    c.env.CF_ACCESS_TEAM_DOMAIN,
-    c.env.CF_ACCESS_AUD
-  );
-  if (!cfAccess) return false;
+  if (c.req.path.startsWith('/api/admin')) {
+    const cfAccess = await verifyCloudflareAccessJwt(
+      c.req.header('Cf-Access-Jwt-Assertion'),
+      c.env.CF_ACCESS_TEAM_DOMAIN,
+      c.env.CF_ACCESS_AUD
+    );
+    if (!cfAccess) return false;
+  }
 
   const cookieToken = readCookie(c.req.header('Cookie'), ADMIN_COOKIE_NAME);
   const fromCookie = await verifyRawToken(cookieToken || undefined, c.env);
