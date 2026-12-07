@@ -2,7 +2,7 @@ import { Service, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, tap, catchError, throwError, of } from 'rxjs';
+import { firstValueFrom, Observable, tap, catchError, throwError, of } from 'rxjs';
 import { AdminLoginDto, AdminAuthResponse } from '@profilease/types';
 
 @Service()
@@ -44,6 +44,31 @@ export class AdminAuthService {
         return throwError(() => err);
       })
     );
+  }
+
+  async checkSession(): Promise<boolean> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return false;
+    }
+    try {
+      const res = await firstValueFrom(
+        this.http.get<{ authenticated: boolean; username?: string; token?: string }>('/api/admin/session')
+      );
+      if (res.authenticated) {
+        this.isAuthenticated.set(true);
+        if (res.username) {
+          this.adminUser.set(res.username);
+          sessionStorage.setItem(this.USER_KEY, res.username);
+        }
+        if (res.token) {
+          sessionStorage.setItem(this.TOKEN_KEY, res.token);
+        }
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    }
   }
 
   getToken(): string | null {
