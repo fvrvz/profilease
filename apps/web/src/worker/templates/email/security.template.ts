@@ -8,16 +8,19 @@ export function renderPasswordResetEmail(params: {
     subject: 'Reset Your Profilease Practitioner Password',
     html: renderEmailLayout({
       title: 'Password Reset Request',
+      badge: 'SECURITY',
+      accentColor: '#6366f1',
+      subtitle: 'This link expires in 60 minutes.',
       bodyHtml: `
-        <p>Hello ${escapeHtml(params.name)},</p>
-        <p>We received a request to reset your Practitioner Portal password. Click the button below within 1 hour to set a new password:</p>
-        <p style="margin: 24px 0;">
-          <a href="${escapeHtml(params.resetUrl)}" style="display: inline-block; padding: 12px 20px; background: #0a0a0a; color: #fff; text-decoration: none; font-weight: bold; text-transform: uppercase;">
+        <p style="margin: 0 0 14px 0;">Hello <strong>${escapeHtml(params.name)}</strong>,</p>
+        <p style="margin: 0 0 22px 0;">We received a request to reset your Practitioner Portal password. Click the button below to choose a new password:</p>
+        <div style="margin: 22px 0;">
+          <a href="${escapeHtml(params.resetUrl)}" style="display: inline-block; padding: 13px 24px; background-color: #0f172a; color: #ffffff; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 13px;">
             Reset Password &rarr;
           </a>
-        </p>
+        </div>
       `,
-      footerNote: 'If you did not request this, you can safely ignore this email.',
+      footerNote: 'If you did not request this password reset, you can safely ignore this email — your account remains secure.',
     }),
   };
 }
@@ -30,15 +33,20 @@ export function renderContactOtpEmail(params: {
   return {
     subject: `Verify your new Profilease email: ${params.otp}`,
     html: renderEmailLayout({
-      title: 'Verify New Email Address',
+      title: 'Verification Code',
+      badge: 'VERIFICATION',
+      accentColor: '#6366f1',
+      subtitle: 'Valid for 15 minutes.',
       bodyHtml: `
-        <p>Hello ${escapeHtml(params.name)},</p>
-        <p>Use the 6-digit verification code below to confirm <strong>${escapeHtml(params.targetValue)}</strong>. This code expires in 15 minutes.</p>
-        <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px; padding: 14px 18px; background: #f4f4f5; border: 2px solid #0a0a0a; display: inline-block; margin: 16px 0;">
-          ${escapeHtml(params.otp)}
+        <p style="margin: 0 0 14px 0;">Hello <strong>${escapeHtml(params.name)}</strong>,</p>
+        <p style="margin: 0 0 18px 0;">Enter the 6-digit verification code below to confirm <strong>${escapeHtml(params.targetValue)}</strong>:</p>
+        <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 18px 24px; text-align: center; margin: 18px 0;">
+          <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #0f172a;">
+            ${escapeHtml(params.otp)}
+          </span>
         </div>
       `,
-      footerNote: 'If you did not request this change, ignore this message.',
+      footerNote: 'Do not share this code with anyone. If you did not request this change, ignore this message.',
     }),
   };
 }

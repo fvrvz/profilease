@@ -51,6 +51,12 @@ export class AppointmentService {
     );
   }
 
+  getBookedSlots(profileId: string, date: string): Observable<{ bookedSlots: string[] }> {
+    return this.http.get<{ bookedSlots: string[] }>(
+      `${this.baseUrl}/booked-slots?profileId=${encodeURIComponent(profileId)}&date=${encodeURIComponent(date)}`
+    );
+  }
+
   book(dto: CreateAppointmentDto): Observable<AppointmentBooking> {
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
