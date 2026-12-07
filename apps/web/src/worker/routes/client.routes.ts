@@ -5,6 +5,7 @@ import * as schema from '../db/schema';
 import { appointments, availabilities, galleryItems, profiles, services, supportRequests } from '../db/schema';
 import { formatProfileWithRelations } from '../db/profile.mapper';
 import { validatePlanUpdate } from '../lib/plan-gating';
+import { verifyClientAccess } from '../lib/session-auth';
 import { dispatchContactAdminEmail, dispatchContactOtpEmail } from '../services/email.service';
 import { resolveWhatsAppTarget, sendWhatsAppNotification } from '../services/whatsapp.service';
 import { parseJson, type AppContext, type SocialLinkItem, type TestimonialItem } from '../types';
@@ -16,6 +17,15 @@ function generateSixDigitOtp(): string {
 }
 
 export const clientRoutes = new Hono<AppContext>();
+
+clientRoutes.use('/*', async (c, next) => {
+  const targetProfileId = c.req.query('profileId') || undefined;
+  const session = await verifyClientAccess(c, targetProfileId);
+  if (!session) {
+    return c.json({ error: 'Unauthorized client access.' }, 401);
+  }
+  return next();
+});
 
 clientRoutes.get('/me', async (c) => {
   const profileId = c.req.query('profileId');

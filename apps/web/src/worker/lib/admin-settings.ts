@@ -26,7 +26,8 @@ export async function getAdminConfig(
   const adminEmail = (map.get('admin_email') || env.ADMIN_EMAIL || 'admin@profilease.io').trim();
   const notificationEmail = (map.get('admin_notification_email') || adminEmail).trim();
   const passwordHash = map.get('admin_password_hash') || null;
-  const fallbackPassword = env.ADMIN_PASSWORD || 'admin123';
+  const isDevOrTest = env.NODE_ENV === 'development' || env.NODE_ENV === 'test';
+  const fallbackPassword = env.ADMIN_PASSWORD || (isDevOrTest ? 'admin123' : '');
 
   return { adminEmail, notificationEmail, passwordHash, fallbackPassword };
 }
