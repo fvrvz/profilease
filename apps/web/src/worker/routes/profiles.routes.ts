@@ -6,7 +6,7 @@ import { availabilities, profiles, services } from '../db/schema';
 import { formatProfileWithRelations } from '../db/profile.mapper';
 import { hashPassword } from '../lib/crypto';
 import { dispatchOnboardingNotifications } from '../services/email.service';
-import { ProfileaseBillingClient, readBillingSecret } from '../services/billing-sdk';
+import { BillingClient, readBillingSecret } from '@fvrvz/billing-sdk';
 import { parseJson, type AppContext, type SocialLinkItem, type TestimonialItem } from '../types';
 
 export const profilesRoutes = new Hono<AppContext>();
@@ -313,9 +313,10 @@ profilesRoutes.put('/profiles/:id', async (c) => {
   ) {
     const adminKey = await readBillingSecret(c.env.BILLING_ADMIN_KEY);
     if (adminKey) {
-      const sdk = new ProfileaseBillingClient({ baseUrl: c.env.PAY_API_URL, adminKey });
+      const sdk = new BillingClient({ baseUrl: c.env.PAY_API_URL, adminKey });
       await sdk
         .adminRenewSubscription({
+          appId: 'profilease',
           tenantId: id,
           planCode: updatedRow.subscriptionPlan || 'basic',
           status: updatedRow.subscriptionStatus === 'suspended' ? 'suspended' : 'active',

@@ -8,9 +8,8 @@ import {
   ClientLoginDto,
   AppointmentNotificationMessage,
 } from '@profilease/types';
+import { BillingClient } from '@fvrvz/billing-sdk';
 import { db } from './db';
-import { capturePayPalOrder, createPayPalCheckoutOrder } from '../worker/services/paypal.service';
-import type { Env } from '../worker/types';
 
 export const apiRouter = Router();
 
@@ -507,21 +506,25 @@ apiRouter.get('/admin/support-requests', (req: Request, res: Response): void => 
 apiRouter.post('/billing/paypal/create-order', async (req: Request, res: Response): Promise<void> => {
   try {
     const body = (req.body || {}) as {
+      profileId?: string;
       planId?: string;
       addon?: 'custom_domain';
       billingCycle?: 'yearly' | 'half_yearly';
       amountUsd?: number;
-      cancelPath?: string;
     };
     const origin = `${req.protocol}://${req.get('host') || 'localhost:4000'}`;
-    const result = await createPayPalCheckoutOrder({
-      env: process.env as unknown as Env,
-      origin,
-      planId: body.planId,
-      addon: body.addon,
-      billingCycle: body.billingCycle,
+    const sdk = new BillingClient({ baseUrl: process.env['PAY_API_URL'] });
+    const planCode =
+      body.addon === 'custom_domain'
+        ? 'custom_domain'
+        : `${body.planId || 'basic'}_${body.billingCycle || 'yearly'}`;
+    const result = await sdk.createPayPalCheckout({
+      appId: 'profilease',
+      tenantId: body.profileId || 'pending',
+      planCode,
       amountUsd: Number(body.amountUsd || 20),
-      cancelPath: body.cancelPath,
+      durationDays: body.billingCycle === 'half_yearly' ? 180 : 365,
+      redirectUrl: `${origin}/billing/paypal/return`,
     });
     res.json(result);
   } catch (err) {
@@ -538,11 +541,9 @@ apiRouter.post('/billing/paypal/capture-order', async (req: Request, res: Respon
     return;
   }
   try {
-    const capture = await capturePayPalOrder({
-      env: process.env as unknown as Env,
-      orderId: body.orderId.trim(),
-    });
-    res.json({ success: capture.captured, orderId: capture.orderId, plan: body.planId || 'basic' });
+    const sdk = new BillingClient({ baseUrl: process.env['PAY_API_URL'] });
+    const capture = await sdk.capturePayPalOrder(body.orderId.trim());
+    res.json({ success: capture.ok, orderId: body.orderId.trim(), plan: body.planId || 'basic' });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unable to capture PayPal order.';
     res.status(502).json({ error: message });
