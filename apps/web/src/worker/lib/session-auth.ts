@@ -1,8 +1,11 @@
 import { readBillingSecret } from '@fvrvz/billing-sdk';
 import type { Context } from 'hono';
 import type { AppContext, Env } from '../types';
+import { verifyCloudflareAccessJwt } from './cf-access';
 
 const TOKEN_TTL_SECONDS = 12 * 60 * 60; // 12 hours
+export const ADMIN_COOKIE_NAME = 'profilease_admin_session';
+export const CLIENT_COOKIE_NAME = 'profilease_client_session';
 
 export interface SessionTokenPayload {
   sub: string;
@@ -46,13 +49,36 @@ async function importHmacKey(secret: string): Promise<CryptoKey> {
 
 export async function getSessionSigningSecret(env: Env): Promise<string> {
   const billingKey = await readBillingSecret(env.BILLING_ADMIN_KEY);
-  return (
+  const secret =
+    env.AUTH_SECRET ||
     env.BILLING_WEBHOOK_SECRET ||
     env.ADMIN_PASSWORD ||
     billingKey ||
     env.RESEND_API_KEY ||
-    'profilease-dev-session-secret'
-  );
+    '';
+  if (!secret) {
+    throw new Error('Missing session signing secret (configure AUTH_SECRET or BILLING_WEBHOOK_SECRET)');
+  }
+  return secret;
+}
+
+export function readCookie(cookieHeader: string | undefined, name: string): string | null {
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    if (part.slice(0, idx).trim() === name) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return null;
+}
+
+export function buildSessionCookie(name: string, token: string | null, isHttps: boolean): string {
+  const maxAge = token ? TOKEN_TTL_SECONDS : 0;
+  const val = token ? encodeURIComponent(token) : '';
+  const secure = isHttps ? '; Secure' : '';
+  return `${name}=${val}; Path=/api; HttpOnly; SameSite=Strict${secure}; Max-Age=${maxAge}`;
 }
 
 export async function signSessionToken(
@@ -72,15 +98,12 @@ export async function signSessionToken(
   return `${payloadB64}.${toBase64Url(new Uint8Array(sig))}`;
 }
 
-export async function verifySessionToken(
-  authHeader: string | undefined,
+export async function verifyRawToken(
+  token: string | undefined,
   env: Env
 ): Promise<SessionTokenPayload | null> {
-  if (!authHeader) return null;
-  const trimmed = authHeader.trim();
-  if (!trimmed.startsWith('Bearer ')) return null;
-  const token = trimmed.slice(7).trim();
-  const parts = token.split('.');
+  if (!token) return null;
+  const parts = token.trim().split('.');
   if (parts.length !== 2) return null;
 
   const [payloadB64, sigB64] = parts;
@@ -88,7 +111,12 @@ export async function verifySessionToken(
   const payloadBytes = fromBase64Url(payloadB64);
   if (!sigBytes || !payloadBytes) return null;
 
-  const secret = await getSessionSigningSecret(env);
+  let secret: string;
+  try {
+    secret = await getSessionSigningSecret(env);
+  } catch {
+    return null;
+  }
   const key = await importHmacKey(secret);
   const valid = await crypto.subtle.verify('HMAC', key, sigBytes, new TextEncoder().encode(payloadB64));
   if (!valid) return null;
@@ -111,7 +139,28 @@ export async function verifySessionToken(
   }
 }
 
+export async function verifySessionToken(
+  authHeader: string | undefined,
+  env: Env
+): Promise<SessionTokenPayload | null> {
+  if (!authHeader) return null;
+  const trimmed = authHeader.trim();
+  if (!trimmed.startsWith('Bearer ')) return null;
+  return verifyRawToken(trimmed.slice(7), env);
+}
+
 export async function isAuthorizedAdminRequest(c: Context<AppContext>): Promise<boolean> {
+  const cfAccess = await verifyCloudflareAccessJwt(
+    c.req.header('Cf-Access-Jwt-Assertion'),
+    c.env.CF_ACCESS_TEAM_DOMAIN,
+    c.env.CF_ACCESS_AUD
+  );
+  if (!cfAccess) return false;
+
+  const cookieToken = readCookie(c.req.header('Cookie'), ADMIN_COOKIE_NAME);
+  const fromCookie = await verifyRawToken(cookieToken || undefined, c.env);
+  if (fromCookie?.role === 'admin') return true;
+
   const payload = await verifySessionToken(c.req.header('Authorization'), c.env);
   return payload?.role === 'admin';
 }
@@ -120,7 +169,12 @@ export async function verifyClientAccess(
   c: Context<AppContext>,
   targetProfileId?: string
 ): Promise<SessionTokenPayload | null> {
-  const payload = await verifySessionToken(c.req.header('Authorization'), c.env);
+  const clientCookie = readCookie(c.req.header('Cookie'), CLIENT_COOKIE_NAME);
+  const adminCookie = readCookie(c.req.header('Cookie'), ADMIN_COOKIE_NAME);
+  const payload =
+    (await verifyRawToken(clientCookie || undefined, c.env)) ||
+    (await verifyRawToken(adminCookie || undefined, c.env)) ||
+    (await verifySessionToken(c.req.header('Authorization'), c.env));
   if (!payload) return null;
   if (payload.role === 'admin') return payload;
   if (payload.role !== 'client' || !payload.profileId) return null;

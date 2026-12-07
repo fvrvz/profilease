@@ -59,6 +59,7 @@ export class AdminAuthService {
     if (isPlatformBrowser(this.platformId)) {
       sessionStorage.removeItem(this.TOKEN_KEY);
       sessionStorage.removeItem(this.USER_KEY);
+      this.http.post('/api/admin/logout', {}).subscribe({ error: () => {} });
     }
     this.router.navigate(['/admin/login']);
   }

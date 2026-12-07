@@ -193,6 +193,7 @@ export class ClientAuthService {
     if (isPlatformBrowser(this.platformId)) {
       sessionStorage.removeItem(this.TOKEN_KEY);
       sessionStorage.removeItem(this.PROFILE_KEY);
+      this.http.post('/api/client/logout', {}).subscribe({ error: () => {} });
     }
     this.router.navigate(['/portal/login']);
   }
