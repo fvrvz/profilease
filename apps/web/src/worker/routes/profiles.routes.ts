@@ -5,6 +5,7 @@ import * as schema from '../db/schema';
 import { availabilities, profiles, services } from '../db/schema';
 import { formatProfileWithRelations } from '../db/profile.mapper';
 import { hashPassword } from '../lib/crypto';
+import { isAuthorizedAdminRequest } from '../lib/session-auth';
 import { dispatchOnboardingNotifications } from '../services/email.service';
 import { BillingClient, readBillingSecret } from '@fvrvz/billing-sdk';
 import { parseJson, type AppContext, type SocialLinkItem, type TestimonialItem } from '../types';
@@ -33,6 +34,9 @@ profilesRoutes.get('/resolve-domain', async (c) => {
 });
 
 profilesRoutes.get('/profiles', async (c) => {
+  if (!(await isAuthorizedAdminRequest(c))) {
+    return c.json({ error: 'Unauthorized admin access.' }, 401);
+  }
   const db = drizzle(c.env.DB, { schema });
   const rows = await db.select().from(profiles).orderBy(desc(profiles.createdAt)).all();
   const formatted = await Promise.all(rows.map((r) => formatProfileWithRelations(r, db)));
@@ -68,6 +72,9 @@ profilesRoutes.post('/profiles/:id/view', async (c) => {
 });
 
 profilesRoutes.post('/profiles', async (c) => {
+  if (!(await isAuthorizedAdminRequest(c))) {
+    return c.json({ error: 'Unauthorized admin access.' }, 401);
+  }
   const body = await parseJson<{
     id?: string;
     slug?: string;
@@ -234,6 +241,9 @@ profilesRoutes.post('/profiles', async (c) => {
 });
 
 profilesRoutes.put('/profiles/:id', async (c) => {
+  if (!(await isAuthorizedAdminRequest(c))) {
+    return c.json({ error: 'Unauthorized admin access.' }, 401);
+  }
   const id = c.req.param('id').trim();
   const body = await parseJson<{
     name?: string;
@@ -331,6 +341,9 @@ profilesRoutes.put('/profiles/:id', async (c) => {
 });
 
 profilesRoutes.delete('/profiles/:id', async (c) => {
+  if (!(await isAuthorizedAdminRequest(c))) {
+    return c.json({ error: 'Unauthorized admin access.' }, 401);
+  }
   const id = c.req.param('id').trim();
   const db = drizzle(c.env.DB, { schema });
   const current = await db.select({ id: profiles.id }).from(profiles).where(eq(profiles.id, id)).get();

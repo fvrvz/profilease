@@ -29,6 +29,9 @@ export interface Env {
   PLATFORM_URL?: string;
   ADMIN_EMAIL?: string;
   ADMIN_PASSWORD?: string;
+  AUTH_SECRET?: string;
+  CF_ACCESS_TEAM_DOMAIN?: string;
+  CF_ACCESS_AUD?: string;
   TIGRIS_ACCESS_KEY_ID?: string;
   TIGRIS_SECRET_ACCESS_KEY?: string;
   TIGRIS_ENDPOINT?: string;

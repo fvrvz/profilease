@@ -6,16 +6,18 @@ import { profiles, supportRequests } from '../db/schema';
 import { formatProfileWithRelations } from '../db/profile.mapper';
 import { getAdminConfig, upsertPlatformSetting } from '../lib/admin-settings';
 import { hashPassword, verifyPassword } from '../lib/crypto';
+import {
+  ADMIN_COOKIE_NAME,
+  buildSessionCookie,
+  CLIENT_COOKIE_NAME,
+  isAuthorizedAdminRequest,
+  signSessionToken,
+  verifyClientAccess,
+} from '../lib/session-auth';
 import { dispatchPasswordResetEmail } from '../services/email.service';
 import { parseJson, type AppContext } from '../types';
 
 export const authRoutes = new Hono<AppContext>();
-
-const ADMIN_SESSION_TOKEN = 'prof-admin-token-supersecure-2026';
-
-function isAuthorizedAdminRequest(authHeader: string | undefined): boolean {
-  return authHeader?.trim() === `Bearer ${ADMIN_SESSION_TOKEN}`;
-}
 
 authRoutes.post('/admin/login', async (c) => {
   const body = await parseJson<{ email?: string; password?: string }>(c.req.raw);
@@ -28,9 +30,12 @@ authRoutes.post('/admin/login', async (c) => {
     : body.password === cfg.fallbackPassword;
 
   if (emailMatches && passwordMatches) {
+    const token = await signSessionToken({ sub: cfg.adminEmail, role: 'admin' }, c.env);
+    const isHttps = c.req.url.startsWith('https://');
+    c.header('Set-Cookie', buildSessionCookie(ADMIN_COOKIE_NAME, token, isHttps));
     return c.json({
       success: true,
-      token: ADMIN_SESSION_TOKEN,
+      token,
       username: cfg.adminEmail,
     });
   }
@@ -38,8 +43,23 @@ authRoutes.post('/admin/login', async (c) => {
   return c.json({ error: 'Invalid admin credentials' }, 401);
 });
 
+authRoutes.get('/admin/session', async (c) => {
+  if (!(await isAuthorizedAdminRequest(c))) {
+    return c.json({ authenticated: false }, 401);
+  }
+  const db = drizzle(c.env.DB, { schema });
+  const cfg = await getAdminConfig(db, c.env);
+  return c.json({ authenticated: true, username: cfg.adminEmail });
+});
+
+authRoutes.post('/admin/logout', (c) => {
+  const isHttps = c.req.url.startsWith('https://');
+  c.header('Set-Cookie', buildSessionCookie(ADMIN_COOKIE_NAME, null, isHttps));
+  return c.json({ success: true });
+});
+
 authRoutes.get('/admin/settings', async (c) => {
-  if (!isAuthorizedAdminRequest(c.req.header('Authorization'))) {
+  if (!(await isAuthorizedAdminRequest(c))) {
     return c.json({ error: 'Unauthorized admin access.' }, 401);
   }
   const db = drizzle(c.env.DB, { schema });
@@ -52,7 +72,7 @@ authRoutes.get('/admin/settings', async (c) => {
 });
 
 authRoutes.put('/admin/settings', async (c) => {
-  if (!isAuthorizedAdminRequest(c.req.header('Authorization'))) {
+  if (!(await isAuthorizedAdminRequest(c))) {
     return c.json({ error: 'Unauthorized admin access.' }, 401);
   }
   const body = await parseJson<{
@@ -106,7 +126,7 @@ authRoutes.put('/admin/settings', async (c) => {
 });
 
 authRoutes.get('/admin/support-requests', async (c) => {
-  if (!isAuthorizedAdminRequest(c.req.header('Authorization'))) {
+  if (!(await isAuthorizedAdminRequest(c))) {
     return c.json({ error: 'Unauthorized admin access.' }, 401);
   }
   const db = drizzle(c.env.DB, { schema });
@@ -115,7 +135,7 @@ authRoutes.get('/admin/support-requests', async (c) => {
 });
 
 authRoutes.patch('/admin/support-requests/:id', async (c) => {
-  if (!isAuthorizedAdminRequest(c.req.header('Authorization'))) {
+  if (!(await isAuthorizedAdminRequest(c))) {
     return c.json({ error: 'Unauthorized admin access.' }, 401);
   }
   const id = c.req.param('id').trim();
@@ -173,11 +193,31 @@ authRoutes.post('/client/login', async (c) => {
   }
 
   const profile = await formatProfileWithRelations(row, db);
+  const token = await signSessionToken(
+    { sub: profile.email, role: 'client', profileId: profile.id },
+    c.env
+  );
+  const isHttps = c.req.url.startsWith('https://');
+  c.header('Set-Cookie', buildSessionCookie(CLIENT_COOKIE_NAME, token, isHttps));
   return c.json({
     success: true,
-    token: `client-token-${profile.id}-${Date.now()}`,
+    token,
     profile,
   });
+});
+
+authRoutes.get('/client/session', async (c) => {
+  const session = await verifyClientAccess(c);
+  if (!session || session.role !== 'client' || !session.profileId) {
+    return c.json({ authenticated: false }, 401);
+  }
+  return c.json({ authenticated: true, profileId: session.profileId, email: session.sub });
+});
+
+authRoutes.post('/client/logout', (c) => {
+  const isHttps = c.req.url.startsWith('https://');
+  c.header('Set-Cookie', buildSessionCookie(CLIENT_COOKIE_NAME, null, isHttps));
+  return c.json({ success: true });
 });
 
 authRoutes.post('/client/change-password', async (c) => {
@@ -189,6 +229,9 @@ authRoutes.post('/client/change-password', async (c) => {
 
   if (!body.profileId || !body.currentPassword || !body.newPassword) {
     return c.json({ error: 'Missing required password fields.' }, 400);
+  }
+  if (!(await verifyClientAccess(c, body.profileId))) {
+    return c.json({ error: 'Unauthorized client access.' }, 401);
   }
   if (body.newPassword.trim().length < 8) {
     return c.json({ error: 'New password must be at least 8 characters.' }, 400);

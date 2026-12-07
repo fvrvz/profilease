@@ -363,14 +363,8 @@ export class PortalPlanComponent {
       return;
     }
 
-    const profile = this.currentProfile();
     const label = addon === 'custom_domain' ? 'Custom Domain Add-on' : `${planId.toUpperCase()} plan`;
     this.toast.startLoading(`Starting PayPal checkout for ${label}...`);
-
-    if (isPlatformBrowser(this.platformId) && profile) {
-      sessionStorage.setItem('profilease_pending_plan', planId);
-      sessionStorage.setItem('profilease_pending_profile_id', profile.id);
-    }
 
     this.http
       .post<{ approveUrl?: string; error?: string }>('/api/billing/paypal/create-order', {

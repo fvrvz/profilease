@@ -257,6 +257,9 @@ export class AdminSettingsComponent implements OnInit {
       this.adminEmail.set(res.adminEmail);
       this.notificationEmail.set(res.notificationEmail);
       this.adminAuth.adminUser.set(res.adminEmail);
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem('profilease_admin_user', res.adminEmail);
+      }
       this.toast.showSuccess('Admin emails updated!');
     } catch (err: unknown) {
       const msg = (err as { error?: { error?: string } })?.error?.error || 'Failed to update admin emails.';
