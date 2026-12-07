@@ -1,4 +1,5 @@
 import { escapeHtml, renderEmailLayout } from './layout.template';
+import { formatTime24To12 } from '../../lib/time-format';
 
 export interface BookingEmailTemplateParams {
   readonly professionalName: string;
@@ -41,7 +42,7 @@ export function renderBookingRequestProfessionalEmail(params: BookingEmailTempla
                 </tr>
                 <tr>
                   <td style="padding: 5px 0; color: #64748b;">Time</td>
-                  <td style="padding: 5px 0; font-weight: 700; color: #0d9488;">${escapeHtml(params.appointmentTime)}</td>
+                  <td style="padding: 5px 0; font-weight: 700; color: #0d9488;">${escapeHtml(formatTime24To12(params.appointmentTime))}</td>
                 </tr>
               </table>
             </td>
@@ -96,7 +97,7 @@ export function renderBookingReceivedClientEmail(params: {
                 </tr>
                 <tr>
                   <td style="padding: 5px 0; color: #64748b;">Time Slot</td>
-                  <td style="padding: 5px 0; font-weight: 700; color: #0d9488;">${escapeHtml(params.appointmentTime)}</td>
+                  <td style="padding: 5px 0; font-weight: 700; color: #0d9488;">${escapeHtml(formatTime24To12(params.appointmentTime))}</td>
                 </tr>
               </table>
             </td>

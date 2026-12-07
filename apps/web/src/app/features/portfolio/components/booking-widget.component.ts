@@ -303,6 +303,7 @@ export class BookingWidgetComponent implements OnDestroy {
         timeZone: 'UTC',
         hour: 'numeric',
         minute: '2-digit',
+        hour12: true,
       }).format(d);
     } catch {
       return slot;
