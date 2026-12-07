@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { eq } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import * as schema from '../db/schema';
 import { appointments, profiles, services } from '../db/schema';
@@ -8,6 +8,35 @@ import { resolveWhatsAppTarget, sendWhatsAppNotification } from '../services/wha
 import { parseJson, type AppContext } from '../types';
 
 export const appointmentsRoutes = new Hono<AppContext>();
+
+appointmentsRoutes.get('/booked-slots', async (c) => {
+  const profileId = c.req.query('profileId')?.trim();
+  const date = c.req.query('date')?.trim();
+  if (!profileId || !date) {
+    return c.json({ error: 'profileId and date query parameters are required.' }, 400);
+  }
+
+  const db = drizzle(c.env.DB, { schema });
+  const rows = await db
+    .select({
+      appointmentTime: appointments.appointmentTime,
+      status: appointments.status,
+    })
+    .from(appointments)
+    .where(
+      and(
+        eq(appointments.profileId, profileId),
+        eq(appointments.appointmentDate, date),
+        ne(appointments.status, 'declined')
+      )
+    )
+    .all();
+
+  const bookedSlots = Array.from(
+    new Set(rows.filter((r) => r.status !== 'cancelled').map((r) => r.appointmentTime))
+  );
+  return c.json({ bookedSlots });
+});
 
 appointmentsRoutes.post('/', async (c) => {
   const body = await parseJson<{
@@ -47,6 +76,22 @@ appointmentsRoutes.post('/', async (c) => {
     } catch {
       // ignore malformed json
     }
+  }
+
+  const existing = await db
+    .select({ id: appointments.id, status: appointments.status })
+    .from(appointments)
+    .where(
+      and(
+        eq(appointments.profileId, body.profileId),
+        eq(appointments.appointmentDate, body.appointmentDate),
+        eq(appointments.appointmentTime, body.appointmentTime),
+        ne(appointments.status, 'declined')
+      )
+    )
+    .get();
+  if (existing && existing.status !== 'cancelled') {
+    return c.json({ error: 'This time slot is already booked. Please select another slot.' }, 409);
   }
 
   const service = await db.select().from(services).where(eq(services.id, body.serviceId)).get();
