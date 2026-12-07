@@ -5,12 +5,10 @@ import * as schema from '../db/schema';
 import { profiles } from '../db/schema';
 import { dispatchUpiSubmissionEmail } from '../services/email.service';
 import {
-  fetchLiveProfileasePlans,
-  getProfileaseHostedCheckoutUrl,
-  ProfileaseBillingClient,
-  verifyBillingWebhookSignature,
-  type ProfileaseBillingWebhookPayload,
-} from '../services/billing-sdk';
+  BillingClient,
+  verifyWebhookSignature,
+  type BillingWebhookEvent,
+} from '@fvrvz/billing-sdk';
 import { parseJson, type AppContext } from '../types';
 
 export const billingRoutes = new Hono<AppContext>();
@@ -26,12 +24,13 @@ billingRoutes.post('/paypal/create-order', async (c) => {
   }>(c.req.raw);
 
   try {
-    const sdk = new ProfileaseBillingClient({ baseUrl: c.env.PAY_API_URL });
+    const sdk = new BillingClient({ baseUrl: c.env.PAY_API_URL });
     const planCode =
       body.addon === 'custom_domain'
         ? 'custom_domain'
         : `${body.planId || 'basic'}_${body.billingCycle || 'yearly'}`;
     const result = await sdk.createPayPalCheckout({
+      appId: 'profilease',
       tenantId: body.profileId || 'pending',
       planCode,
       amountUsd: Number(body.amountUsd || 20),
@@ -61,7 +60,7 @@ billingRoutes.post('/paypal/capture-order', async (c) => {
   }
 
   try {
-    const sdk = new ProfileaseBillingClient({ baseUrl: c.env.PAY_API_URL });
+    const sdk = new BillingClient({ baseUrl: c.env.PAY_API_URL });
     const capture = await sdk.capturePayPalOrder(body.orderId.trim());
 
     if (!capture.ok) {
@@ -115,12 +114,13 @@ billingRoutes.post('/upi/create-intent', async (c) => {
   }>(c.req.raw);
 
   try {
-    const sdk = new ProfileaseBillingClient({ baseUrl: c.env.PAY_API_URL });
+    const sdk = new BillingClient({ baseUrl: c.env.PAY_API_URL });
     const planCode =
       body.addon === 'custom_domain'
         ? 'custom_domain'
         : `${body.planId || 'basic'}_${body.billingCycle || 'yearly'}`;
     const result = await sdk.createUpiIntent({
+      appId: 'profilease',
       tenantId: body.profileId || 'pending',
       planCode,
       amountUsd: Number(body.amountUsd || 10),
@@ -156,7 +156,7 @@ billingRoutes.post('/upi/submit-utr', async (c) => {
     return c.json({ error: 'Profile not found.' }, 404);
   }
 
-  const sdk = new ProfileaseBillingClient({ baseUrl: c.env.PAY_API_URL });
+  const sdk = new BillingClient({ baseUrl: c.env.PAY_API_URL });
   await sdk.submitUpiUtr(body.referenceId.trim(), utr).catch(() => {});
 
   await dispatchUpiSubmissionEmail({
@@ -178,8 +178,8 @@ billingRoutes.post('/upi/submit-utr', async (c) => {
 
 billingRoutes.get('/plans', async (c) => {
   try {
-    const data = await fetchLiveProfileasePlans(c.env.PAY_API_URL);
-    return c.json(data);
+    const sdk = new BillingClient({ baseUrl: c.env.PAY_API_URL });
+    return c.json(await sdk.listPlans('profilease'));
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unable to fetch live plans';
     return c.json({ error: message }, 502);
@@ -188,15 +188,19 @@ billingRoutes.get('/plans', async (c) => {
 
 billingRoutes.get('/hosted-url/:profileId', (c) => {
   const profileId = c.req.param('profileId');
+  const sdk = new BillingClient({
+    baseUrl: c.env.PAY_API_URL,
+    hostedCheckoutBaseUrl: c.env.PAY_APP_URL,
+  });
   return c.json({
-    url: getProfileaseHostedCheckoutUrl(profileId, c.env.PAY_APP_URL),
+    url: sdk.getHostedCheckoutUrl('profilease', profileId),
   });
 });
 
 billingRoutes.post('/webhook', async (c) => {
   const rawBody = await c.req.text();
   if (c.env.BILLING_WEBHOOK_SECRET) {
-    const valid = await verifyBillingWebhookSignature(
+    const valid = await verifyWebhookSignature(
       rawBody,
       c.req.header('X-Billing-Signature'),
       c.env.BILLING_WEBHOOK_SECRET,
@@ -206,9 +210,9 @@ billingRoutes.post('/webhook', async (c) => {
     }
   }
 
-  let payload: ProfileaseBillingWebhookPayload;
+  let payload: BillingWebhookEvent;
   try {
-    payload = JSON.parse(rawBody) as ProfileaseBillingWebhookPayload;
+    payload = JSON.parse(rawBody) as BillingWebhookEvent;
   } catch {
     return c.json({ error: 'Invalid JSON payload' }, 400);
   }
