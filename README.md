@@ -81,6 +81,14 @@ npm test
 npx wrangler deploy --dry-run
 ```
 
+## Brand Assets
+
+The transparent Profilease wordmark is maintained in [`apps/web/public/brands/profilease.svg`](apps/web/public/brands/profilease.svg) and is used by the responsive web UI.
+
+## CI/CD
+
+GitHub Actions runs affected tests and strict TypeScript checks on `develop` and `main`. npm dependencies use the root lockfile cache, and the Nx task cache is restored across CI and deployment builds. The practitioner release workflow already caches Flutter and Gradle dependencies and builds Android and Windows packages in parallel after shared tests pass.
+
 ## Custom Domains
 
 Practitioners can serve their portfolio from their own domain (for example, `clinic.example.com`):
