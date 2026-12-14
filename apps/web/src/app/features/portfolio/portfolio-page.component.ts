@@ -37,6 +37,7 @@ export class PortfolioPageComponent implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
 
   readonly selectedServiceId = signal<string>('');
+  readonly currentYear = new Date().getFullYear();
   readonly profile = this.profileService.currentProfile;
   readonly colorPreference = signal<ColorPreference>('system');
   readonly systemPrefersDark = signal<boolean>(false);
