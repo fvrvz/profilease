@@ -2,18 +2,19 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ClientAuthService } from '@service/client-auth.service';
 import { SharpButtonComponent } from '@shared/components/sharp-button.component';
-import { SharpIconComponent } from '@shared/components/sharp-icon.component';
 
 @Component({
   selector: 'app-portal-reset-password',
-  imports: [RouterLink, SharpButtonComponent, SharpIconComponent],
+  imports: [RouterLink, SharpButtonComponent],
   template: `
     <div class="min-h-screen bg-slate-50 flex flex-col justify-center items-center p-4 sm:p-6 font-sans">
       <div class="w-full max-w-md bg-white border border-slate-200 shadow-sm rounded-xl p-6 sm:p-8">
         <div class="border-b border-slate-200 pb-4 mb-6 text-center">
-          <div class="inline-flex items-center justify-center w-12 h-12 bg-blue-600 text-white mb-3">
-            <app-sharp-icon name="shield" customClass="w-6 h-6" />
-          </div>
+          <img
+            src="brands/profilease.svg"
+            alt="Profilease"
+            class="h-10 w-auto mx-auto mb-3"
+          />
           <h1 class="text-xl font-bold tracking-tight text-slate-900">
             Reset Practitioner Password
           </h1>
