@@ -23,6 +23,7 @@ interface TestimonialItem {
 export class LandingPageComponent {
   protected readonly currencyService = inject(CurrencyService);
   private readonly http = inject(HttpClient);
+  readonly currentYear = new Date().getFullYear();
 
   readonly billingCycle = signal<'yearly' | 'half_yearly'>('yearly');
   readonly hasOwnDomain = signal<boolean>(false);
